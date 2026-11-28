@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb, syncDbFromS3 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { setSessionCookie } from "@/lib/auth";
+import type { UserRole } from "@/lib/types";
 
 function getSiteOrigin(req: NextRequest): string {
   if (req.nextUrl.hostname === "localhost" || req.nextUrl.hostname === "127.0.0.1") {
@@ -110,7 +111,8 @@ export async function GET(req: NextRequest) {
     }
 
     const userId = Number(userRow.id);
-    const userRole = String(userRow.role || "customer");
+    const rawRole = String(userRow.role || "customer");
+    const userRole: UserRole = rawRole === "admin" || rawRole === "vendor" ? rawRole : "customer";
 
     if (role === "seller") {
       const vendorRow = db
