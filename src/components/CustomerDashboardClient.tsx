@@ -9,14 +9,19 @@ import {
   Bookmark,
   CheckCircle2,
   CreditCard,
+  Edit3,
   FileText,
   LogOut,
+  Mail,
   MessageSquare,
+  Phone,
   Printer,
+  Save,
   Search,
   ShieldCheck,
   Trash2,
   User,
+  X,
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
 
@@ -37,6 +42,9 @@ export function CustomerDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"overview" | "saved" | "requirements" | "enquiries" | "payments">("overview");
   const [invoicePayment, setInvoicePayment] = useState<DashboardPayload["payments"][number] | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({ name: "", email: "", mobile: "", whatsapp: "" });
 
   async function loadDashboard() {
     setLoading(true);
@@ -48,8 +56,41 @@ export function CustomerDashboardClient() {
       }
       const d = await res.json();
       setData(d);
+      if (d?.user) {
+        setProfileForm({
+          name: d.user.name || "",
+          email: d.user.email || "",
+          mobile: d.user.mobile || "",
+          whatsapp: d.user.whatsapp || "",
+        });
+      }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profileForm),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        showToast(result.error || "Failed to update profile.", "error");
+        return;
+      }
+      setData((prev) => (prev ? { ...prev, user: result.user } : prev));
+      setEditingProfile(false);
+      showToast("Profile details updated successfully!", "success");
+      router.refresh();
+    } catch {
+      showToast("Network error while saving profile.", "error");
+    } finally {
+      setSavingProfile(false);
     }
   }
 
@@ -180,7 +221,137 @@ export function CustomerDashboardClient() {
           )}
 
           {tab === "overview" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="space-y-6">
+              {/* My Profile Details Card */}
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-[#0a2458] flex items-center gap-2">
+                      <User className="h-5 w-5 text-[#f97316]" />
+                      <span>My Profile Details</span>
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      View and manage your registered RAWMAT MART account information.
+                    </p>
+                  </div>
+                  {!editingProfile ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileForm({
+                          name: data.user.name || "",
+                          email: data.user.email || "",
+                          mobile: data.user.mobile || "",
+                          whatsapp: data.user.whatsapp || "",
+                        });
+                        setEditingProfile(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-4 py-2 text-xs font-bold shadow-xs transition-all cursor-pointer"
+                    >
+                      <Edit3 className="h-3.5 w-3.5 text-[#f97316]" />
+                      <span>Edit Profile</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditingProfile(false)}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-600 px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      <span>Cancel</span>
+                    </button>
+                  )}
+                </div>
+
+                {!editingProfile ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Full Name</span>
+                      <p className="text-sm font-extrabold text-[#0a2458] mt-1">{data.user.name}</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <Mail className="h-3 w-3 text-[#f97316]" /> Email Address
+                      </span>
+                      <p className="text-sm font-bold text-slate-800 mt-1 break-all">{data.user.email}</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <Phone className="h-3 w-3 text-[#f97316]" /> Mobile Number
+                      </span>
+                      <p className="text-sm font-bold text-slate-800 mt-1">{data.user.mobile}</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">WhatsApp Number</span>
+                      <p className="text-sm font-bold text-slate-800 mt-1">{data.user.whatsapp || `91${data.user.mobile}`}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveProfile} className="pt-4 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Name *</label>
+                        <input
+                          type="text"
+                          required
+                          value={profileForm.name}
+                          onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address *</label>
+                        <input
+                          type="email"
+                          required
+                          value={profileForm.email}
+                          onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number (10 Digits) *</label>
+                        <input
+                          type="tel"
+                          required
+                          value={profileForm.mobile}
+                          onChange={(e) => setProfileForm((p) => ({ ...p, mobile: e.target.value }))}
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">WhatsApp Number</label>
+                        <input
+                          type="tel"
+                          value={profileForm.whatsapp}
+                          onChange={(e) => setProfileForm((p) => ({ ...p, whatsapp: e.target.value }))}
+                          placeholder="e.g. 919876543210"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingProfile(false)}
+                        className="rounded-full border border-slate-200 px-5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={savingProfile}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white px-6 py-2 text-xs font-extrabold shadow cursor-pointer"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        <span>{savingProfile ? "Saving..." : "Save Profile Changes"}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
             <h2 className="text-lg font-extrabold text-[#0a2458]">Subscription Access</h2>
             {data.activeSubscription ? (
@@ -237,6 +408,7 @@ export function CustomerDashboardClient() {
             </ul>
           </div>
         </div>
+            </div>
       )}
 
       {tab === "saved" && (
