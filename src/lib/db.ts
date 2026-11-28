@@ -549,6 +549,9 @@ function runSafeMigrations(db: DbClient): void {
     "ALTER TABLE vendors ADD COLUMN other_business_type TEXT DEFAULT ''",
     "ALTER TABLE vendors ADD COLUMN other_categories TEXT DEFAULT '[]'",
     "ALTER TABLE vendors ADD COLUMN other_subcategories TEXT DEFAULT '[]'",
+    "ALTER TABLE vendors ADD COLUMN location_link TEXT DEFAULT ''",
+    "ALTER TABLE vendors ADD COLUMN latitude TEXT DEFAULT ''",
+    "ALTER TABLE vendors ADD COLUMN longitude TEXT DEFAULT ''",
   ];
   for (const sql of migrations) {
     try {

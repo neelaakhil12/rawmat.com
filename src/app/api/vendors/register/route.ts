@@ -37,6 +37,9 @@ export async function POST(req: Request) {
       state?: string;
       country?: string;
       pincode?: string;
+      locationLink?: string;
+      latitude?: string;
+      longitude?: string;
       description?: string;
       productDetails?: string;
       whatsappOptIn?: boolean;
@@ -221,6 +224,7 @@ export async function POST(req: Request) {
           business_proof_type = ?, business_proof_number = ?, primary_category = ?, legal_name = ?,
           selected_business_types = ?, selected_categories = ?, selected_subcategories = ?,
           other_business_type = ?, other_categories = ?, other_subcategories = ?,
+          location_link = ?, latitude = ?, longitude = ?,
           updated_at = datetime('now')
          WHERE id = ?`
       ).run(
@@ -258,6 +262,9 @@ export async function POST(req: Request) {
         otherBusinessType,
         JSON.stringify(otherCategories),
         JSON.stringify(otherSubcategories),
+        (body.locationLink || "").trim(),
+        (body.latitude || "").trim(),
+        (body.longitude || "").trim(),
         existingRejected.id
       );
       vendorId = existingRejected.id;
@@ -272,8 +279,9 @@ export async function POST(req: Request) {
             country, door_no, address_line1, address_line2, pincode,
             business_proof_type, business_proof_number, primary_category, legal_name,
             selected_business_types, selected_categories, selected_subcategories,
-            other_business_type, other_categories, other_subcategories, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+            other_business_type, other_categories, other_subcategories,
+            location_link, latitude, longitude, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
         )
         .run(
           userId,
@@ -310,7 +318,10 @@ export async function POST(req: Request) {
           JSON.stringify(validSubSlugs),
           otherBusinessType,
           JSON.stringify(otherCategories),
-          JSON.stringify(otherSubcategories)
+          JSON.stringify(otherSubcategories),
+          (body.locationLink || "").trim(),
+          (body.latitude || "").trim(),
+          (body.longitude || "").trim()
         );
       vendorId = Number(vendorIns.lastInsertRowid);
     }

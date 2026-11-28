@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Edit3,
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -18,6 +19,7 @@ import {
   LogOut,
   MapPin,
   MessageCircle,
+  Navigation,
   Package,
   PackagePlus,
   Phone,
@@ -148,6 +150,10 @@ export function UnifiedSellerPageClient() {
   const [regAddressLine1, setRegAddressLine1] = useState("");
   const [regAddressLine2, setRegAddressLine2] = useState("");
   const [regPincode, setRegPincode] = useState("");
+  const [regLocationLink, setRegLocationLink] = useState("");
+  const [regLatitude, setRegLatitude] = useState("");
+  const [regLongitude, setRegLongitude] = useState("");
+  const [locating, setLocating] = useState(false);
   const [regDescription, setRegDescription] = useState("");
 
   const [uploadingDoc, setUploadingDoc] = useState(false);
@@ -496,6 +502,9 @@ export function UnifiedSellerPageClient() {
           addressLine1: regAddressLine1.trim(),
           addressLine2: regAddressLine2.trim(),
           pincode: regPincode.trim(),
+          locationLink: regLocationLink.trim(),
+          latitude: regLatitude.trim(),
+          longitude: regLongitude.trim(),
           address: fullAddress,
           description: regDescription.trim(),
           idProofUrl: regIdProofUrl,
@@ -1071,10 +1080,109 @@ export function UnifiedSellerPageClient() {
 
           {/* 5. Address Breakdown: City, Country, Down Full Address */}
           <div className="border-t border-slate-100 pt-5 space-y-4">
-            <h3 className="text-sm font-extrabold text-[#0a2458] uppercase tracking-wider flex items-center gap-2">
-              <span className="h-5 w-5 rounded-full bg-blue-100 text-[#0a2458] flex items-center justify-center text-xs font-bold">5</span>
-              <span>Factory / Business Address & Location</span>
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-sm font-extrabold text-[#0a2458] uppercase tracking-wider flex items-center gap-2">
+                <span className="h-5 w-5 rounded-full bg-blue-100 text-[#0a2458] flex items-center justify-center text-xs font-bold">5</span>
+                <span>Factory / Business Address & Location</span>
+              </h3>
+              <button
+                type="button"
+                disabled={locating}
+                onClick={() => {
+                  if (!navigator.geolocation) {
+                    showToast("Geolocation is not supported by your browser. Please paste your Google Maps link below.", "error");
+                    return;
+                  }
+                  setLocating(true);
+                  navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                      const lat = pos.coords.latitude.toFixed(6);
+                      const lng = pos.coords.longitude.toFixed(6);
+                      const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+                      setRegLatitude(lat);
+                      setRegLongitude(lng);
+                      setRegLocationLink(mapsUrl);
+                      try {
+                        const geoRes = await fetch(
+                          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+                        );
+                        if (geoRes.ok) {
+                          const geo = await geoRes.json();
+                          const addr = geo.address || {};
+                          if (!regCity.trim()) {
+                            setRegCity(addr.city || addr.town || addr.village || addr.county || "");
+                          }
+                          if (!regState.trim() && addr.state) {
+                            setRegState(addr.state);
+                          }
+                          if (!regPincode.trim() && addr.postcode) {
+                            setRegPincode(addr.postcode);
+                          }
+                          if (addr.country && (!regCountry.trim() || regCountry === "India")) {
+                            setRegCountry(addr.country);
+                          }
+                          if (!regAddressLine1.trim() && geo.display_name) {
+                            setRegAddressLine1(geo.display_name.split(",").slice(0, 3).join(",").trim());
+                          }
+                        }
+                      } catch {
+                        // Reverse geocoding optional; coordinates & maps link are already pinned
+                      }
+                      setLocating(false);
+                      showToast("Exact location pinned! Google Maps link & coordinates updated.", "success");
+                    },
+                    () => {
+                      setLocating(false);
+                      showToast("Location access denied. Please allow permission or paste your Google Maps link below.", "error");
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-all cursor-pointer"
+              >
+                {locating ? (
+                  <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Navigation className="h-3.5 w-3.5 text-[#f97316]" />
+                )}
+                <span>{locating ? "Pinning Location..." : "Locate Me"}</span>
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#f97316]" />
+                  <span>Current Location / Google Maps Pin Link</span>
+                </label>
+                {regLatitude && regLongitude && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Pinned: {regLatitude}, {regLongitude}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={regLocationLink}
+                  onChange={(e) => setRegLocationLink(e.target.value)}
+                  placeholder="Click 'Locate Me' or paste Google Maps link (e.g. https://maps.google.com/?q=17.385,78.486)"
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                />
+                {regLocationLink.trim() && (
+                  <a
+                    href={regLocationLink.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-2.5 text-xs font-bold shrink-0"
+                  >
+                    <span>Verify Pin</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
