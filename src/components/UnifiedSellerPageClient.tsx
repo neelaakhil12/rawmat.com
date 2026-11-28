@@ -490,9 +490,12 @@ export function UnifiedSellerPageClient() {
           otherSubcategories: Object.values(regOtherSubcatByCat)
             .filter((v) => v.enabled && v.text.trim())
             .map((v) => v.text.trim()),
-          businessProofType: "Business Requirements",
-          businessProofNumber: "",
-          gstNumber: "",
+          businessProofType:
+            regBusinessProofType === "Other"
+              ? regCustomDocType.trim() || "Other"
+              : regBusinessProofType,
+          businessProofNumber: regBusinessProofNumber.trim(),
+          gstNumber: regBusinessProofType.includes("GST") ? regBusinessProofNumber.trim() : "",
           legalName: regBusinessName.trim(),
           productDetails: regDescription.trim(),
           country: regCountry.trim() || "India",
@@ -1078,6 +1081,87 @@ export function UnifiedSellerPageClient() {
                     placeholder="Specify your business type..."
                     className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-[#0a2458] focus:outline-none"
                   />
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Business Document Type *</label>
+                <select
+                  value={regBusinessProofType}
+                  onChange={(e) => setRegBusinessProofType(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-[#0a2458] focus:outline-none"
+                >
+                  <option value="GST Registration Certificate">GST Registration Certificate</option>
+                  <option value="Udyam / MSME Certificate">Udyam / MSME Certificate</option>
+                  <option value="Company PAN / Incorporation">Company PAN / Incorporation</option>
+                  <option value="Trade License">Trade License</option>
+                  <option value="Shop & Establishment">Shop &amp; Establishment</option>
+                  <option value="Other">Other</option>
+                </select>
+                {regBusinessProofType === "Other" && (
+                  <input
+                    type="text"
+                    required
+                    value={regCustomDocType}
+                    onChange={(e) => setRegCustomDocType(e.target.value)}
+                    placeholder="Specify document type..."
+                    className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-[#0a2458] focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Document / Registration Number
+                </label>
+                <input
+                  type="text"
+                  value={regBusinessProofNumber}
+                  onChange={(e) => setRegBusinessProofNumber(e.target.value)}
+                  placeholder="e.g. 36AABCU9603R1ZM / UDYAM-TS-00-0000000"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-mono focus:border-[#0a2458] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Upload Business Document (PDF / JPG / PNG)
+              </label>
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
+                <label className="inline-flex items-center gap-2 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-4 py-2 text-xs font-bold cursor-pointer shadow-xs transition-all">
+                  <FileUp className="h-3.5 w-3.5 text-[#f97316]" />
+                  <span>{uploadingDoc ? "Uploading..." : regIdProofUrl ? "Replace Document" : "Choose File & Upload"}</span>
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    disabled={uploadingDoc}
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void uploadDocument(file);
+                    }}
+                  />
+                </label>
+                {regIdProofUrl ? (
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>Document Uploaded</span>
+                    <a
+                      href={regIdProofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0a2458] underline inline-flex items-center gap-1"
+                    >
+                      View <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                ) : (
+                  <span className="text-xs text-slate-500">
+                    Upload GST certificate, Udyam MSME, or Trade License for faster verification.
+                  </span>
                 )}
               </div>
             </div>
