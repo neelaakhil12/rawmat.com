@@ -82,7 +82,6 @@ const ABOUT_LINKS = [
 
 const SELL_LINKS = [
   { label: "Seller Business Registration (Free GST Listing)", href: "/vendor/register" },
-  { label: "Seller Login (Seller Portal)", href: "/seller/login" },
 ];
 
 export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: string }) {
@@ -205,10 +204,6 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
               <span className="text-white/25">|</span>
               <Link href="/subscriptions" className="hover:text-orange-300 transition-colors">
                 Launching Offer
-              </Link>
-              <span className="text-white/25">|</span>
-              <Link href="/seller/login" className="text-orange-300 hover:text-white transition-colors font-bold">
-                Seller Login
               </Link>
               <span className="text-white/25">|</span>
               <Link href="/login" prefetch={true} className="hover:text-white transition-colors font-semibold">
@@ -422,7 +417,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
         {mobileOpen && (
           <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-70px)] overflow-y-auto shadow-xl">
             <div className="px-4 py-4 space-y-3">
-              <div className="grid grid-cols-2 gap-2 pb-2 border-b border-slate-100">
+              <div className="pb-2 border-b border-slate-100">
                 <Link
                   href="/login"
                   prefetch={true}
@@ -431,15 +426,6 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 >
                   <User className="h-3.5 w-3.5 text-[#f97316]" />
                   <span>{session.authenticated ? "User Login / Switch" : "User Login"}</span>
-                </Link>
-                <Link
-                  href="/seller/login"
-                  prefetch={true}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f97316] text-white px-3 py-2.5 text-xs font-bold shadow active:scale-95 cursor-pointer"
-                >
-                  <Tag className="h-3.5 w-3.5" />
-                  <span>Seller Login</span>
                 </Link>
               </div>
 
@@ -462,7 +448,6 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 onItemClick={() => setMobileOpen(false)}
                 items={[
                   { label: "Seller Business Registration", href: "/vendor/register" },
-                  { label: "Seller Login", href: "/seller/login" },
                 ]}
               />
               <MobileNavGroup

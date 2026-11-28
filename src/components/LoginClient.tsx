@@ -717,25 +717,14 @@ export function LoginClient() {
           </form>
         )}
 
-        {/* Dedicated Seller Portal Callout */}
-        <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-3">
-          <div>
-            <p className="text-xs text-slate-500 mb-1.5">Are you an Industrial Seller / Vendor?</p>
-            <Link
-              href="/seller/login"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0a2458] hover:bg-blue-100 px-5 py-2 text-xs font-extrabold transition-all shadow-xs"
-            >
-              <span>Access Dedicated Seller Login →</span>
-            </Link>
-          </div>
-          <div className="pt-2 border-t border-slate-100">
-            <Link
-              href="/admin/login"
-              className="text-[11px] font-bold text-slate-500 hover:text-[#0a2458] transition-colors"
-            >
-              Platform Administrator? Access Super Admin Login →
-            </Link>
-          </div>
+        {/* Admin Portal Callout */}
+        <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+          <Link
+            href="/admin/login"
+            className="text-[11px] font-bold text-slate-500 hover:text-[#0a2458] transition-colors"
+          >
+            Platform Administrator? Access Super Admin Login →
+          </Link>
         </div>
       </div>
     </div>
