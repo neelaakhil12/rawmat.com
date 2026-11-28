@@ -73,94 +73,114 @@ export function CustomerDashboardClient() {
     return <div className="mx-auto max-w-6xl px-4 py-12 text-center text-sm text-slate-500">Loading your dashboard...</div>;
   }
 
+  const navItems = [
+    { id: "overview", label: "Profile & Overview", icon: User },
+    { id: "saved", label: "Saved Listings", count: data.savedListings.length, icon: Bookmark },
+    { id: "requirements", label: "Requirements", count: data.requirements.length, icon: FileText },
+    { id: "enquiries", label: "Enquiries", count: data.enquiries.length, icon: MessageSquare },
+    { id: "payments", label: "Payments & Invoices", count: data.payments.length, icon: CreditCard },
+  ] as const;
+
   return (
     <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
-      {/* Top Header */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0a2458] to-[#123983] p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-orange-300">
-            RAWMAT MART Customer Portal
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">Welcome, {data.user.name}</h1>
-          <p className="text-xs sm:text-sm text-blue-100 mt-1">
-            Mobile: {data.user.mobile} • {data.user.email}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/subscriptions"
-            className="rounded-full bg-[#f97316] hover:bg-[#ea580c] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow"
-          >
-            {data.activeSubscription ? `Active: ${data.activeSubscription.plan_name}` : "Upgrade to Paid Plan"}
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white"
-          >
-            <LogOut className="h-4 w-4" />
-            Logout
-          </button>
-        </div>
-      </div>
-
-      {/* Super Admin Privileges Banner */}
-      {data.user.role === "admin" && (
-        <div className="mb-6 rounded-3xl bg-gradient-to-r from-orange-600 via-orange-500 to-[#0a2458] p-5 sm:p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg border border-orange-400/30">
-          <div className="flex items-center gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold shrink-0">
-              <ShieldCheck className="h-7 w-7 text-white" />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider mb-1">
-                <span>Super Administrator</span>
-              </div>
-              <h3 className="font-black text-lg text-white">Full Master Admin Privileges Active</h3>
-              <p className="text-xs text-orange-100 max-w-xl">
-                You have master access to manage all Marketplace Products, Categories, Subcategories, Verified Sellers, CMS Content, and System Controls.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/admin/dashboard"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-orange-50 text-[#0a2458] px-6 py-3 text-sm font-black shadow-md hover:shadow-lg transition-all shrink-0"
-          >
-            <span>Open Super Admin Panel</span>
-            <ArrowRight className="h-4 w-4 text-[#f97316]" />
-          </Link>
-        </div>
-      )}
-
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[
-          { id: "overview", label: "Profile & Overview", icon: User },
-          { id: "saved", label: `Saved Listings (${data.savedListings.length})`, icon: Bookmark },
-          { id: "requirements", label: `Requirements (${data.requirements.length})`, icon: FileText },
-          { id: "enquiries", label: `Enquiries (${data.enquiries.length})`, icon: MessageSquare },
-          { id: "payments", label: `Payments & Invoices (${data.payments.length})`, icon: CreditCard },
-        ].map((t) => {
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id as typeof tab)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
-                tab === t.id
-                  ? "bg-[#0a2458] text-white shadow"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-[#0a2458]"
-              }`}
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* Left Sidebar */}
+        <aside className="w-full lg:w-72 shrink-0 rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-24">
+          {/* User Profile Header */}
+          <div className="bg-gradient-to-br from-[#0a2458] to-[#123983] p-6 text-white">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
+              RAWMAT MART Customer Portal
+            </p>
+            <h1 className="text-xl font-extrabold mt-1 truncate">Welcome, {data.user.name}</h1>
+            <p className="text-xs text-blue-100 mt-1 break-all">
+              {data.user.mobile} • {data.user.email}
+            </p>
+            <Link
+              href="/subscriptions"
+              className="mt-4 w-full inline-flex items-center justify-center rounded-full bg-[#f97316] hover:bg-[#ea580c] px-4 py-2 text-xs font-bold text-white shadow transition-all"
             >
-              <Icon className="h-4 w-4" />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </div>
+              {data.activeSubscription ? `Active: ${data.activeSubscription.plan_name}` : "Upgrade to Paid Plan"}
+            </Link>
+          </div>
 
-      {tab === "overview" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Sidebar Navigation */}
+          <nav className="p-3 space-y-1">
+            {navItems.map((t) => {
+              const Icon = t.icon;
+              const isActive = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-[#0a2458] text-white shadow-sm"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-[#0a2458]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className={`h-4 w-4 ${isActive ? "text-[#f97316]" : "text-slate-400"}`} />
+                    <span>{t.label}</span>
+                  </span>
+                  {"count" in t && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                        isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Logout Action */}
+          <div className="p-3 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 px-4 py-2.5 text-xs font-extrabold text-red-600 transition-all cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0 w-full">
+          {/* Super Admin Privileges Banner */}
+          {data.user.role === "admin" && (
+            <div className="mb-6 rounded-3xl bg-gradient-to-r from-orange-600 via-orange-500 to-[#0a2458] p-5 sm:p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg border border-orange-400/30">
+              <div className="flex items-center gap-3.5">
+                <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold shrink-0">
+                  <ShieldCheck className="h-7 w-7 text-white" />
+                </div>
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider mb-1">
+                    <span>Super Administrator</span>
+                  </div>
+                  <h3 className="font-black text-lg text-white">Full Master Admin Privileges Active</h3>
+                  <p className="text-xs text-orange-100 max-w-xl">
+                    You have master access to manage all Marketplace Products, Categories, Subcategories, Verified Sellers, CMS Content, and System Controls.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/admin/dashboard"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-orange-50 text-[#0a2458] px-6 py-3 text-sm font-black shadow-md hover:shadow-lg transition-all shrink-0"
+              >
+                <span>Open Super Admin Panel</span>
+                <ArrowRight className="h-4 w-4 text-[#f97316]" />
+              </Link>
+            </div>
+          )}
+
+          {tab === "overview" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
             <h2 className="text-lg font-extrabold text-[#0a2458]">Subscription Access</h2>
             {data.activeSubscription ? (
@@ -343,6 +363,9 @@ export function CustomerDashboardClient() {
           )}
         </div>
       )}
+
+        </main>
+      </div>
 
       {invoicePayment && (
         <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4" onClick={() => setInvoicePayment(null)}>
