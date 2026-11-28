@@ -700,17 +700,17 @@ export function SellerLoginClient() {
         )}
 
         {/* Footer Links & Navigation */}
-        <div className="mt-8 pt-6 border-t border-slate-100 space-y-3 text-center">
-          <p className="text-xs text-slate-600">
-            Not registered as a Seller yet?{" "}
+        <div className="mt-8 pt-6 border-t border-slate-100 space-y-4 text-center">
+          <div>
+            <p className="text-xs text-slate-600 mb-2.5">New to RAWMAT MART as a Seller?</p>
             <Link
-              href="/vendor/register"
-              className="font-extrabold text-[#f97316] hover:text-[#ea580c] hover:underline inline-flex items-center gap-1"
+              href="/seller/register"
+              className="w-full rounded-full border-2 border-[#f97316] bg-orange-50 hover:bg-[#f97316] text-[#ea580c] hover:text-white py-3 px-5 text-sm font-extrabold transition-all flex items-center justify-center gap-2 shadow-xs"
             >
-              <span>Register Business Here</span>
-              <ArrowRight className="h-3 w-3" />
+              <span>Create Account / Register as Seller</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
-          </p>
+          </div>
 
           <p className="text-xs text-slate-500">
             Are you a Buyer / Regular Customer?{" "}
