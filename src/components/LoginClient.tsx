@@ -368,36 +368,6 @@ export function LoginClient() {
           </div>
         )}
 
-        {/* Tab Toggle: Sign In vs Sign Up */}
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 mb-6 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => {
-              setTab("password");
-              setShowForgot(false);
-            }}
-            className={`rounded-xl py-2.5 transition-all flex items-center justify-center gap-1.5 ${
-              tab === "password" || showForgot ? "bg-[#0a2458] text-white shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <KeyRound className="h-3.5 w-3.5" />
-            <span>Sign In</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab("register");
-              setShowForgot(false);
-            }}
-            className={`rounded-xl py-2.5 transition-all flex items-center justify-center gap-1.5 ${
-              tab === "register" ? "bg-[#f97316] text-white shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <UserPlus className="h-3.5 w-3.5" />
-            <span>Sign Up</span>
-          </button>
-        </div>
-
         {/* TAB 1: PASSWORD LOGIN + FORGOT PASSWORD */}
         {tab === "password" && (
           <div>
@@ -631,11 +601,27 @@ export function LoginClient() {
               <UserPlus className="h-4 w-4" />
               <span>{loading ? "Creating Account..." : "Create Account"}</span>
             </button>
+
+            <div className="pt-2 text-center">
+              <p className="text-xs text-slate-600">
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("password");
+                    setShowForgot(false);
+                  }}
+                  className="font-extrabold text-[#0a2458] hover:underline cursor-pointer"
+                >
+                  Sign In
+                </button>
+              </p>
+            </div>
           </form>
         )}
 
         {tab !== "register" && !showForgot && (
-          <div className="mt-5">
+          <div className="mt-5 space-y-4">
             <div className="relative flex py-2 items-center">
               <div className="flex-grow border-t border-slate-200" />
               <span className="shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">or</span>
@@ -643,7 +629,7 @@ export function LoginClient() {
             </div>
             <a
               href={`/api/auth/google?role=user${nextUrl ? `&next=${encodeURIComponent(nextUrl)}` : ""}`}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 py-3 px-4 text-sm font-bold shadow-xs transition-all"
+              className="w-full inline-flex items-center justify-center gap-2.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 py-3 px-4 text-sm font-bold shadow-xs transition-all"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -653,6 +639,21 @@ export function LoginClient() {
               </svg>
               <span>Sign in with Google</span>
             </a>
+
+            <div className="pt-2 text-center">
+              <p className="text-xs text-slate-600 mb-2">New to RAWMAT MART?</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("register");
+                  setShowForgot(false);
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#f97316] bg-orange-50 hover:bg-[#f97316] text-[#ea580c] hover:text-white py-2.5 px-4 text-sm font-extrabold transition-all cursor-pointer"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Sign Up / Create Account</span>
+              </button>
+            </div>
           </div>
         )}
 
