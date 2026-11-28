@@ -533,6 +533,38 @@ export function UnifiedSellerPageClient() {
     }
   }
 
+  async function resolveLocationFromApi(params: { lat?: string; lng?: string; url?: string }) {
+    setLocating(true);
+    try {
+      const res = await fetch("/api/geocode-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (params.url) {
+          showToast(data.error || "Could not extract address from this link.", "error");
+        }
+        return;
+      }
+      if (data.latitude) setRegLatitude(data.latitude);
+      if (data.longitude) setRegLongitude(data.longitude);
+      if (data.locationLink && !params.url) setRegLocationLink(data.locationLink);
+      if (data.country) setRegCountry(data.country);
+      if (data.city) setRegCity(data.city);
+      if (data.state) setRegState(data.state);
+      if (data.pincode) setRegPincode(data.pincode);
+      if (data.doorNo && !regDoorNo.trim()) setRegDoorNo(data.doorNo);
+      if (data.fullAddress) setRegAddressLine1(data.fullAddress);
+      showToast("Location pinned and address fields auto-filled!", "success");
+    } catch {
+      showToast("Unable to fetch address details. You can fill them manually.", "error");
+    } finally {
+      setLocating(false);
+    }
+  }
+
   // Publish Listing (Automatic Approval - Case D)
   async function handlePublishListing(e: React.FormEvent) {
     e.preventDefault();
@@ -1098,38 +1130,10 @@ export function UnifiedSellerPageClient() {
                     async (pos) => {
                       const lat = pos.coords.latitude.toFixed(6);
                       const lng = pos.coords.longitude.toFixed(6);
-                      const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
                       setRegLatitude(lat);
                       setRegLongitude(lng);
-                      setRegLocationLink(mapsUrl);
-                      try {
-                        const geoRes = await fetch(
-                          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-                        );
-                        if (geoRes.ok) {
-                          const geo = await geoRes.json();
-                          const addr = geo.address || {};
-                          if (!regCity.trim()) {
-                            setRegCity(addr.city || addr.town || addr.village || addr.county || "");
-                          }
-                          if (!regState.trim() && addr.state) {
-                            setRegState(addr.state);
-                          }
-                          if (!regPincode.trim() && addr.postcode) {
-                            setRegPincode(addr.postcode);
-                          }
-                          if (addr.country && (!regCountry.trim() || regCountry === "India")) {
-                            setRegCountry(addr.country);
-                          }
-                          if (!regAddressLine1.trim() && geo.display_name) {
-                            setRegAddressLine1(geo.display_name.split(",").slice(0, 3).join(",").trim());
-                          }
-                        }
-                      } catch {
-                        // Reverse geocoding optional; coordinates & maps link are already pinned
-                      }
-                      setLocating(false);
-                      showToast("Exact location pinned! Google Maps link & coordinates updated.", "success");
+                      setRegLocationLink(`https://www.google.com/maps?q=${lat},${lng}`);
+                      await resolveLocationFromApi({ lat, lng });
                     },
                     () => {
                       setLocating(false);
@@ -1166,20 +1170,36 @@ export function UnifiedSellerPageClient() {
                 <input
                   type="url"
                   value={regLocationLink}
-                  onChange={(e) => setRegLocationLink(e.target.value)}
-                  placeholder="Click 'Locate Me' or paste Google Maps link (e.g. https://maps.google.com/?q=17.385,78.486)"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setRegLocationLink(val);
+                    if (/^https?:\/\/.+/i.test(val.trim()) && (val.includes("google.com/maps") || val.includes("maps.app.goo.gl") || val.includes("goo.gl/maps"))) {
+                      void resolveLocationFromApi({ url: val.trim() });
+                    }
+                  }}
+                  placeholder="Click 'Locate Me' or paste Google Maps link (auto-fills address)"
                   className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
                 />
                 {regLocationLink.trim() && (
-                  <a
-                    href={regLocationLink.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-2.5 text-xs font-bold shrink-0"
-                  >
-                    <span>Verify Pin</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={locating}
+                      onClick={() => resolveLocationFromApi({ url: regLocationLink.trim() })}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white px-3.5 py-2.5 text-xs font-bold cursor-pointer"
+                    >
+                      <span>Auto-Fill Address</span>
+                    </button>
+                    <a
+                      href={regLocationLink.trim()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-2.5 text-xs font-bold"
+                    >
+                      <span>Verify Pin</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 )}
               </div>
             </div>
@@ -1224,10 +1244,9 @@ export function UnifiedSellerPageClient() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Door No / Shop No / Unit No *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Door No / Shop No / Unit No (Optional)</label>
                 <input
                   type="text"
-                  required
                   value={regDoorNo}
                   onChange={(e) => setRegDoorNo(e.target.value)}
                   placeholder="e.g. Shop No. 12 / Plot No. 45-B"
@@ -1249,24 +1268,13 @@ export function UnifiedSellerPageClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Address Line 1 (Street / Industrial Area / Estate) *</label>
-              <input
-                type="text"
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Factory / Business Address *</label>
+              <textarea
+                rows={2}
                 required
                 value={regAddressLine1}
                 onChange={(e) => setRegAddressLine1(e.target.value)}
-                placeholder="e.g. Phase 2, IDA Industrial Estate, Main Road"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Address Line 2 (Landmark / Area / Phase)</label>
-              <input
-                type="text"
-                value={regAddressLine2}
-                onChange={(e) => setRegAddressLine2(e.target.value)}
-                placeholder="e.g. Near Industrial Substation / Beside Warehouse"
+                placeholder="Auto-filled from Locate Me or Google Maps link (or enter full street/area address)"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
               />
             </div>
