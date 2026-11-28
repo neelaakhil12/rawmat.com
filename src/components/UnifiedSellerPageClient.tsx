@@ -792,13 +792,11 @@ export function UnifiedSellerPageClient() {
             </div>
 
             {/* Step 2A: Business Type Multi-Select Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { id: "Products", label: "Products", desc: "Raw materials, Rubber, Plastic, Metals" },
-                { id: "Machinery", label: "Machinery", desc: "Industrial & CNC equipment" },
                 { id: "Industry", label: "Industry", desc: "Turnkey plants & industrial units" },
                 { id: "Services", label: "Services", desc: "AMC, Logistics, Fabrication, Loans" },
-                { id: "Other", label: "Other", desc: "Custom product or service" },
               ].map((bt) => {
                 const checked = regBusinessTypes.includes(bt.id);
                 return (
