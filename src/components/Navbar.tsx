@@ -205,18 +205,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
               <Link href="/subscriptions" className="hover:text-orange-300 transition-colors">
                 Launching Offer
               </Link>
-              {session.authenticated ? (
+              {session.authenticated && (
                 <>
                   <span className="text-white/25">|</span>
                   <Link href={dashboardHref} className="text-orange-300 hover:text-white transition-colors font-bold">
                     {session.user?.name ? `Hi, ${session.user.name.split(" ")[0]}` : "Dashboard"}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <span className="text-white/25">|</span>
-                  <Link href="/login" prefetch={true} className="hover:text-white transition-colors font-semibold">
-                    Login
                   </Link>
                 </>
               )}
