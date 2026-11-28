@@ -205,24 +205,19 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
               <Link href="/subscriptions" className="hover:text-orange-300 transition-colors">
                 Launching Offer
               </Link>
-              <span className="text-white/25">|</span>
-              <Link href="/login" prefetch={true} className="hover:text-white transition-colors font-semibold">
-                Login
-              </Link>
-              {session.authenticated && (
+              {session.authenticated ? (
                 <>
                   <span className="text-white/25">|</span>
                   <Link href={dashboardHref} className="text-orange-300 hover:text-white transition-colors font-bold">
                     {session.user?.name ? `Hi, ${session.user.name.split(" ")[0]}` : "Dashboard"}
                   </Link>
+                </>
+              ) : (
+                <>
                   <span className="text-white/25">|</span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="text-slate-300 hover:text-red-400 transition-colors font-semibold"
-                  >
-                    Logout
-                  </button>
+                  <Link href="/login" prefetch={true} className="hover:text-white transition-colors font-semibold">
+                    Login
+                  </Link>
                 </>
               )}
             </div>
@@ -345,35 +340,16 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
             {/* Desktop Action CTAs: User Login / Seller Login / Dashboard button */}
             <div className="hidden xl:flex items-center gap-2.5 shrink-0">
               {session.authenticated ? (
-                <>
-                  <Link
-                    href={dashboardHref}
-                    prefetch={true}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-4 py-2 text-sm font-bold shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer"
-                  >
-                    <User className="h-4 w-4 text-[#f97316]" />
-                    <span className="truncate max-w-[130px]">
-                      {session.user?.name ? session.user.name.split(" ")[0] : "Dashboard"}
-                    </span>
-                  </Link>
-                  <Link
-                    href="/login"
-                    prefetch={true}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 hover:border-[#0a2458] bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-1.5 text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
-                    title="Sign in with different account"
-                  >
-                    <span>Login</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    title="Logout"
-                    aria-label="Logout"
-                    className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 hover:text-red-600 transition-colors shadow-sm active:scale-95 cursor-pointer"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </button>
-                </>
+                <Link
+                  href={dashboardHref}
+                  prefetch={true}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-4 py-2 text-sm font-bold shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer"
+                >
+                  <User className="h-4 w-4 text-[#f97316]" />
+                  <span className="truncate max-w-[130px]">
+                    {session.user?.name ? session.user.name.split(" ")[0] : "Dashboard"}
+                  </span>
+                </Link>
               ) : (
                 <div className="flex items-center gap-2">
                   <Link
@@ -392,11 +368,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
             {/* Mobile Right Controls - Compact, Responsive & Non-Overflowing */}
             <div className="flex xl:hidden items-center gap-1.5 shrink-0">
               <Link
-                href="/login"
+                href={session.authenticated ? dashboardHref : "/login"}
                 prefetch={true}
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-3 py-1.5 text-xs font-bold active:scale-95 transition-all shadow-sm cursor-pointer"
-                aria-label="User Login"
+                aria-label={session.authenticated ? "Account" : "User Login"}
               >
                 <User className="h-3.5 w-3.5 text-[#f97316] shrink-0" />
                 <span>{session.authenticated ? (session.user?.name ? (session.user.name.length > 7 ? "Account" : session.user.name.split(" ")[0]) : "Account") : "Login"}</span>
@@ -417,19 +393,19 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
         {mobileOpen && (
           <div className="xl:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-70px)] overflow-y-auto shadow-xl">
             <div className="px-4 py-4 space-y-3">
-              <div className="pb-2 border-b border-slate-100">
-                <Link
-                  href="/login"
-                  prefetch={true}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a2458] text-white px-3 py-2.5 text-xs font-bold shadow active:scale-95 cursor-pointer"
-                >
-                  <User className="h-3.5 w-3.5 text-[#f97316]" />
-                  <span>{session.authenticated ? "User Login / Switch" : "User Login"}</span>
-                </Link>
-              </div>
-
-              {session.authenticated && (
+              {!session.authenticated ? (
+                <div className="pb-2 border-b border-slate-100">
+                  <Link
+                    href="/login"
+                    prefetch={true}
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a2458] text-white px-3 py-2.5 text-xs font-bold shadow active:scale-95 cursor-pointer"
+                  >
+                    <User className="h-3.5 w-3.5 text-[#f97316]" />
+                    <span>User Login</span>
+                  </Link>
+                </div>
+              ) : (
                 <div className="pb-2 border-b border-slate-100">
                   <Link
                     href={dashboardHref}
