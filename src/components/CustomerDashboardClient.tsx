@@ -209,38 +209,6 @@ export function CustomerDashboardClient() {
               <li className="rounded-xl bg-slate-50 p-3">
                 <strong>Portal Active:</strong> Your account can post requirements and enquire with GST-verified suppliers.
               </li>
-              {/* Common Account: Seller Status & Portal Access */}
-              <li className="rounded-xl border border-blue-200 bg-blue-50/60 p-3 text-xs space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <strong className="text-[#0a2458]">Seller Capabilities:</strong>
-                  <span className="font-bold text-[#f97316]">
-                    {data.vendor
-                      ? `Status: ${data.vendor.verification_status.toUpperCase()}`
-                      : "Not Applied"}
-                  </span>
-                </div>
-                <p className="text-slate-600">
-                  {data.vendor?.verification_status === "approved"
-                    ? "Your seller account is approved. You can list products and manage enquiries."
-                    : data.vendor?.verification_status === "pending"
-                    ? "Your seller application is under admin verification. Please wait for approval."
-                    : data.vendor?.verification_status === "rejected"
-                    ? "Seller application rejected. Contact support for details."
-                    : "You can become an industrial seller anytime using this common account."}
-                </p>
-                <div className="pt-1">
-                  <Link
-                    href="/vendor/register"
-                    className="inline-block rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-4 py-1.5 text-[11px] font-bold shadow-xs transition-all"
-                  >
-                    {data.vendor?.verification_status === "approved"
-                      ? "Open Seller Portal →"
-                      : data.vendor?.verification_status === "pending"
-                      ? "View Application Status →"
-                      : "Become a Seller →"}
-                  </Link>
-                </div>
-              </li>
               {data.requirements.slice(0, 2).map((r) => (
                 <li key={r.id} className="rounded-xl bg-blue-50/70 p-3">
                   Requirement &quot;{r.title}&quot; matched <strong>{r.matched_vendors_count}</strong> vendor(s).
