@@ -129,7 +129,7 @@ export function LoginClient() {
   function getDestination(role?: string) {
     if (nextUrl) return nextUrl;
     if (role === "admin") return "/admin/dashboard";
-    if (role === "vendor") return "/vendor/dashboard";
+    if (role === "vendor") return "/seller/dashboard";
     return "/dashboard";
   }
 

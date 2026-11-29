@@ -132,7 +132,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
 
   useEffect(() => {
     let active = true;
-    if (pathname.startsWith("/admin") || pathname.startsWith("/vendor/dashboard")) {
+    if (pathname.startsWith("/admin") || pathname.startsWith("/vendor/dashboard") || pathname.startsWith("/seller/dashboard")) {
       return;
     }
     fetch("/api/auth/session")
@@ -151,10 +151,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
     setOpenDropdown(null);
   }, [pathname]);
 
-  // Completely hide header on Super Admin and Vendor Portal dashboards as requested
+  // Completely hide header on Super Admin and Seller Portal dashboards as requested
   if (
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/vendor/dashboard")
+    pathname.startsWith("/vendor/dashboard") ||
+    pathname.startsWith("/seller/dashboard")
   ) {
     return null;
   }
@@ -170,7 +171,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
     session.user?.role === "admin"
       ? "/admin/dashboard"
       : session.user?.role === "vendor"
-        ? "/vendor/dashboard"
+        ? "/seller/dashboard"
         : "/dashboard";
 
   const isHome = pathname === "/";
@@ -262,8 +263,8 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 items={
                   session.user?.role === "vendor"
                     ? [
-                        { label: "Seller Dashboard", href: "/vendor/dashboard" },
-                        { label: "Seller Registration", href: "/vendor/register" },
+                        { label: "Seller Dashboard", href: "/seller/dashboard" },
+                        { label: "Seller Registration", href: "/seller/register" },
                       ]
                     : SELL_LINKS
                 }
@@ -497,14 +498,14 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
           </Link>
 
           <Link
-            href={session.user?.role === "vendor" ? "/vendor/dashboard" : "/vendor/register"}
+            href={session.user?.role === "vendor" ? "/seller/dashboard" : "/seller/register"}
             className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold border-l border-white/15 ${
-              pathname.startsWith("/vendor") ? "text-white" : "text-blue-100/80"
+              pathname.startsWith("/vendor") || pathname.startsWith("/seller") ? "text-white" : "text-blue-100/80"
             }`}
           >
             <Tag className="h-5 w-5" />
             <span>Sell</span>
-            {pathname.startsWith("/vendor") && (
+            {(pathname.startsWith("/vendor") || pathname.startsWith("/seller")) && (
               <span className="absolute bottom-0 left-3 right-3 h-1 rounded-t bg-[#f97316]" />
             )}
           </Link>

@@ -182,7 +182,7 @@ export async function POST(req: Request) {
         message: "Logged in successfully!",
         user,
         vendor: vendorRow,
-        redirect: "/seller",
+        redirect: "/seller/dashboard",
       });
     }
 
@@ -214,7 +214,7 @@ export async function POST(req: Request) {
       message: `Welcome back, ${vendorRow?.business_name || user.name}!`,
       user,
       vendor: vendorRow,
-      redirect: verificationStatus === "approved" ? "/vendor/dashboard" : "/seller",
+      redirect: verificationStatus === "approved" ? "/seller/dashboard" : "/seller/register",
     });
   } catch (err: unknown) {
     console.error("Seller login error:", err);

@@ -324,7 +324,7 @@ export function CheckoutClient({
                 <span>Print GST Invoice</span>
               </button>
               <Link
-                href={user.role === "vendor" ? "/vendor/dashboard" : "/dashboard"}
+                href={user.role === "vendor" ? "/seller/dashboard" : "/dashboard"}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0a2458] text-white px-6 py-2.5 text-sm font-bold"
               >
                 Go to My Dashboard

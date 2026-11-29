@@ -28,7 +28,8 @@ export function Footer({
   // Hide public footer only in Super Admin and Vendor Portal dashboards
   if (
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/vendor/dashboard")
+    pathname.startsWith("/vendor/dashboard") ||
+    pathname.startsWith("/seller/dashboard")
   ) {
     return null;
   }

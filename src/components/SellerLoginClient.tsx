@@ -122,7 +122,7 @@ export function SellerLoginClient() {
       }
 
       showToast(data.message || "Login successful! Redirecting to dashboard...", "success");
-      router.push(data.redirect || "/vendor/dashboard");
+      router.push(data.redirect || "/seller/dashboard");
       router.refresh();
     } catch {
       showToast("Unable to complete login. Please try again.", "error");
