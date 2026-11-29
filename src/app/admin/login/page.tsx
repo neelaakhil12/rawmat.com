@@ -108,7 +108,7 @@ export default function AdminLoginPage() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="rawmatmart@gmail.com"
+                  placeholder="Enter admin email"
                   className="w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-blue-200/50 focus:border-[#f97316] focus:outline-none transition-colors"
                 />
               </div>
@@ -152,6 +152,7 @@ export default function AdminLoginPage() {
               <button
                 type="button"
                 onClick={() => {
+                  if (identifier.trim()) setResetEmail(identifier.trim());
                   setShowForgotModal(true);
                   setResetSuccess(false);
                 }}
@@ -229,7 +230,7 @@ export default function AdminLoginPage() {
                         required
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
-                        placeholder="rawmatmart@gmail.com"
+                        placeholder="Enter admin email"
                         className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-xs text-slate-900 focus:border-[#0a2458] focus:outline-none"
                       />
                     </div>
