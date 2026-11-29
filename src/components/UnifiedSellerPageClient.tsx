@@ -572,7 +572,7 @@ export function UnifiedSellerPageClient() {
       if (data.city) setRegCity(data.city);
       if (data.state) setRegState(data.state);
       if (data.pincode) setRegPincode(data.pincode);
-      if (data.doorNo && !regDoorNo.trim()) setRegDoorNo(data.doorNo);
+      if (data.doorNo) setRegDoorNo(data.doorNo);
       if (data.fullAddress) setRegAddressLine1(data.fullAddress);
       showToast("Location pinned and address fields auto-filled!", "success");
     } catch {
@@ -1267,11 +1267,11 @@ export function UnifiedSellerPageClient() {
               </button>
             </div>
 
-            <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-2">
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#f97316]" />
-                  <span>Current Location / Google Maps Pin Link</span>
+                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-[#f97316]" />
+                  <span>Google Maps Pin Link / Paste Current Location Link</span>
                 </label>
                 {regLatitude && regLongitude && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
@@ -1280,42 +1280,70 @@ export function UnifiedSellerPageClient() {
                   </span>
                 )}
               </div>
+
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
-                  type="url"
+                  type="text"
                   value={regLocationLink}
                   onChange={(e) => {
                     const val = e.target.value;
                     setRegLocationLink(val);
-                    if (/^https?:\/\/.+/i.test(val.trim()) && (val.includes("google.com/maps") || val.includes("maps.app.goo.gl") || val.includes("goo.gl/maps"))) {
-                      void resolveLocationFromApi({ url: val.trim() });
+                  }}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData.getData("text");
+                    if (pasted && pasted.trim()) {
+                      setTimeout(() => {
+                        void resolveLocationFromApi({ url: pasted.trim() });
+                      }, 50);
                     }
                   }}
-                  placeholder="Click 'Locate Me' or paste Google Maps link (auto-fills address)"
-                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (regLocationLink.trim()) {
+                        void resolveLocationFromApi({ url: regLocationLink.trim() });
+                      }
+                    }
+                  }}
+                  placeholder="Paste Google Maps link here (e.g. https://maps.app.goo.gl/... or coordinates)"
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:ring-1 focus:ring-[#0a2458] focus:outline-none"
                 />
-                {regLocationLink.trim() && (
-                  <div className="flex gap-2 shrink-0">
-                    <button
-                      type="button"
-                      disabled={locating}
-                      onClick={() => resolveLocationFromApi({ url: regLocationLink.trim() })}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white px-3.5 py-2.5 text-xs font-bold cursor-pointer"
-                    >
-                      <span>Auto-Fill Address</span>
-                    </button>
+
+                <div className="flex gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={locating || !regLocationLink.trim()}
+                    onClick={() => {
+                      if (regLocationLink.trim()) {
+                        void resolveLocationFromApi({ url: regLocationLink.trim() });
+                      }
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-50 text-white px-4 py-2.5 text-xs font-bold cursor-pointer transition-all shadow-xs"
+                  >
+                    {locating ? (
+                      <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-[#f97316]" />
+                    )}
+                    <span>Auto-Fill Address</span>
+                  </button>
+
+                  {regLocationLink.trim() && (
                     <a
                       href={regLocationLink.trim()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-2.5 text-xs font-bold"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0a2458] px-3.5 py-2.5 text-xs font-bold transition-all"
                     >
                       <span>Verify Pin</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
+              <p className="text-[11px] text-slate-500">
+                Tip: Google Maps లో మీ లొకేషన్ లింక్ కాపీ చేసి ఇక్కడ పేస్ట్ చేయగానే అడ్రస్, సిటీ, స్టేట్, పిన్‌కోడ్ వివరాలన్నీ ఆటోఫిల్ అవుతాయి.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
