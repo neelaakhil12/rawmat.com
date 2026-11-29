@@ -14,7 +14,7 @@ export function ensureSeeded(): void {
     return;
   }
 
-  const adminEmail = process.env.ADMIN_SEED_EMAIL || "admin@rawmet.com";
+  const adminEmail = process.env.ADMIN_SEED_EMAIL || "rawmatmart@gmail.com";
   const adminPassword = process.env.ADMIN_SEED_PASSWORD || "RawmetAdmin#2026";
 
   db.exec("BEGIN TRANSACTION");

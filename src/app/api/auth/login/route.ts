@@ -20,6 +20,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Email/mobile and password are required." }, { status: 400 });
     }
 
+    const allowedAdminEmail = (process.env.ADMIN_SEED_EMAIL || "rawmatmart@gmail.com").trim().toLowerCase();
+    if (body.expectedRole === "admin" && identifier !== allowedAdminEmail) {
+      return NextResponse.json({ error: "Not an admin." }, { status: 403 });
+    }
+
     const db = getDb();
     const row = db
       .prepare(
@@ -29,16 +34,16 @@ export async function POST(req: Request) {
       | Record<string, unknown>
       | undefined;
 
+    if (body.expectedRole === "admin" && (!row || row.role !== "admin")) {
+      return NextResponse.json({ error: "Not an admin." }, { status: 403 });
+    }
+
     if (!row || !verifyPassword(password, String(row.password_hash))) {
-      return NextResponse.json({ error: "Invalid credentials. Please check your email/mobile and password." }, { status: 401 });
+      return NextResponse.json({ error: "Invalid credentials. Please check your email and password." }, { status: 401 });
     }
 
     if (row.status === "suspended") {
       return NextResponse.json({ error: "Your account is currently suspended. Contact customer care." }, { status: 403 });
-    }
-
-    if (body.expectedRole === "admin" && row.role !== "admin") {
-      return NextResponse.json({ error: "Access denied. Admin privileges required." }, { status: 403 });
     }
 
     const user = sanitizeUser(row);

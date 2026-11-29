@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
   
   // Forgot Password / Recovery Modal state
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [resetEmail, setResetEmail] = useState("admin@rawmet.com");
+  const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
 
@@ -99,16 +99,16 @@ export default function AdminLoginPage() {
           <form onSubmit={(e) => handleAdminLogin(e)} className="space-y-4 relative z-10">
             <div>
               <label className="block text-xs font-bold text-blue-100 mb-1.5">
-                Admin Email Address / Identifier
+                Admin Email Address
               </label>
               <div className="relative">
                 <Mail className="h-4 w-4 text-blue-200/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
+                  type="email"
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="admin@rawmet.com"
+                  placeholder="rawmatmart@gmail.com"
                   className="w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-blue-200/50 focus:border-[#f97316] focus:outline-none transition-colors"
                 />
               </div>
@@ -229,7 +229,7 @@ export default function AdminLoginPage() {
                         required
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
-                        placeholder="admin@rawmet.com"
+                        placeholder="rawmatmart@gmail.com"
                         className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-xs text-slate-900 focus:border-[#0a2458] focus:outline-none"
                       />
                     </div>
@@ -252,34 +252,6 @@ export default function AdminLoginPage() {
                       )}
                     </button>
                   </form>
-
-                  <div className="relative my-4">
-                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
-                    <div className="relative flex justify-center text-[10px] uppercase font-bold text-slate-400 bg-white px-2">
-                      Or 1-Click Master Key Login
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900">
-                    <div className="font-bold flex items-center gap-1.5 mb-1 text-amber-800">
-                      <ShieldCheck className="h-4 w-4 text-[#f97316]" />
-                      <span>Default Super Admin Key</span>
-                    </div>
-                    <p className="text-amber-700 mb-2">
-                      Identifier: <strong className="font-mono">admin@rawmet.com</strong><br />
-                      Password: <strong className="font-mono">RawmetAdmin#2026</strong>
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowForgotModal(false);
-                        handleQuickAdminLogin();
-                      }}
-                      className="w-full rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white py-2 text-xs font-bold transition-colors shadow-sm"
-                    >
-                      Instant Sign In with Master Key
-                    </button>
-                  </div>
 
                   <button
                     type="button"
