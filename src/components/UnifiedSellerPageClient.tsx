@@ -15,6 +15,7 @@ import {
   FileText,
   FileUp,
   Inbox,
+  Layers,
   Lock,
   LogOut,
   MapPin,
@@ -469,8 +470,8 @@ export function UnifiedSellerPageClient() {
       showToast("Please provide your name, valid email, and 10-digit mobile number.", "error");
       return;
     }
-    if (!user && regPassword.length < 6) {
-      showToast("Please provide a password (min 6 characters).", "error");
+    if (regPassword.length < 6) {
+      showToast("Please provide a password (min 6 characters) for your seller account.", "error");
       return;
     }
 
@@ -702,22 +703,14 @@ export function UnifiedSellerPageClient() {
                 Register as a verified industrial seller. Showcase your products, machineries, and turnkey services to verified bulk buyers across India.
               </p>
             </div>
-            {!user && (
-              <Link
-                href="/seller/login"
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-white hover:bg-slate-100 text-[#0a2458] px-5 py-2.5 text-xs font-bold shadow transition-all active:scale-95"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Already a Seller? Login</span>
-              </Link>
-            )}
+            <Link
+              href="/seller/login"
+              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-white hover:bg-slate-100 text-[#0a2458] px-5 py-2.5 text-xs font-bold shadow transition-all active:scale-95"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              <span>Already a Seller? Login</span>
+            </Link>
           </div>
-          {user && (
-            <div className="mt-4 pt-3 border-t border-white/15 flex items-center gap-2 text-xs text-blue-200">
-              <BadgeCheck className="h-4 w-4 text-emerald-400 shrink-0" />
-              <span>Common Account Linked: <strong>{user.name}</strong> ({user.email}) • Mobile: <strong>{user.mobile}</strong></span>
-            </div>
-          )}
         </div>
 
         {/* Application Form */}
@@ -782,30 +775,28 @@ export function UnifiedSellerPageClient() {
                 />
               </div>
 
-              {!user && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Create Seller Account Password *</label>
-                  <div className="relative">
-                    <input
-                      type={showRegPassword ? "text" : "password"}
-                      required
-                      minLength={6}
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 pr-10 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowRegPassword(!showRegPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
-                      {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  <span className="text-[11px] text-slate-400">Used for your common buyer/seller account login</span>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Create Seller Account Password *</label>
+                <div className="relative">
+                  <input
+                    type={showRegPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 pr-10 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPassword(!showRegPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
-              )}
+                <span className="text-[11px] text-slate-400">Used for your seller account login</span>
+              </div>
             </div>
           </div>
 
@@ -1781,58 +1772,126 @@ export function UnifiedSellerPageClient() {
           </div>
 
           {/* My Business & Selected Categories Card */}
-          <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white to-blue-50/40 p-5 sm:p-6 shadow-xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-extrabold text-[#0a2458]">
-                My Business &amp; Selected Categories
-              </h2>
-              <span className="rounded-full bg-blue-100 text-[#1652b8] px-3 py-0.5 text-[11px] font-extrabold uppercase">
-                {sellerSelectedBusinessTypes.join(" • ")}
-              </span>
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-extrabold text-[#0a2458] flex items-center gap-2">
+                  <Layers className="h-5 w-5 text-[#f97316]" />
+                  <span>My Business Catalog &amp; Categories</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Your business offerings organized by approved category and verified subcategories.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {sellerSelectedBusinessTypes.map((bt) => (
+                  <span
+                    key={bt}
+                    className="rounded-full bg-blue-50 border border-blue-200/70 text-[#0a2458] px-3 py-1 text-xs font-extrabold uppercase tracking-wide"
+                  >
+                    {bt}
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div>
-                <span className="font-bold text-slate-400 uppercase block mb-1">My Categories</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {allowedCategories.length > 0 ? (
-                    allowedCategories.map((c) => (
-                      <span key={c.id} className="rounded-full bg-[#0a2458] text-white px-2.5 py-1 text-[11px] font-bold">
-                        {c.name}
+
+            {/* Hierarchical Category & Subcategory Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {allowedCategories.map((c) => {
+                const catSubs = subcategories.filter(
+                  (s) => s.category_id === c.id || s.category_name?.toLowerCase() === c.name.toLowerCase()
+                );
+                const pickedSubs = catSubs.filter((s) => sellerSelectedSubSlugs.includes(s.slug));
+                const displaySubs = pickedSubs.length > 0 ? pickedSubs : catSubs;
+                const typeLabel =
+                  c.type === "machinery"
+                    ? "Industry & Machinery"
+                    : c.type === "service"
+                    ? "Industrial Service"
+                    : "Product";
+
+                return (
+                  <div
+                    key={c.id}
+                    className="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4.5 hover:border-blue-300 hover:bg-white hover:shadow-xs transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Category Header */}
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                          <h3 className="text-sm font-bold text-[#0a2458] leading-tight">{c.name}</h3>
+                          <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            {typeLabel}
+                          </span>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-blue-100/80 text-[#0a2458] px-2 py-0.5 text-[10px] font-extrabold">
+                          {pickedSubs.length > 0 ? `${pickedSubs.length} Items` : "All Items"}
+                        </span>
+                      </div>
+
+                      {/* Subcategory Tags */}
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {displaySubs.length > 0 ? (
+                          displaySubs.map((sub) => (
+                            <span
+                              key={sub.id}
+                              className="rounded-lg bg-white border border-slate-200/90 text-slate-700 px-2.5 py-1 text-xs font-semibold shadow-2xs hover:border-orange-300 hover:text-[#ea580c] transition-all"
+                            >
+                              {sub.name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-slate-400 italic">All subcategories active</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Bottom footer badge */}
+                    <div className="mt-3.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
+                      <span>Verification</span>
+                      <span className="text-emerald-600 font-bold flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" /> Approved
                       </span>
-                    ))
-                  ) : (
-                    <span className="text-slate-500">None selected</span>
-                  )}
-                </div>
-              </div>
-              <div>
-                <span className="font-bold text-slate-400 uppercase block mb-1">My Subcategories</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {sellerSelectedSubSlugs.length > 0 ? (
-                    sellerSelectedSubSlugs.map((slug) => {
-                      const subObj = subcategories.find((s) => s.slug === slug);
-                      return (
-                        <span key={slug} className="rounded-full bg-orange-100 text-[#ea580c] px-2.5 py-1 text-[11px] font-bold">
-                          {subObj?.name || slug}
-                        </span>
-                      );
-                    })
-                  ) : (
-                    <span className="text-slate-500">All subcategories under selected categories</span>
-                  )}
-                </div>
-              </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Other Custom Items Card */}
               {(vendor.other_business_type || sellerOtherCats.length > 0 || sellerOtherSubs.length > 0) && (
-                <div>
-                  <span className="font-bold text-slate-400 uppercase block mb-1">Other Custom Products</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[vendor.other_business_type, ...sellerOtherCats, ...sellerOtherSubs]
-                      .filter(Boolean)
-                      .map((item, idx) => (
-                        <span key={idx} className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-1 text-[11px] font-bold">
-                          {item}
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4.5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-emerald-950">Custom &amp; Specialized Products</h3>
+                        <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                          Custom Catalog
                         </span>
-                      ))}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
+                        Verified
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {[vendor.other_business_type, ...sellerOtherCats, ...sellerOtherSubs]
+                        .filter(Boolean)
+                        .map((item, idx) => (
+                          <span
+                            key={idx}
+                            className="rounded-lg bg-white border border-emerald-200 text-emerald-800 px-2.5 py-1 text-xs font-semibold shadow-2xs"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 pt-2 border-t border-emerald-100/70 flex items-center justify-between text-[11px] text-emerald-700">
+                    <span>Listing Type</span>
+                    <span className="font-bold flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" /> Custom
+                    </span>
                   </div>
                 </div>
               )}

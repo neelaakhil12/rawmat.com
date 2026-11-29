@@ -53,53 +53,46 @@ export async function POST(req: Request) {
 
     const db = getDb();
 
-    // If user is already logged in, use their existing account
     let userId: number = 0;
     let ownerName = (body.ownerName || "").trim();
     let email = (body.email || "").trim().toLowerCase();
     let mobile = (body.mobile || "").replace(/\D/g, "").slice(-10);
+    const password = body.password || "";
 
-    if (session) {
-      userId = session.user.id;
-      ownerName = ownerName || session.user.name;
-      email = email || session.user.email;
-      mobile = mobile || session.user.mobile;
+    // Check if target email or mobile already matches an existing user
+    const existingUser = (email || mobile)
+      ? (db
+          .prepare(`SELECT id, role, email FROM users WHERE LOWER(email) = ? OR (mobile != '' AND mobile = ?) LIMIT 1`)
+          .get(email, mobile) as { id: number; role: string; email: string } | undefined)
+      : undefined;
 
+    if (existingUser) {
+      userId = Number(existingUser.id);
       const existingVendor = db
-        .prepare(`SELECT * FROM vendors WHERE user_id = ?`)
-        .get(userId) as Record<string, unknown> | undefined;
+        .prepare(`SELECT id, verification_status FROM vendors WHERE user_id = ?`)
+        .get(userId) as { id: number; verification_status: string } | undefined;
 
       if (existingVendor && existingVendor.verification_status !== "rejected") {
         return NextResponse.json(
           {
-            error: "You have already submitted a seller application.",
+            error: "A seller account already exists for this email or mobile number.",
             status: existingVendor.verification_status,
           },
           { status: 409 }
         );
       }
-    } else {
-      const password = body.password || "";
+    } else if (!session || (email && email !== session.user.email)) {
       if (password.length < 6) {
         return NextResponse.json(
           { error: "Password must be at least 6 characters long." },
           { status: 400 }
         );
       }
-
-      const existingUser = db
-        .prepare(`SELECT id FROM users WHERE LOWER(email) = ? OR mobile = ? LIMIT 1`)
-        .get(email, mobile) as { id: number } | undefined;
-
-      if (existingUser) {
-        return NextResponse.json(
-          {
-            error:
-              "An account with this email or mobile already exists. Please sign in to apply as a seller using your common account.",
-          },
-          { status: 409 }
-        );
-      }
+    } else {
+      userId = session.user.id;
+      ownerName = ownerName || session.user.name;
+      email = email || session.user.email;
+      mobile = mobile || session.user.mobile;
     }
 
     const businessName = (body.businessName || "").trim();
@@ -187,8 +180,8 @@ export async function POST(req: Request) {
     const subBySlug = new Map(allMasterSubs.map((s) => [s.slug, s]));
     const validSubSlugs = selectedSubcategories.filter((slug) => subBySlug.has(slug));
 
-    // Create user account only AFTER all form & category validations succeed
-    if (!session) {
+    // Create or update user account only AFTER all form & category validations succeed
+    if (!userId) {
       const userIns = db
         .prepare(
           `INSERT INTO users (name, email, mobile, whatsapp, password_hash, role, status)
@@ -202,6 +195,17 @@ export async function POST(req: Request) {
           hashPassword(body.password || "")
         );
       userId = Number(userIns.lastInsertRowid);
+      await setSessionCookie(userId, "vendor", 1);
+    } else {
+      if (password && password.length >= 6) {
+        db.prepare(`UPDATE users SET password_hash = ?, role = 'vendor', name = COALESCE(NULLIF(?, ''), name) WHERE id = ?`).run(
+          hashPassword(password),
+          ownerName,
+          userId
+        );
+      } else {
+        db.prepare(`UPDATE users SET role = 'vendor' WHERE id = ?`).run(userId);
+      }
       await setSessionCookie(userId, "vendor", 1);
     }
 
@@ -377,7 +381,7 @@ export async function POST(req: Request) {
     if (userRow && userRow.role !== "admin" && userRow.role !== "vendor") {
       db.prepare(`UPDATE users SET role = 'vendor', session_version = COALESCE(session_version, 1) + 1 WHERE id = ?`).run(userId);
       await setSessionCookie(userId, "vendor", Number(userRow.session_version || 1) + 1);
-    } else if (!session && userRow) {
+    } else if (userRow) {
       await setSessionCookie(userId, nextRole as "admin" | "vendor", Number(userRow.session_version || 1));
     }
 
