@@ -1535,10 +1535,10 @@ export function UnifiedSellerPageClient() {
               Contact Support: +91 7382177653
             </a>
             <Link
-              href="/dashboard"
+              href="/"
               className="rounded-full border border-slate-300 text-slate-700 px-6 py-2.5 text-xs font-bold"
             >
-              Return to Buyer Dashboard
+              Return to Home
             </Link>
           </div>
         </div>
@@ -1573,10 +1573,10 @@ export function UnifiedSellerPageClient() {
               Contact Support: +91 7382177653
             </a>
             <Link
-              href="/dashboard"
+              href="/"
               className="rounded-full border border-slate-300 text-slate-700 px-6 py-2.5 text-xs font-bold"
             >
-              Return to Buyer Dashboard
+              Return to Home
             </Link>
           </div>
         </div>
@@ -1676,16 +1676,6 @@ export function UnifiedSellerPageClient() {
                 </button>
               );
             })}
-
-            <div className="pt-3 mt-3 border-t border-slate-100">
-              <Link
-                href="/dashboard"
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-500 hover:text-[#0a2458] hover:bg-slate-50 transition-colors"
-              >
-                <Store className="h-4 w-4 text-slate-400" />
-                <span>Switch to Buyer Portal</span>
-              </Link>
-            </div>
           </nav>
 
           {/* Quick Business Details Card */}
