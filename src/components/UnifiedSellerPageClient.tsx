@@ -207,6 +207,9 @@ export function UnifiedSellerPageClient() {
 
       if (sessionData.authenticated && sessionData.user) {
         setUser(sessionData.user);
+        setRegOwnerName((prev) => prev || sessionData.user.name || "");
+        setRegEmail((prev) => prev || sessionData.user.email || "");
+        setRegMobile((prev) => prev || sessionData.user.mobile || "");
         if (sessionData.vendor) {
           setVendor(sessionData.vendor);
           // If approved seller, load their listings and enquiries
@@ -462,8 +465,12 @@ export function UnifiedSellerPageClient() {
       showToast("Please enter your city and address line 1.", "error");
       return;
     }
-    if (!user && (!regOwnerName.trim() || !regEmail.trim() || regMobile.replace(/\D/g, "").length !== 10 || regPassword.length < 6)) {
-      showToast("Please provide your name, valid email, 10-digit mobile, and password (min 6 chars).", "error");
+    if (!regOwnerName.trim() || !regEmail.trim() || regMobile.replace(/\D/g, "").length !== 10) {
+      showToast("Please provide your name, valid email, and 10-digit mobile number.", "error");
+      return;
+    }
+    if (!user && regPassword.length < 6) {
+      showToast("Please provide a password (min 6 characters).", "error");
       return;
     }
 
@@ -485,9 +492,9 @@ export function UnifiedSellerPageClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ownerName: user?.name || regOwnerName.trim(),
-          email: user?.email || regEmail.trim(),
-          mobile: user?.mobile || regMobile.trim(),
+          ownerName: regOwnerName.trim() || user?.name || "",
+          email: regEmail.trim() || user?.email || "",
+          mobile: regMobile.trim() || user?.mobile || "",
           password: regPassword,
           businessName: regBusinessName.trim(),
           businessType: effectiveBusinessType,
@@ -717,10 +724,25 @@ export function UnifiedSellerPageClient() {
         <form onSubmit={handleRegisterSeller} className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
           {/* 1. Account / Owner Information */}
           <div>
-            <h3 className="text-sm font-extrabold text-[#0a2458] uppercase tracking-wider mb-3 flex items-center gap-2">
-              <span className="h-5 w-5 rounded-full bg-blue-100 text-[#0a2458] flex items-center justify-center text-xs font-bold">1</span>
-              <span>Owner & Contact Credentials</span>
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-sm font-extrabold text-[#0a2458] uppercase tracking-wider flex items-center gap-2">
+                <span className="h-5 w-5 rounded-full bg-blue-100 text-[#0a2458] flex items-center justify-center text-xs font-bold">1</span>
+                <span>Owner & Contact Credentials</span>
+              </h3>
+              {(regOwnerName || regEmail || regMobile) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegOwnerName("");
+                    setRegEmail("");
+                    setRegMobile("");
+                  }}
+                  className="text-xs text-[#f97316] hover:text-[#ea580c] hover:underline font-bold cursor-pointer transition-all"
+                >
+                  ✕ Clear All Details
+                </button>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -728,13 +750,10 @@ export function UnifiedSellerPageClient() {
                 <input
                   type="text"
                   required
-                  value={user ? user.name : regOwnerName}
+                  value={regOwnerName}
                   onChange={(e) => setRegOwnerName(e.target.value)}
-                  disabled={Boolean(user)}
                   placeholder="e.g. Rajesh Kulkarni"
-                  className={`w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none ${
-                    user ? "bg-slate-100 text-slate-600 font-medium" : "bg-white"
-                  }`}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
                 />
               </div>
 
@@ -743,13 +762,10 @@ export function UnifiedSellerPageClient() {
                 <input
                   type="email"
                   required
-                  value={user ? user.email : regEmail}
+                  value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  disabled={Boolean(user)}
                   placeholder="e.g. sales@company.com"
-                  className={`w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none ${
-                    user ? "bg-slate-100 text-slate-600 font-medium" : "bg-white"
-                  }`}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
                 />
               </div>
 
@@ -759,13 +775,10 @@ export function UnifiedSellerPageClient() {
                   type="tel"
                   required
                   maxLength={10}
-                  value={user ? user.mobile : regMobile}
+                  value={regMobile}
                   onChange={(e) => setRegMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  disabled={Boolean(user)}
                   placeholder="e.g. 9820112233"
-                  className={`w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none ${
-                    user ? "bg-slate-100 text-slate-600 font-medium" : "bg-white font-mono"
-                  }`}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none font-mono"
                 />
               </div>
 
