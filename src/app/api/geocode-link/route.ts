@@ -263,9 +263,9 @@ export async function POST(req: Request) {
     const urlMatch = rawInput.match(/https?:\/\/[^\s"'<>]+/i);
     let resolvedUrl = urlMatch ? urlMatch[0] : (rawInput.startsWith("http") ? rawInput : "");
 
-    if ((!lat || !lng) && resolvedUrl) {
+    if (resolvedUrl) {
       const parsed = extractCoordsAndPlaceFromUrl(resolvedUrl);
-      if (parsed.lat && parsed.lng) {
+      if (parsed.lat && parsed.lng && (!lat || !lng)) {
         lat = parsed.lat;
         lng = parsed.lng;
       }
