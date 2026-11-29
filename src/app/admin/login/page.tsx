@@ -52,12 +52,6 @@ export default function AdminLoginPage() {
     }
   }
 
-  function handleQuickAdminLogin() {
-    setIdentifier("admin@rawmet.com");
-    setPassword("RawmetAdmin#2026");
-    handleAdminLogin(undefined, { id: "admin@rawmet.com", pass: "RawmetAdmin#2026" });
-  }
-
   async function handleSendResetEmail(e: React.FormEvent) {
     e.preventDefault();
     if (!resetEmail.trim()) {
@@ -182,19 +176,6 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
-
-          {/* 1-Click Super Admin Access Button */}
-          <div className="mt-4 pt-4 border-t border-white/10">
-            <button
-              type="button"
-              onClick={handleQuickAdminLogin}
-              disabled={loading}
-              className="w-full rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white py-2.5 text-xs font-bold transition-all flex items-center justify-center gap-2"
-            >
-              <KeyRound className="h-3.5 w-3.5 text-[#f97316]" />
-              <span>1-Click Sign In (Super Admin Master Key)</span>
-            </button>
-          </div>
 
           <div className="mt-4 text-center text-[11px] text-blue-300/80">
             Protected by role-based access control & SHA-256 session encryption.
