@@ -4,15 +4,38 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { isS3Configured, uploadToS3 } from "@/lib/s3";
 
-const ALLOWED_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".pdf"]);
-const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_EXT = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".pdf",
+  ".jfif",
+  ".heic",
+  ".heif",
+  ".bmp",
+  ".tiff",
+  ".svg",
+  ".doc",
+  ".docx",
+]);
+
+const MAX_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 const MIME_BY_EXT: Record<string, string> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".jfif": "image/jpeg",
   ".webp": "image/webp",
   ".pdf": "application/pdf",
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".bmp": "image/bmp",
+  ".tiff": "image/tiff",
+  ".svg": "image/svg+xml",
+  ".doc": "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
 export async function POST(req: Request) {
@@ -21,17 +44,34 @@ export async function POST(req: Request) {
     const file = formData.get("file");
 
     if (!file || !(file instanceof File)) {
-      return NextResponse.json({ error: "No file uploaded." }, { status: 400 });
+      return NextResponse.json({ error: "No file uploaded. Please select a file." }, { status: 400 });
     }
 
     if (file.size > MAX_SIZE_BYTES) {
-      return NextResponse.json({ error: "File size exceeds 5 MB limit." }, { status: 400 });
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      return NextResponse.json({ error: `File size (${mb} MB) exceeds the 25 MB limit.` }, { status: 400 });
     }
 
-    const ext = path.extname(file.name).toLowerCase() || ".png";
-    if (!ALLOWED_EXT.has(ext)) {
+    let ext = path.extname(file.name).toLowerCase();
+    if (!ext || ext === ".") {
+      const type = (file.type || "").toLowerCase();
+      if (type.includes("jpeg") || type.includes("jpg")) ext = ".jpg";
+      else if (type.includes("png")) ext = ".png";
+      else if (type.includes("webp")) ext = ".webp";
+      else if (type.includes("pdf")) ext = ".pdf";
+      else if (type.includes("heic")) ext = ".heic";
+      else if (type.includes("bmp")) ext = ".bmp";
+      else if (type.includes("word") || type.includes("msword")) ext = ".docx";
+      else ext = ".png";
+    }
+
+    const isImageOrDoc =
+      ALLOWED_EXT.has(ext) ||
+      (file.type && (file.type.startsWith("image/") || file.type === "application/pdf"));
+
+    if (!isImageOrDoc) {
       return NextResponse.json(
-        { error: "Only PNG, JPG, WEBP, and PDF files are permitted." },
+        { error: `File format '${ext || file.type}' is not supported. Please upload JPG, PNG, WEBP, or PDF.` },
         { status: 400 }
       );
     }
@@ -39,7 +79,7 @@ export async function POST(req: Request) {
     const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const mime = MIME_BY_EXT[ext] || "application/octet-stream";
+    const mime = MIME_BY_EXT[ext] || file.type || "application/octet-stream";
 
     // 1. If AWS S3 credentials are configured, upload to S3 bucket
     if (isS3Configured()) {
@@ -73,7 +113,8 @@ export async function POST(req: Request) {
         filename,
       });
     }
-  } catch {
-    return NextResponse.json({ error: "Upload failed." }, { status: 500 });
+  } catch (err: any) {
+    console.error("Upload route error:", err);
+    return NextResponse.json({ error: err?.message || "Upload failed." }, { status: 500 });
   }
 }

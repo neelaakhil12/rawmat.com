@@ -141,6 +141,7 @@ export function UnifiedSellerPageClient() {
   const [regLegalName, setRegLegalName] = useState("");
   const [regCustomDocType, setRegCustomDocType] = useState("");
   const [regIdProofUrl, setRegIdProofUrl] = useState("");
+  const [regDocFileName, setRegDocFileName] = useState("");
 
   // Address Breakdown
   const [regCountry, setRegCountry] = useState("India");
@@ -377,18 +378,31 @@ export function UnifiedSellerPageClient() {
 
   // Upload GST / ID Document
   async function uploadDocument(file: File) {
+    if (!file) return;
     setUploadingDoc(true);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
+      let data: any = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = { error: `Upload failed (Status ${res.status}). Please try a smaller image or PDF.` };
+      }
       if (!res.ok) {
-        showToast(data.error || "Upload failed", "error");
+        showToast(data.error || "Upload failed. Please check file format and size.", "error");
         return;
       }
-      setRegIdProofUrl(data.url);
-      showToast("Document uploaded successfully!", "success");
+      if (data.url) {
+        setRegIdProofUrl(data.url);
+        setRegDocFileName(file.name);
+        showToast("Document uploaded successfully!", "success");
+      } else {
+        showToast("Upload failed: No file URL returned.", "error");
+      }
+    } catch (err: any) {
+      showToast(err?.message || "Failed to upload document. Please check your network and try again.", "error");
     } finally {
       setUploadingDoc(false);
     }
@@ -1128,17 +1142,24 @@ export function UnifiedSellerPageClient() {
 
             <div className="mt-4">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Upload Business Document (PDF / JPG / PNG)
+                Upload Business Document (PDF / JPG / PNG / WEBP)
               </label>
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
                 <label className="inline-flex items-center gap-2 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-4 py-2 text-xs font-bold cursor-pointer shadow-xs transition-all">
-                  <FileUp className="h-3.5 w-3.5 text-[#f97316]" />
-                  <span>{uploadingDoc ? "Uploading..." : regIdProofUrl ? "Replace Document" : "Choose File & Upload"}</span>
+                  {uploadingDoc ? (
+                    <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <FileUp className="h-3.5 w-3.5 text-[#f97316]" />
+                  )}
+                  <span>{uploadingDoc ? "Uploading..." : regIdProofUrl ? "Change Document" : "Choose File & Upload"}</span>
                   <input
                     type="file"
-                    accept=".pdf,image/*"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.jfif,.heic,.bmp,.doc,.docx,image/*"
                     disabled={uploadingDoc}
                     className="hidden"
+                    onClick={(e) => {
+                      (e.target as HTMLInputElement).value = "";
+                    }}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) void uploadDocument(file);
@@ -1146,21 +1167,32 @@ export function UnifiedSellerPageClient() {
                   />
                 </label>
                 {regIdProofUrl ? (
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>Document Uploaded</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <span className="truncate max-w-[200px]">{regDocFileName || "Document Uploaded ✓"}</span>
                     <a
                       href={regIdProofUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#0a2458] underline inline-flex items-center gap-1"
+                      className="text-[#0a2458] hover:underline inline-flex items-center gap-1 ml-1 font-semibold"
                     >
                       View <ExternalLink className="h-3 w-3" />
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRegIdProofUrl("");
+                        setRegDocFileName("");
+                      }}
+                      className="text-red-500 hover:text-red-700 ml-2 cursor-pointer font-bold"
+                      title="Remove document"
+                    >
+                      ✕
+                    </button>
                   </div>
                 ) : (
                   <span className="text-xs text-slate-500">
-                    Upload GST certificate, Udyam MSME, or Trade License for faster verification.
+                    Upload GST certificate, Udyam MSME, or Trade License for faster verification (Max 25MB).
                   </span>
                 )}
               </div>
