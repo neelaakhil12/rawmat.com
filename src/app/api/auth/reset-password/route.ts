@@ -25,12 +25,12 @@ export async function GET(req: Request) {
       const tokenHash = hashToken(token);
       const user = db
         .prepare(
-          `SELECT id, email, reset_token_expires_at
+          `SELECT id, email, role, reset_token_expires_at
            FROM users
            WHERE reset_token_hash = ? AND datetime(reset_token_expires_at) > datetime('now')
            LIMIT 1`
         )
-        .get(tokenHash) as { id: number; email: string; reset_token_expires_at: string } | undefined;
+        .get(tokenHash) as { id: number; email: string; role: string; reset_token_expires_at: string } | undefined;
 
       if (!user) {
         return NextResponse.json(
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
         );
       }
 
-      return NextResponse.json({ valid: true, email: user.email, mode: "token" });
+      return NextResponse.json({ valid: true, email: user.email, role: user.role, mode: "token" });
     }
 
     if (email && otp) {
@@ -51,13 +51,13 @@ export async function GET(req: Request) {
       }
       const user = db
         .prepare(
-          `SELECT id, email, otp_code, otp_expires_at, otp_attempts
+          `SELECT id, email, role, otp_code, otp_expires_at, otp_attempts
            FROM users
            WHERE LOWER(email) = ?
            LIMIT 1`
         )
         .get(email) as
-        | { id: number; email: string; otp_code: string; otp_expires_at: string; otp_attempts: number }
+        | { id: number; email: string; role: string; otp_code: string; otp_expires_at: string; otp_attempts: number }
         | undefined;
 
       if (!user || !user.otp_code || !user.otp_expires_at) {
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ valid: false, error: "Invalid 6-digit OTP code." }, { status: 400 });
       }
 
-      return NextResponse.json({ valid: true, email: user.email, mode: "otp" });
+      return NextResponse.json({ valid: true, email: user.email, role: user.role, mode: "otp" });
     }
 
     return NextResponse.json(
@@ -120,7 +120,7 @@ export async function POST(req: Request) {
     }
 
     const db = getDb();
-    let user: { id: number; email: string } | undefined;
+    let user: { id: number; email: string; role: string } | undefined;
     let methodLabel = "Password Changed via Reset Link";
 
     if (token) {
@@ -130,12 +130,12 @@ export async function POST(req: Request) {
       const tokenHash = hashToken(token);
       user = db
         .prepare(
-          `SELECT id, email
+          `SELECT id, email, role
            FROM users
            WHERE reset_token_hash = ? AND datetime(reset_token_expires_at) > datetime('now')
            LIMIT 1`
         )
-        .get(tokenHash) as { id: number; email: string } | undefined;
+        .get(tokenHash) as { id: number; email: string; role: string } | undefined;
 
       if (!user) {
         return NextResponse.json(
@@ -153,13 +153,13 @@ export async function POST(req: Request) {
       }
       const row = db
         .prepare(
-          `SELECT id, email, otp_code, otp_expires_at, otp_attempts
+          `SELECT id, email, role, otp_code, otp_expires_at, otp_attempts
            FROM users
            WHERE LOWER(email) = ?
            LIMIT 1`
         )
         .get(email) as
-        | { id: number; email: string; otp_code: string; otp_expires_at: string; otp_attempts: number }
+        | { id: number; email: string; role: string; otp_code: string; otp_expires_at: string; otp_attempts: number }
         | undefined;
 
       if (!row || !row.otp_code || !row.otp_expires_at) {
@@ -185,7 +185,7 @@ export async function POST(req: Request) {
         await syncDbToS3();
         return NextResponse.json({ error: "Invalid 6-digit OTP code." }, { status: 400 });
       }
-      user = { id: row.id, email: row.email };
+      user = { id: row.id, email: row.email, role: row.role };
     } else {
       return NextResponse.json(
         { error: "Please provide a valid reset token or email + 6-digit OTP." },
@@ -227,6 +227,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
+      role: user.role,
       message: "Your password has been reset successfully. You can now log in with your new password.",
     });
   } catch (err) {

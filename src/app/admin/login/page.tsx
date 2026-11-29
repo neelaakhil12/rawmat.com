@@ -19,6 +19,10 @@ export default function AdminLoginPage() {
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
+  const [resetOtp, setResetOtp] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [confirmAdminPassword, setConfirmAdminPassword] = useState("");
+  const [showNewAdminPass, setShowNewAdminPass] = useState(false);
 
   async function handleAdminLogin(e?: React.FormEvent, customCreds?: { id: string; pass: string }) {
     if (e) e.preventDefault();
@@ -74,6 +78,50 @@ export default function AdminLoginPage() {
       }
     } catch {
       showToast("Network error dispatching reset link.", "error");
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function handleAdminOtpPasswordReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(resetOtp.trim())) {
+      showToast("Please enter the 6-digit OTP sent to your admin email.", "error");
+      return;
+    }
+    if (newAdminPassword.length < 6) {
+      showToast("New password must be at least 6 characters long.", "error");
+      return;
+    }
+    if (newAdminPassword !== confirmAdminPassword) {
+      showToast("Passwords do not match.", "error");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: resetEmail.trim().toLowerCase(),
+          otp: resetOtp.trim(),
+          password: newAdminPassword,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast("Admin password updated! Please sign in with your new password.", "success");
+        setShowForgotModal(false);
+        setResetSuccess(false);
+        setResetOtp("");
+        setNewAdminPassword("");
+        setConfirmAdminPassword("");
+        setPassword("");
+      } else {
+        showToast(data.error || "Failed to reset password.", "error");
+      }
+    } catch {
+      showToast("Network error resetting password.", "error");
     } finally {
       setResetLoading(false);
     }
@@ -199,21 +247,80 @@ export default function AdminLoginPage() {
 
               {resetSuccess ? (
                 <div className="space-y-4 my-4">
-                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-emerald-800 text-xs flex items-start gap-3">
+                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-emerald-800 text-xs flex items-start gap-2.5">
                     <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold">Reset Link Sent Successfully!</p>
-                      <p className="mt-1 text-emerald-700 leading-relaxed">
-                        We have dispatched a secure password reset link to <strong>{resetEmail}</strong>. Please check your inbox or spam folder.
+                      <p className="font-bold">Reset Link &amp; 6-Digit OTP Sent!</p>
+                      <p className="mt-0.5 text-emerald-700 leading-relaxed">
+                        Check <strong>{resetEmail}</strong> for the 6-digit OTP (or click the link in your email).
                       </p>
                     </div>
                   </div>
+
+                  <form onSubmit={handleAdminOtpPasswordReset} className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">6-Digit OTP *</label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={6}
+                        value={resetOtp}
+                        onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        placeholder="Enter 6-digit OTP"
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-center font-mono text-sm font-bold tracking-widest text-[#0a2458] focus:border-[#0a2458] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Create New Password *</label>
+                      <div className="relative">
+                        <input
+                          type={showNewAdminPass ? "text" : "password"}
+                          required
+                          minLength={6}
+                          value={newAdminPassword}
+                          onChange={(e) => setNewAdminPassword(e.target.value)}
+                          placeholder="Minimum 6 characters"
+                          className="w-full rounded-xl border border-slate-300 px-3.5 pr-9 py-2 text-xs text-slate-900 focus:border-[#0a2458] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewAdminPass(!showNewAdminPass)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          {showNewAdminPass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Confirm New Password *</label>
+                      <input
+                        type={showNewAdminPass ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={confirmAdminPassword}
+                        onChange={(e) => setConfirmAdminPassword(e.target.value)}
+                        placeholder="Re-enter new password"
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 focus:border-[#0a2458] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={resetLoading || resetOtp.length < 6 || newAdminPassword.length < 6}
+                      className="w-full rounded-full bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white py-2.5 text-xs font-extrabold shadow transition-colors"
+                    >
+                      {resetLoading ? "Updating Password..." : "Verify OTP & Update Password"}
+                    </button>
+                  </form>
+
                   <button
                     type="button"
-                    onClick={() => setShowForgotModal(false)}
-                    className="w-full rounded-full bg-[#0a2458] text-white py-2.5 text-xs font-bold hover:bg-[#06183d] transition-colors"
+                    onClick={() => {
+                      setShowForgotModal(false);
+                      setResetSuccess(false);
+                    }}
+                    className="w-full rounded-full border border-slate-300 hover:bg-slate-50 text-slate-700 py-2 text-xs font-bold transition-colors"
                   >
-                    Done & Back to Login
+                    Cancel &amp; Back to Login
                   </button>
                 </div>
               ) : (

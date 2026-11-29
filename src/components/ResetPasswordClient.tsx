@@ -20,11 +20,13 @@ export function ResetPasswordClient() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
   const initialEmail = searchParams.get("email") || "";
+  const initialRole = searchParams.get("role") || "customer";
   const { showToast } = useToast();
 
   const [checking, setChecking] = useState(Boolean(token));
   const [verifiedMode, setVerifiedMode] = useState<"token" | "otp" | null>(null);
   const [userEmail, setUserEmail] = useState(initialEmail);
+  const [userRole, setUserRole] = useState(initialRole);
   const [otpCode, setOtpCode] = useState("");
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -58,6 +60,7 @@ export function ResetPasswordClient() {
         if (res.ok && data.valid) {
           setVerifiedMode("token");
           setUserEmail(data.email || initialEmail);
+          if (data.role) setUserRole(data.role);
         } else {
           setVerifiedMode(null);
           setErrorMessage(
@@ -92,6 +95,7 @@ export function ResetPasswordClient() {
       const data = await res.json();
       if (res.ok && data.valid) {
         setVerifiedMode("otp");
+        if (data.role) setUserRole(data.role);
         showToast("OTP verified! Please enter your new password.", "success");
       } else {
         setErrorMessage(data.error || "Invalid or expired OTP.");
@@ -132,6 +136,7 @@ export function ResetPasswordClient() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        if (data.role) setUserRole(data.role);
         setResetSuccess(true);
         showToast(data.message || "Password reset successfully!", "success");
       } else {
@@ -179,10 +184,16 @@ export function ResetPasswordClient() {
             </div>
             <div className="pt-2">
               <Link
-                href="/login"
+                href={userRole === "admin" ? "/admin/login" : userRole === "vendor" ? "/seller" : "/login"}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white py-3 px-5 text-sm font-bold shadow transition-all active:scale-[0.98]"
               >
-                <span>Go to Login</span>
+                <span>
+                  {userRole === "admin"
+                    ? "Go to Admin Login"
+                    : userRole === "vendor"
+                    ? "Go to Seller Login"
+                    : "Go to Login"}
+                </span>
                 <ArrowRight className="h-4 w-4 text-[#f97316]" />
               </Link>
             </div>
@@ -198,10 +209,16 @@ export function ResetPasswordClient() {
             </div>
             <div className="pt-2">
               <Link
-                href="/login"
+                href={userRole === "admin" ? "/admin/login" : userRole === "vendor" ? "/seller" : "/login"}
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a2458] text-white px-5 py-2.5 text-xs font-bold shadow hover:bg-[#06183d] transition-all"
               >
-                <span>Return to Login</span>
+                <span>
+                  {userRole === "admin"
+                    ? "Return to Admin Login"
+                    : userRole === "vendor"
+                    ? "Return to Seller Login"
+                    : "Return to Login"}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

@@ -43,8 +43,8 @@ export async function POST(req: Request) {
 
     const db = getDb();
     const user = db
-      .prepare(`SELECT id, email, status, reset_requested_at FROM users WHERE LOWER(email) = ? LIMIT 1`)
-      .get(email) as { id: number; email: string; status: string; reset_requested_at?: string } | undefined;
+      .prepare(`SELECT id, email, role, status, reset_requested_at FROM users WHERE LOWER(email) = ? LIMIT 1`)
+      .get(email) as { id: number; email: string; role: string; status: string; reset_requested_at?: string } | undefined;
 
     // Safe response: Do not leak whether an email exists or not
     const safeResponse = {
@@ -105,7 +105,7 @@ export async function POST(req: Request) {
     const isEnvLocal = envUrl.includes("localhost") || envUrl.includes("127.0.0.1");
     const isHostPublic = !hostHeader.includes("localhost") && !hostHeader.includes("127.0.0.1");
     const siteUrl = envUrl && !(isEnvLocal && isHostPublic) ? envUrl : `${protoHeader}://${hostHeader}`;
-    const resetLink = `${siteUrl.replace(/\/$/, "")}/reset-password?token=${rawToken}&email=${encodeURIComponent(user.email)}`;
+    const resetLink = `${siteUrl.replace(/\/$/, "")}/reset-password?token=${rawToken}&email=${encodeURIComponent(user.email)}&role=${encodeURIComponent(user.role || "customer")}`;
 
     const emailRes = await sendPasswordResetEmail(user.email, resetLink, otpCode);
     if (!emailRes.success) {
