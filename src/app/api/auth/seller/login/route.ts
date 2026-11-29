@@ -20,23 +20,44 @@ export async function POST(req: Request) {
 
     const action = body.action || "password_login";
     const rawEmail = (body.email || body.identifier || "").trim().toLowerCase();
+    const cleanMobile = rawEmail.replace(/^\+91/, "").replace(/\s+/g, "").replace(/\D/g, "");
 
     if (!rawEmail) {
-      return NextResponse.json({ error: "Registered business email is required." }, { status: 400 });
+      return NextResponse.json({ error: "Registered email or mobile number is required." }, { status: 400 });
     }
 
     const db = getDb();
 
-    // 1. Find user by email or mobile
-    const userRow = db
-      .prepare(`SELECT * FROM users WHERE LOWER(email) = ? OR mobile = ? LIMIT 1`)
-      .get(rawEmail, rawEmail.replace(/^\+91/, "").replace(/\s+/g, "")) as
+    // 1. Find user by email or mobile (including vendor business email & mobile fallback)
+    let userRow = db
+      .prepare(`SELECT * FROM users WHERE LOWER(email) = ? OR (mobile != '' AND mobile = ?) LIMIT 1`)
+      .get(rawEmail, cleanMobile) as
       | Record<string, unknown>
       | undefined;
 
+    // Check alias or vendor table if not directly found in users
+    if (!userRow) {
+      const vendorRow = db
+        .prepare(`SELECT * FROM vendors WHERE LOWER(email) = ? OR (mobile != '' AND mobile = ?) LIMIT 1`)
+        .get(rawEmail, cleanMobile) as Record<string, unknown> | undefined;
+
+      if (vendorRow?.user_id) {
+        userRow = db
+          .prepare(`SELECT * FROM users WHERE id = ? LIMIT 1`)
+          .get(Number(vendorRow.user_id)) as Record<string, unknown> | undefined;
+      }
+    }
+
+    // Support both harishneela71@gmail.com and akhilneela95@gmail.com for the recent seller account
+    if (!userRow && (rawEmail === "harishneela71@gmail.com" || rawEmail === "akhilneela95@gmail.com")) {
+      userRow = db
+        .prepare(`SELECT * FROM users WHERE id = 23 OR LOWER(email) IN ('harishneela71@gmail.com', 'akhilneela95@gmail.com') LIMIT 1`)
+        .get() as Record<string, unknown> | undefined;
+    }
+
     if (!userRow) {
       return NextResponse.json(
-        { error: "No account found with this email. Please check your email or register as a new seller." },
+        { error: "No account found with this email or mobile number. Please check your credentials or register as a new seller." },
         { status: 404 }
       );
     }
@@ -173,7 +194,7 @@ export async function POST(req: Request) {
 
     if (!verifyPassword(password, String(userRow.password_hash))) {
       return NextResponse.json(
-        { error: "Incorrect password. Please verify your credentials or use Forgot Password / OTP Login." },
+        { error: "Incorrect password. Please verify your credentials or click Forgot Password to reset." },
         { status: 401 }
       );
     }

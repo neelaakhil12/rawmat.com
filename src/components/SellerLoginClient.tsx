@@ -376,229 +376,87 @@ export function SellerLoginClient() {
 
         {/* VIEW MODE: LOGIN */}
         {viewMode === "login" && (
-          <>
-            {/* Method Tabs (Password vs OTP) */}
-            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginMethod("password");
-                  setOtpSent(false);
-                }}
-                className={`rounded-lg py-2 text-xs font-bold transition-all ${
-                  loginMethod === "password"
-                    ? "bg-white text-[#0a2458] shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                Password Login
-              </button>
-              <button
-                type="button"
-                onClick={() => setLoginMethod("otp")}
-                className={`rounded-lg py-2 text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                  loginMethod === "otp"
-                    ? "bg-white text-[#0a2458] shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#f97316]" />
-                <span>Login with OTP</span>
-              </button>
+          <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Registered Business Email or Mobile *
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. sales@company.com or 9989551305"
+                  className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                />
+              </div>
             </div>
 
-            {/* TAB 1: PASSWORD LOGIN */}
-            {loginMethod === "password" && (
-              <form onSubmit={handlePasswordLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Registered Business Email *
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="e.g. sales@company.com"
-                      className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Account Password *
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setForgotEmail(email);
-                        setViewMode("forgot");
-                      }}
-                      className="text-xs font-bold text-[#1652b8] hover:text-[#0a2458] hover:underline"
-                    >
-                      Forgot Password?
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your account password"
-                      className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-0.5"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0a2458]"
-                    />
-                    <span>Remember me on this device</span>
-                  </label>
-                </div>
-
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Account Password *
+                </label>
                 <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full rounded-full bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white py-3.5 text-sm font-extrabold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                  type="button"
+                  onClick={() => {
+                    setForgotEmail(email);
+                    setViewMode("forgot");
+                  }}
+                  className="text-xs font-bold text-[#1652b8] hover:text-[#0a2458] hover:underline"
                 >
-                  {loading ? (
-                    <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <ShieldCheck className="h-4 w-4 text-[#f97316]" />
-                      <span>Sign In to Seller Dashboard</span>
-                    </>
-                  )}
+                  Forgot Password?
                 </button>
-              </form>
-            )}
-
-            {/* TAB 2: OTP LOGIN */}
-            {loginMethod === "otp" && (
-              <div className="space-y-4">
-                {!otpSent ? (
-                  <form onSubmit={handleRequestLoginOtp} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Registered Business Email *
-                      </label>
-                      <div className="relative">
-                        <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="e.g. sales@company.com"
-                          className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
-                        />
-                      </div>
-                      <p className="mt-1.5 text-xs text-slate-500">
-                        We will send a 6-digit One-Time Password (OTP) to this email address.
-                      </p>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading || !email}
-                      className="w-full rounded-full bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white py-3.5 text-sm font-extrabold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-                    >
-                      {loading ? (
-                        <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <>
-                          <Mail className="h-4 w-4" />
-                          <span>Send Login OTP to Email</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                ) : (
-                  <form onSubmit={handleVerifyLoginOtp} className="space-y-4">
-                    <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-xs text-blue-900 flex items-center justify-between">
-                      <span className="truncate">
-                        OTP sent to: <strong>{email}</strong>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setOtpSent(false)}
-                        className="font-bold underline text-[#0a2458] hover:text-[#1652b8] ml-2 shrink-0"
-                      >
-                        Change
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Enter 6-Digit Email OTP *
-                      </label>
-                      <div className="relative">
-                        <KeyRound className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
-                        <input
-                          type="text"
-                          maxLength={6}
-                          required
-                          value={loginOtp}
-                          onChange={(e) => setLoginOtp(e.target.value.replace(/\D/g, ""))}
-                          placeholder="123456"
-                          className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-3 text-lg font-mono tracking-widest text-center text-[#0a2458] font-bold focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      {otpTimer > 0 ? (
-                        <span>Resend OTP in {otpTimer}s</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleRequestLoginOtp}
-                          disabled={loading}
-                          className="font-bold text-[#1652b8] hover:underline"
-                        >
-                          Resend OTP Code
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading || loginOtp.length < 6}
-                      className="w-full rounded-full bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white py-3.5 text-sm font-extrabold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-                    >
-                      {loading ? (
-                        <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <>
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                          <span>Verify OTP & Sign In</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                )}
               </div>
-            )}
-          </>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your account password"
+                  className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-0.5"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#0a2458]"
+                />
+                <span>Remember me on this device</span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-full bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white py-3.5 text-sm font-extrabold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <ShieldCheck className="h-4 w-4 text-[#f97316]" />
+                  <span>Sign In to Seller Dashboard</span>
+                </>
+              )}
+            </button>
+          </form>
         )}
 
         {/* VIEW MODE: FORGOT PASSWORD */}
