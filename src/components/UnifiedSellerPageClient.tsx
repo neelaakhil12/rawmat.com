@@ -1603,78 +1603,153 @@ export function UnifiedSellerPageClient() {
       ? "ADD YOUR INDUSTRIAL & MACHINERY PRODUCTS"
       : "START ADDING PRODUCTS";
 
-  return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
-      {/* 1. SELLER APPROVAL SUCCESS NOTIFICATION BANNER */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0a2458] via-[#123983] to-[#0a2458] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-300 px-3 py-1 text-xs font-black uppercase tracking-wider">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Your Seller Account Has Been Approved!
-              </span>
-              <span className="rounded-full bg-[#f97316] px-3 py-0.5 text-xs font-bold uppercase">
-                {vendor.business_category}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mt-2">
-              {vendor.business_name}
-            </h1>
-            <p className="text-xs sm:text-sm text-blue-100 mt-1 max-w-2xl leading-relaxed">
-              Congratulations! Your RAWMAT MART Vendor Account has been approved. Kindly start listing your products and services.
-            </p>
-          </div>
+  const sellerNavItems = [
+    { id: "overview", label: "Dashboard Overview", icon: Building2, badge: null },
+    { id: "listings", label: `Active Listings`, icon: Package, badge: myListings.length },
+    { id: "add", label: actionButtonText, icon: Plus, badge: "Add" },
+    { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
+    { id: "profile", label: "Profile & Documents", icon: FileText, badge: null },
+  ];
 
-          <div className="flex flex-wrap items-center gap-3">
+  return (
+    <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-6 sm:py-8">
+      {/* Main Grid: Left Sidebar + Right Content Area */}
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* Left Sidebar */}
+        <aside className="w-full lg:w-72 shrink-0 space-y-4 lg:sticky lg:top-24">
+          {/* Seller Business Card */}
+          <div className="rounded-3xl bg-gradient-to-br from-[#0a2458] to-[#123983] text-white p-5 shadow-lg relative overflow-hidden">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-[#f97316] to-amber-400 flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0">
+                {vendor.business_name ? vendor.business_name.slice(0, 2).toUpperCase() : "RM"}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold">
+                  <CheckCircle2 className="h-3 w-3" /> Approved Seller
+                </span>
+                <h2 className="text-base font-extrabold truncate text-white mt-1" title={vendor.business_name}>
+                  {vendor.business_name}
+                </h2>
+                <p className="text-[11px] text-blue-200 truncate capitalize">
+                  {vendor.business_category} • {vendor.business_type || "Vendor"}
+                </p>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => setActiveTab("add")}
-              className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-6 py-3 text-xs sm:text-sm font-extrabold shadow-lg transition-all transform active:scale-98 flex items-center gap-2"
+              className="w-full rounded-2xl bg-[#f97316] hover:bg-[#ea580c] text-white py-2.5 px-4 text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <PackagePlus className="h-4 w-4" />
               <span>{actionButtonText}</span>
             </button>
-            <Link
-              href="/dashboard"
-              className="rounded-full bg-white/10 hover:bg-white/20 text-white px-5 py-3 text-xs sm:text-sm font-bold transition-colors"
-            >
-              Switch to Buyer Dashboard
-            </Link>
           </div>
-        </div>
-      </div>
 
-      {/* 2. NAVIGATION TABS */}
-      <div className="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-3">
-        {[
-          { id: "overview", label: "Overview", icon: Building2 },
-          { id: "listings", label: `My Active Listings (${myListings.length})`, icon: Package },
-          { id: "add", label: `+ ${actionButtonText}`, icon: Plus },
-          { id: "enquiries", label: `Buyer Enquiries (${myEnquiries.length})`, icon: Inbox },
-          { id: "profile", label: "Seller Profile & GST", icon: FileText },
-        ].map((t) => {
-          const Icon = t.icon;
-          const isActive = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id as typeof activeTab)}
-              className={`rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 ${
-                isActive
-                  ? "bg-[#0a2458] text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </div>
+          {/* Sidebar Navigation Card */}
+          <nav className="rounded-3xl bg-white border border-slate-200 shadow-xs p-3 space-y-1">
+            <p className="text-[10px] font-black uppercase text-slate-400 px-3 py-1.5 tracking-wider">
+              Seller Control Menu
+            </p>
+            {sellerNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id as typeof activeTab)}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-[#0a2458] text-white shadow-sm"
+                      : "text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Icon className={`h-4 w-4 ${isActive ? "text-[#f97316]" : "text-slate-500"}`} />
+                    <span>{item.label}</span>
+                  </div>
+                  {item.badge !== null && (
+                    <span
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : item.badge === "Add"
+                          ? "bg-orange-100 text-[#f97316]"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
 
-      {/* 3. TAB CONTENT */}
+            <div className="pt-3 mt-3 border-t border-slate-100">
+              <Link
+                href="/dashboard"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-500 hover:text-[#0a2458] hover:bg-slate-50 transition-colors"
+              >
+                <Store className="h-4 w-4 text-slate-400" />
+                <span>Switch to Buyer Portal</span>
+              </Link>
+            </div>
+          </nav>
+
+          {/* Quick Business Details Card */}
+          <div className="rounded-3xl bg-slate-50 border border-slate-200 p-4 text-xs space-y-2">
+            <div className="font-extrabold text-[#0a2458] flex items-center gap-1.5">
+              <BadgeCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>GST Verified</span>
+            </div>
+            <p className="text-[11px] text-slate-600 font-mono font-medium truncate">
+              {vendor.gst_number || "Verified"}
+            </p>
+            {vendor.city && (
+              <p className="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
+                <span>{vendor.city}, {vendor.state}</span>
+              </p>
+            )}
+          </div>
+        </aside>
+
+        {/* Right Main Content Area */}
+        <div className="flex-1 min-w-0 space-y-6">
+          {/* Top Header Card */}
+          <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-[#0a2458]">
+                  {vendor.business_name}
+                </h1>
+                <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
+                  Active
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Vendor Portal • Manage your catalog, view buyer enquiries, and update business documents.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab("add")}
+                className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Product</span>
+              </button>
+              <Link
+                href="/dashboard"
+                className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-xs font-bold"
+              >
+                Buyer View
+              </Link>
+            </div>
+          </div>
 
       {/* TAB: OVERVIEW */}
       {activeTab === "overview" && (
@@ -2327,6 +2402,8 @@ export function UnifiedSellerPageClient() {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
