@@ -251,6 +251,15 @@ export function UnifiedSellerPageClient() {
     }
   }
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Ignored
+    }
+    window.location.href = "/seller/login";
+  }
+
   useEffect(() => {
     loadData();
   }, []);
@@ -1676,6 +1685,16 @@ export function UnifiedSellerPageClient() {
                 </button>
               );
             })}
+            <div className="pt-2 border-t border-slate-100 mt-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+              >
+                <LogOut className="h-4 w-4 text-rose-500" />
+                <span>Logout</span>
+              </button>
+            </div>
           </nav>
 
           {/* Quick Business Details Card */}
@@ -1723,12 +1742,14 @@ export function UnifiedSellerPageClient() {
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Product</span>
               </button>
-              <Link
-                href="/dashboard"
-                className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 text-xs font-bold"
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-700 px-4 py-2 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                Buyer View
-              </Link>
+                <LogOut className="h-3.5 w-3.5 text-rose-500" />
+                <span>Logout</span>
+              </button>
             </div>
           </div>
 
