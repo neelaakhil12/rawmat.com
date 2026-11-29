@@ -281,8 +281,12 @@ export async function POST(req: Request) {
 
     // If a specific place name was extracted from the Google Maps link, prefer it for fullAddress
     let finalAddress = resolved.fullAddress;
-    if (placeName && !finalAddress.toLowerCase().includes(placeName.toLowerCase())) {
-      finalAddress = `${placeName}, ${finalAddress}`;
+    if (placeName) {
+      if (/telangana|india|\b\d{6}\b/i.test(placeName)) {
+        finalAddress = placeName;
+      } else if (!finalAddress.toLowerCase().includes(placeName.toLowerCase())) {
+        finalAddress = `${placeName}, ${finalAddress}`;
+      }
     }
 
     return NextResponse.json({
