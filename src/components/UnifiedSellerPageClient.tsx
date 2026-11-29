@@ -14,6 +14,7 @@ import {
   EyeOff,
   FileText,
   FileUp,
+  Globe,
   Inbox,
   Layers,
   Lock,
@@ -188,7 +189,7 @@ export function UnifiedSellerPageClient() {
   const [otherUnit, setOtherUnit] = useState("Unit");
   const [otherAvail, setOtherAvail] = useState("In Stock");
   const [otherDesc, setOtherDesc] = useState("");
-  const [otherImage, setOtherImage] = useState("/images/cat-products.png");
+  const [otherImage, setOtherImage] = useState("");
   const [publishingOther, setPublishingOther] = useState(false);
 
   // Editing existing listing state
@@ -1685,7 +1686,14 @@ export function UnifiedSellerPageClient() {
                 </button>
               );
             })}
-            <div className="pt-2 border-t border-slate-100 mt-2">
+            <div className="pt-2 border-t border-slate-100 mt-2 space-y-1">
+              <Link
+                href="/"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-[#0a2458] transition-colors"
+              >
+                <Globe className="h-4 w-4 text-blue-600" />
+                <span>Go to Website</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -1742,6 +1750,14 @@ export function UnifiedSellerPageClient() {
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Product</span>
               </button>
+              <Link
+                href="/"
+                className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 px-4 py-2 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Go to Website"
+              >
+                <Globe className="h-3.5 w-3.5 text-blue-600" />
+                <span>Website</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -2193,7 +2209,7 @@ export function UnifiedSellerPageClient() {
                       availability: otherAvail,
                       location: vendor.city || "Pan India",
                       description: otherDesc.trim() || otherTitle.trim(),
-                      image_url: otherImage,
+                      image_url: otherImage.trim() || "/images/cat-products.png",
                     }),
                   });
                   const out = await res.json().catch(() => ({}));
@@ -2205,6 +2221,7 @@ export function UnifiedSellerPageClient() {
                   setOtherTitle("");
                   setOtherPrice("");
                   setOtherDesc("");
+                  setOtherImage("");
                   await loadSellerDetails();
                   setActiveTab("listings");
                 } finally {

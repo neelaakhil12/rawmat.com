@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, HelpCircle, CheckCircle2, ArrowRight, KeyRound } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, HelpCircle, CheckCircle2, ArrowRight, KeyRound, Globe } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 
 export default function AdminLoginPage() {
@@ -128,7 +129,20 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-12">
+      {/* Official RAWMAT MART Brand Header */}
+      <div className="text-center mb-6">
+        <Link href="/" className="inline-block transition-transform hover:scale-102" title="Go to RAWMAT MART Website">
+          <div className="bg-white px-6 py-3.5 rounded-3xl shadow-sm border border-slate-200 flex items-center justify-center">
+            <img
+              src="/images/rawmet-logo.png"
+              alt="RAWMAT MART Logo"
+              className="h-10 sm:h-12 w-auto object-contain"
+            />
+          </div>
+        </Link>
+      </div>
+
       <div className="w-full max-w-md">
         <div className="rounded-3xl bg-[#06183d] text-white p-7 sm:p-9 shadow-2xl border border-blue-900/60 relative overflow-hidden">
           {/* Subtle accent glow */}
@@ -140,7 +154,7 @@ export default function AdminLoginPage() {
             </div>
             <h1 className="text-2xl font-black tracking-tight">Super Admin Portal</h1>
             <p className="text-xs text-blue-200 mt-1.5 font-medium">
-              Authorized personnel authentication for RAWMAT MART
+              Centralized Management Portal for RAWMAT MART
             </p>
           </div>
 
@@ -229,6 +243,16 @@ export default function AdminLoginPage() {
           <div className="mt-4 text-center text-[11px] text-blue-300/80">
             Protected by role-based access control & SHA-256 session encryption.
           </div>
+        </div>
+
+        <div className="mt-6 text-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#0a2458] transition-colors"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span>Go to RAWMAT MART Website</span>
+          </Link>
         </div>
 
         {/* Real Admin Password Recovery & Reset Modal */}

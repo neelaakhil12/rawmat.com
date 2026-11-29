@@ -276,3 +276,94 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  const session = await requireRole(["admin"]);
+  if (!session) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+
+  try {
+    const { searchParams } = new URL(req.url);
+    let vendorId = Number(searchParams.get("vendorId"));
+    if (!vendorId) {
+      const body = (await req.json().catch(() => ({}))) as { vendorId?: number };
+      vendorId = Number(body.vendorId);
+    }
+
+    if (!vendorId) {
+      return NextResponse.json({ error: "vendorId is required." }, { status: 400 });
+    }
+
+    await syncDbFromS3(true);
+    const db = getDb();
+
+    const vendor = db
+      .prepare(
+        `SELECT v.*, u.role as user_role, u.email as user_email
+         FROM vendors v
+         LEFT JOIN users u ON u.id = v.user_id
+         WHERE v.id = ?`
+      )
+      .get(vendorId) as Record<string, unknown> | undefined;
+
+    if (!vendor) {
+      return NextResponse.json({ error: "Seller application not found." }, { status: 404 });
+    }
+
+    db.exec("BEGIN");
+    try {
+      // 1. Delete associated vendor catalog selections
+      db.prepare(`DELETE FROM vendor_catalog_selections WHERE vendor_id = ?`).run(vendorId);
+
+      // 2. Delete vendor listings
+      db.prepare(`DELETE FROM listings WHERE vendor_id = ?`).run(vendorId);
+
+      // 3. Delete WhatsApp notifications for this vendor
+      db.prepare(`DELETE FROM whatsapp_notifications WHERE vendor_id = ?`).run(vendorId);
+
+      // 4. Delete enquiries for this vendor
+      db.prepare(`DELETE FROM enquiries WHERE vendor_id = ?`).run(vendorId);
+
+      // 5. Delete vendor row
+      db.prepare(`DELETE FROM vendors WHERE id = ?`).run(vendorId);
+
+      // 6. Delete linked user if not admin
+      if (vendor.user_id && vendor.user_role !== "admin") {
+        db.prepare(`DELETE FROM saved_listings WHERE user_id = ?`).run(vendor.user_id);
+        db.prepare(`DELETE FROM subscriptions WHERE user_id = ?`).run(vendor.user_id);
+        db.prepare(`DELETE FROM payments WHERE user_id = ?`).run(vendor.user_id);
+        db.prepare(`DELETE FROM users WHERE id = ?`).run(vendor.user_id);
+      }
+
+      // 7. Structured Audit Log
+      db.prepare(`
+        INSERT INTO audit_logs (
+          user_id, user_email, action, entity_type, entity_id,
+          target_user_id, admin_id, previous_status, new_status, details
+        ) VALUES (?, ?, 'Seller Deleted', 'vendor', ?, ?, ?, ?, 'deleted', ?)
+      `).run(
+        session.user.id,
+        session.user.email,
+        vendorId,
+        vendor.user_id ?? null,
+        session.user.id,
+        String(vendor.verification_status || "unknown"),
+        `Business: ${vendor.business_name} (Email: ${vendor.email}) • Permanently deleted by Admin #${session.user.id}`
+      );
+
+      db.exec("COMMIT");
+    } catch (txErr) {
+      db.exec("ROLLBACK");
+      throw txErr;
+    }
+
+    await syncDbToS3();
+
+    return NextResponse.json({
+      success: true,
+      message: `Seller "${vendor.business_name}" has been permanently deleted.`,
+    });
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : "Failed to delete seller.";
+    return NextResponse.json({ error: errorMsg }, { status: 500 });
+  }
+}

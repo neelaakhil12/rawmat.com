@@ -281,13 +281,13 @@ export function AdminDashboardClient() {
   const [newLoc, setNewLoc] = useState("Hyderabad, Telangana");
   const [newShort, setNewShort] = useState("");
   const [newFullDesc, setNewFullDesc] = useState("");
-  const [newImageUrl, setNewImageUrl] = useState("/images/cat-products.png");
+  const [newImageUrl, setNewImageUrl] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
 
   // Main Category Creation (inside Products / Machinery / Services)
   const [newCatName, setNewCatName] = useState("");
   const [newCatDesc, setNewCatDesc] = useState("");
-  const [newCatImage, setNewCatImage] = useState("/images/cat-products.png");
+  const [newCatImage, setNewCatImage] = useState("");
   const [uploadingCatImage, setUploadingCatImage] = useState(false);
 
   // Sub-Category Creation (inside Products / Machinery / Services)
@@ -353,7 +353,7 @@ export function AdminDashboardClient() {
   const [confirmVendorAction, setConfirmVendorAction] = useState<{
     vendorId: number;
     businessName: string;
-    action: "approved" | "pending" | "suspended";
+    action: "approved" | "pending" | "suspended" | "delete";
   } | null>(null);
   const [listingSearch, setListingSearch] = useState("");
   const [listingCatFilter, setListingCatFilter] = useState("all");
@@ -444,6 +444,23 @@ export function AdminDashboardClient() {
       loadOverview();
     } else {
       showToast(out.error || "Failed to update seller status.", "error");
+    }
+  }
+
+  async function deleteVendor(vendorId: number) {
+    try {
+      const res = await fetch(`/api/admin/vendors?vendorId=${vendorId}`, {
+        method: "DELETE",
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showToast(out.message || "Seller permanently deleted successfully.", "success");
+        loadOverview();
+      } else {
+        showToast(out.error || "Failed to delete seller.", "error");
+      }
+    } catch {
+      showToast("Network error deleting seller.", "error");
     }
   }
 
@@ -585,7 +602,7 @@ export function AdminDashboardClient() {
         description: newFullDesc || newShort || newTitle,
         price_display: newPrice,
         location: newLoc,
-        image_url: newImageUrl,
+        image_url: newImageUrl || "/images/cat-products.png",
         status: "approved",
       }),
     });
@@ -595,7 +612,7 @@ export function AdminDashboardClient() {
       setNewTitle("");
       setNewShort("");
       setNewFullDesc("");
-      setNewImageUrl("/images/cat-products.png");
+      setNewImageUrl("");
       setNewSubcat("");
       await loadOverview();
     } else {
@@ -625,7 +642,7 @@ export function AdminDashboardClient() {
       showToast(out.message || `Category '${newCatName}' created and live on website!`, "success");
       setNewCatName("");
       setNewCatDesc("");
-      setNewCatImage("/images/cat-products.png");
+      setNewCatImage("");
       if (out.id) {
         setNewSubcatParentId(Number(out.id));
       }
@@ -1405,6 +1422,19 @@ export function AdminDashboardClient() {
                               Reconsider
                             </button>
                           )}
+                          <button
+                            onClick={() =>
+                              setConfirmVendorAction({
+                                vendorId: v.id,
+                                businessName: v.business_name,
+                                action: "delete",
+                              })
+                            }
+                            className="rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2.5 py-1.5 text-[11px] font-bold border border-rose-200 transition-colors"
+                            title="Delete Seller"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </div>
                     );
@@ -1571,6 +1601,19 @@ export function AdminDashboardClient() {
                                     Reconsider
                                   </button>
                                 )}
+                                <button
+                                  onClick={() =>
+                                    setConfirmVendorAction({
+                                      vendorId: v.id,
+                                      businessName: v.business_name,
+                                      action: "delete",
+                                    })
+                                  }
+                                  className="rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2 py-1 font-bold text-[11px] border border-rose-200 transition-colors"
+                                  title="Permanently Delete Seller"
+                                >
+                                  Delete
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -3471,6 +3514,8 @@ export function AdminDashboardClient() {
                 ? "Confirm Seller Approval"
                 : confirmVendorAction.action === "suspended"
                 ? "Confirm Seller Deactivation"
+                : confirmVendorAction.action === "delete"
+                ? "Permanently Delete Seller"
                 : "Reconsider Rejected Application"}
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed mb-5">
@@ -3478,6 +3523,8 @@ export function AdminDashboardClient() {
                 ? `Are you sure you want to approve "${confirmVendorAction.businessName}"? Their seller account will be activated, they will be notified by email, and their listings will be eligible to appear publicly.`
                 : confirmVendorAction.action === "suspended"
                 ? `Are you sure you want to deactivate "${confirmVendorAction.businessName}"? Their public listings will be hidden immediately and seller publishing will be blocked.`
+                : confirmVendorAction.action === "delete"
+                ? `Are you sure you want to PERMANENTLY DELETE seller "${confirmVendorAction.businessName}"? This will delete all catalog selections, listings, and unlink their seller profile. This action CANNOT be undone.`
                 : `Move "${confirmVendorAction.businessName}" back to Pending Review so it can be re-evaluated?`}
             </p>
             <div className="flex items-center justify-end gap-2">
@@ -3491,7 +3538,11 @@ export function AdminDashboardClient() {
               <button
                 type="button"
                 onClick={() => {
-                  updateVendor(confirmVendorAction.vendorId, confirmVendorAction.action);
+                  if (confirmVendorAction.action === "delete") {
+                    deleteVendor(confirmVendorAction.vendorId);
+                  } else {
+                    updateVendor(confirmVendorAction.vendorId, confirmVendorAction.action);
+                  }
                   setConfirmVendorAction(null);
                 }}
                 className={`rounded-full text-white px-5 py-2 text-xs font-bold shadow ${
@@ -3499,10 +3550,12 @@ export function AdminDashboardClient() {
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : confirmVendorAction.action === "suspended"
                     ? "bg-amber-600 hover:bg-amber-700"
+                    : confirmVendorAction.action === "delete"
+                    ? "bg-rose-600 hover:bg-rose-700"
                     : "bg-indigo-600 hover:bg-indigo-700"
                 }`}
               >
-                Confirm
+                {confirmVendorAction.action === "delete" ? "Delete Permanently" : "Confirm"}
               </button>
             </div>
           </div>
@@ -3619,6 +3672,21 @@ export function AdminDashboardClient() {
               )}
             </div>
             <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = viewingVendor;
+                  setViewingVendor(null);
+                  setConfirmVendorAction({
+                    vendorId: target.id,
+                    businessName: target.business_name,
+                    action: "delete",
+                  });
+                }}
+                className="rounded-full bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+              >
+                Delete Seller
+              </button>
               <button
                 type="button"
                 onClick={() => {
