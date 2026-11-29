@@ -281,7 +281,15 @@ export async function POST(req: Request) {
 
     // If a specific place name was extracted from the Google Maps link, prefer it for fullAddress
     let finalAddress = resolved.fullAddress;
+    let extractedDoorNo = resolved.doorNo || "";
+
     if (placeName) {
+      // Try to extract Plot No / Door No / Shop No from placeName if present
+      const doorMatch = placeName.match(/^(?:Plot|Shop|Door|Flat|House|H\.No|Plot\s*No|Shop\s*No|Door\s*No|Flat\s*No|H\.No\.)[^\,]+(?:,\s*(?:Rd|Road|Street)[^\,]+)?/i);
+      if (doorMatch && !extractedDoorNo) {
+        extractedDoorNo = doorMatch[0].trim();
+      }
+
       if (/telangana|india|\b\d{6}\b/i.test(placeName)) {
         finalAddress = placeName;
       } else if (!finalAddress.toLowerCase().includes(placeName.toLowerCase())) {
@@ -294,6 +302,7 @@ export async function POST(req: Request) {
       longitude: formattedLng,
       locationLink,
       ...resolved,
+      doorNo: extractedDoorNo,
       fullAddress: finalAddress,
     });
   } catch (err) {
