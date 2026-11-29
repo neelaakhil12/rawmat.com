@@ -300,6 +300,9 @@ export function getListingBySlug(slug: string): {
     vendor_city: string;
     vendor_state: string;
     verification_status: string;
+    latitude?: string;
+    longitude?: string;
+    location_link?: string;
     is_current: number;
   }>;
 } {
@@ -402,6 +405,9 @@ export function getListingBySlug(slug: string): {
               v.id as vendor_id, v.user_id, v.owner_name as seller_name, v.business_name,
               v.mobile, v.whatsapp, v.email, v.gst_number, v.city as vendor_city,
               v.state as vendor_state, v.verification_status,
+              COALESCE(v.latitude, '') as latitude,
+              COALESCE(v.longitude, '') as longitude,
+              COALESCE(v.location_link, '') as location_link,
               CASE WHEN l.id = ? THEN 1 ELSE 0 END as is_current
        FROM listings l
        JOIN vendors v ON v.id = l.vendor_id

@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import {
   Building2,
   CheckCircle2,
+  ExternalLink,
   MapPin,
   MessageCircle,
+  Navigation,
   Phone,
   Send,
   ShieldCheck,
@@ -39,7 +41,21 @@ export interface SellerOfferItem {
   vendor_city: string;
   vendor_state: string;
   verification_status: string;
+  latitude?: string;
+  longitude?: string;
+  location_link?: string;
   is_current?: number;
+}
+
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 interface MultiSellerSectionProps {
@@ -63,6 +79,66 @@ export function MultiSellerSection({
 
   const [detailModalSeller, setDetailModalSeller] = useState<SellerOfferItem | null>(null);
   const [contactModalSeller, setContactModalSeller] = useState<SellerOfferItem | null>(null);
+  const [buyerCoords, setBuyerCoords] = useState<{ lat: number; lng: number; label?: string } | null>(null);
+  const [locatingBuyer, setLocatingBuyer] = useState(false);
+
+  function handleFindNearbySellers() {
+    if (!navigator.geolocation) {
+      showToast("Geolocation is not supported by your browser.", "error");
+      return;
+    }
+    setLocatingBuyer(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let label = `${lat.toFixed(3)}, ${lng.toFixed(3)}`;
+        try {
+          const res = await fetch("/api/geocode-link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat: String(lat), lng: String(lng) }),
+          });
+          if (res.ok) {
+            const geo = await res.json();
+            if (geo.city || geo.state) {
+              label = [geo.city, geo.state].filter(Boolean).join(", ");
+            }
+          }
+        } catch {
+          // Use coordinates as label
+        }
+        setBuyerCoords({ lat, lng, label });
+        setLocatingBuyer(false);
+        showToast(`Showing nearest sellers to ${label}!`, "success");
+      },
+      () => {
+        setLocatingBuyer(false);
+        showToast("Please allow location permission to find nearby sellers.", "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+
+  const rankedSellers = React.useMemo(() => {
+    const withDist = sellers.map((s) => {
+      const sLat = Number(s.latitude);
+      const sLng = Number(s.longitude);
+      const hasCoords = Boolean(s.latitude && s.longitude && !Number.isNaN(sLat) && !Number.isNaN(sLng));
+      const distanceKm =
+        buyerCoords && hasCoords ? haversineKm(buyerCoords.lat, buyerCoords.lng, sLat, sLng) : null;
+      return { seller: s, distanceKm };
+    });
+    if (buyerCoords) {
+      withDist.sort((a, b) => {
+        if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm;
+        if (a.distanceKm !== null) return -1;
+        if (b.distanceKm !== null) return 1;
+        return 0;
+      });
+    }
+    return withDist;
+  }, [sellers, buyerCoords]);
 
   // Contact / Enquiry form state
   const [buyerName, setBuyerName] = useState("");
@@ -127,14 +203,32 @@ export function MultiSellerSection({
             Available Sellers for This Product ({sellers.length})
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Compare prices, minimum order quantities, and locations across verified Indian industrial suppliers.
+            Compare prices, minimum order quantities, and nearby seller locations across verified Indian industrial suppliers.
           </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {buyerCoords?.label && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-700">
+              <MapPin className="h-3.5 w-3.5" />
+              Near: {buyerCoords.label}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={locatingBuyer}
+            onClick={handleFindNearbySellers}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#1652b8] disabled:opacity-60 text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-all cursor-pointer"
+          >
+            <Navigation className="h-3.5 w-3.5 text-[#f97316]" />
+            <span>{locatingBuyer ? "Locating..." : buyerCoords ? "Update My Location" : "Find Nearby Sellers"}</span>
+          </button>
         </div>
       </div>
 
       {/* Sellers Grid / Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {sellers.map((s, idx) => {
+        {rankedSellers.map(({ seller: s, distanceKm }, idx) => {
           let specsObj: Record<string, string> = {};
           try {
             specsObj = typeof s.specifications === "string" ? JSON.parse(s.specifications) : s.specifications || {};
@@ -181,13 +275,31 @@ export function MultiSellerSection({
 
                 {/* Specs / Meta */}
                 <div className="space-y-1.5 text-xs text-slate-600 mb-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-400">Location:</span>
-                    <span className="font-semibold text-slate-700 flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-[#1652b8]" />
-                      {s.location || s.vendor_city || "Pan India"}
+                    <span className="font-semibold text-slate-700 flex items-center gap-1 text-right">
+                      <MapPin className="h-3 w-3 text-[#1652b8] shrink-0" />
+                      <span>{s.location || s.vendor_city || "Pan India"}</span>
+                      {distanceKm !== null && (
+                        <span className="ml-1 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
+                          {distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`} away
+                        </span>
+                      )}
                     </span>
                   </div>
+                  {(s.location_link || (s.latitude && s.longitude)) && (
+                    <div className="flex justify-end">
+                      <a
+                        href={s.location_link || `https://www.google.com/maps?q=${s.latitude},${s.longitude}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1652b8] hover:underline"
+                      >
+                        <span>View Seller Map Pin</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Min Order Qty (MOQ):</span>
                     <span className="font-semibold text-slate-700">{s.min_order_qty || "1 Unit"}</span>

@@ -1,23 +1,54 @@
 import { NextResponse } from "next/server";
 
 function extractCoordsFromUrl(url: string): { lat: string; lng: string } | null {
-  // Match @lat,lng (standard Google Maps URL)
   const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
   if (atMatch) return { lat: atMatch[1], lng: atMatch[2] };
 
-  // Match !3dLAT!4dLNG (embedded place coordinates)
   const dataMatch = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
   if (dataMatch) return { lat: dataMatch[1], lng: dataMatch[2] };
 
-  // Match ?q=lat,lng or &query=lat,lng or ll=lat,lng
   const qMatch = url.match(/[?&](?:q|query|ll|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i);
   if (qMatch) return { lat: qMatch[1], lng: qMatch[2] };
 
-  // Match /search/lat,lng or /place/lat,lng
   const pathMatch = url.match(/\/(?:search|place)\/(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i);
   if (pathMatch) return { lat: pathMatch[1], lng: pathMatch[2] };
 
   return null;
+}
+
+async function reverseGeocodeWithMapbox(lat: string, lng: string) {
+  const token = (process.env.MAPBOX_ACCESS_TOKEN || process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "").trim();
+  if (!token) return null;
+
+  try {
+    const res = await fetch(
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(lng)},${encodeURIComponent(lat)}.json?access_token=${encodeURIComponent(token)}&limit=1`
+    );
+    if (!res.ok) return null;
+
+    const data = (await res.json()) as {
+      features?: Array<{
+        place_name?: string;
+        context?: Array<{ id: string; text: string }>;
+      }>;
+    };
+    const feature = data.features?.[0];
+    if (!feature) return null;
+
+    const ctx = feature.context || [];
+    const getCtx = (prefix: string) =>
+      ctx.find((c) => c.id.startsWith(`${prefix}.`))?.text || "";
+
+    const city = getCtx("place") || getCtx("locality") || getCtx("district") || "";
+    const state = getCtx("region") || "";
+    const pincode = getCtx("postcode") || "";
+    const country = getCtx("country") || "India";
+    const fullAddress = feature.place_name || "";
+
+    return { city, state, pincode, country, doorNo: "", fullAddress };
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(req: Request) {
@@ -30,7 +61,6 @@ export async function POST(req: Request) {
     if ((!lat || !lng) && resolvedUrl) {
       let coords = extractCoordsFromUrl(resolvedUrl);
 
-      // Follow redirects for short Google Maps links (maps.app.goo.gl / goo.gl/maps)
       if (!coords && /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(resolvedUrl)) {
         try {
           const resp = await fetch(resolvedUrl, { method: "GET", redirect: "follow" });
@@ -60,8 +90,24 @@ export async function POST(req: Request) {
       );
     }
 
+    const formattedLat = Number(lat).toFixed(6);
+    const formattedLng = Number(lng).toFixed(6);
+    const locationLink = `https://www.google.com/maps?q=${formattedLat},${formattedLng}`;
+
+    // Primary: Mapbox Geocoding API
+    const mbResult = await reverseGeocodeWithMapbox(formattedLat, formattedLng);
+    if (mbResult && (mbResult.fullAddress || mbResult.city)) {
+      return NextResponse.json({
+        latitude: formattedLat,
+        longitude: formattedLng,
+        locationLink,
+        ...mbResult,
+      });
+    }
+
+    // Fallback: OpenStreetMap Nominatim
     const geoRes = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&addressdetails=1`,
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(formattedLat)}&lon=${encodeURIComponent(formattedLng)}&addressdetails=1`,
       {
         headers: {
           "User-Agent": "RAWMAT-MART/1.0 (https://rawmatmart.com)",
@@ -71,9 +117,9 @@ export async function POST(req: Request) {
 
     if (!geoRes.ok) {
       return NextResponse.json({
-        latitude: Number(lat).toFixed(6),
-        longitude: Number(lng).toFixed(6),
-        locationLink: `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`,
+        latitude: formattedLat,
+        longitude: formattedLng,
+        locationLink,
       });
     }
 
@@ -83,30 +129,16 @@ export async function POST(req: Request) {
     };
     const addr = geo.address || {};
 
-    const city =
-      addr.city ||
-      addr.town ||
-      addr.village ||
-      addr.suburb ||
-      addr.county ||
-      addr.state_district ||
-      "";
-    const state = addr.state || "";
-    const pincode = addr.postcode || "";
-    const country = addr.country || "India";
-    const doorNo = addr.house_number || "";
-    const fullAddress = geo.display_name || "";
-
     return NextResponse.json({
-      latitude: Number(lat).toFixed(6),
-      longitude: Number(lng).toFixed(6),
-      locationLink: `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`,
-      fullAddress,
-      city,
-      state,
-      pincode,
-      country,
-      doorNo,
+      latitude: formattedLat,
+      longitude: formattedLng,
+      locationLink,
+      fullAddress: geo.display_name || "",
+      city: addr.city || addr.town || addr.village || addr.suburb || addr.county || addr.state_district || "",
+      state: addr.state || "",
+      pincode: addr.postcode || "",
+      country: addr.country || "India",
+      doorNo: addr.house_number || "",
     });
   } catch (err) {
     console.error("Geocode link error:", err);
