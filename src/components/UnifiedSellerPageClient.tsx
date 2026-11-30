@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   BadgeCheck,
   Building2,
   CheckCircle2,
@@ -1727,18 +1728,37 @@ export function UnifiedSellerPageClient() {
         <div className="flex-1 min-w-0 space-y-6">
           {/* Top Header Card */}
           <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-[#0a2458]">
-                  {vendor.business_name}
-                </h1>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
-                  Active
-                </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeTab !== "overview") {
+                    setActiveTab("overview");
+                  } else if (typeof window !== "undefined" && window.history.length > 1) {
+                    window.history.back();
+                  } else {
+                    window.location.href = "/";
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-[#0a2458] hover:text-[#0a2458] px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all cursor-pointer shrink-0"
+                title={activeTab !== "overview" ? "Back to Dashboard Overview" : "Go back"}
+              >
+                <ArrowLeft className="h-3.5 w-3.5 text-[#0a2458]" />
+                <span>{activeTab !== "overview" ? "Dashboard" : "Back"}</span>
+              </button>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-black text-[#0a2458]">
+                    {vendor.business_name}
+                  </h1>
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
+                    Active
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Vendor Portal • Manage your catalog, view buyer enquiries, and update business documents.
+                </p>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Vendor Portal • Manage your catalog, view buyer enquiries, and update business documents.
-              </p>
             </div>
 
             <div className="flex items-center gap-2">

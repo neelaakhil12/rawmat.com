@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { CategoryRecord, ListingRecord, SubcategoryRecord } from "@/lib/types";
 import { ListingCard } from "./ListingCard";
+import { BackButton } from "./BackButton";
 
 interface CatalogBrowserProps {
   type: "product" | "machinery" | "service";
@@ -156,6 +157,23 @@ export function CatalogBrowser({
 
   return (
     <div className="mx-auto max-w-[1400px] px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+      {/* Back Button & Breadcrumbs Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BackButton fallbackHref="/" label="Back" />
+          <nav className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <Link href="/" className="hover:text-[#0a2458]">Home</Link>
+            <span>/</span>
+            <Link href={basePath} className="capitalize hover:text-[#0a2458]">{type}</Link>
+            {category && (
+              <>
+                <span>/</span>
+                <span className="text-[#0a2458] font-bold capitalize">{category.replace(/-/g, " ")}</span>
+              </>
+            )}
+          </nav>
+        </div>
+      </div>
       {/* 1. Top Clean Search Bar */}
       <form
         onSubmit={(e) => {

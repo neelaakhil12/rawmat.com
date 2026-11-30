@@ -6,6 +6,7 @@ import { getListingBySlug } from "@/lib/data";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
 import { ListingCard } from "@/components/ListingCard";
 import { MultiSellerSection } from "@/components/MultiSellerSection";
+import { BackButton } from "@/components/BackButton";
 import { syncDbFromS3 } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -92,18 +93,21 @@ export default async function ListingDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* Breadcrumbs */}
-      <nav className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 mb-6">
-        <Link href="/" className="hover:text-[#0a2458]">Home</Link>
-        <span>/</span>
-        <Link href={parentPath} className="capitalize hover:text-[#0a2458]">{listing.type}</Link>
-        <span>/</span>
-        <Link href={`${parentPath}/${listing.category_slug}`} className="capitalize hover:text-[#0a2458]">
-          {listing.category_slug.replace(/-/g, " ")}
-        </Link>
-        <span>/</span>
-        <span className="text-[#0a2458] font-semibold truncate max-w-xs">{listing.title}</span>
-      </nav>
+      {/* Navigation Header with Back Button & Breadcrumbs */}
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <BackButton fallbackHref={`${parentPath}/${listing.category_slug}`} label="Back" />
+        <nav className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+          <Link href="/" className="hover:text-[#0a2458]">Home</Link>
+          <span>/</span>
+          <Link href={parentPath} className="capitalize hover:text-[#0a2458]">{listing.type}</Link>
+          <span>/</span>
+          <Link href={`${parentPath}/${listing.category_slug}`} className="capitalize hover:text-[#0a2458]">
+            {listing.category_slug.replace(/-/g, " ")}
+          </Link>
+          <span>/</span>
+          <span className="text-[#0a2458] font-semibold truncate max-w-xs">{listing.title}</span>
+        </nav>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Gallery + Enquiry */}
