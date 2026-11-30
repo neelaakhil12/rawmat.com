@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowRight, BadgeCheck, Building2, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import { getCurrentSession, getListingBySlug } from "@/lib/data";
 import { ListingDetailClient } from "@/components/ListingDetailClient";
@@ -39,7 +39,6 @@ export default async function ListingDetailPage({
   await syncDbFromS3(true);
   const session = await getCurrentSession();
   const isAuthenticated = Boolean(session?.user);
-  const isSubscribed = Boolean(session?.activeSubscription || session?.user?.role === "admin");
 
   const { slug } = await params;
   let { listing, vendor, related, availableSellers } = getListingBySlug(slug);
@@ -53,6 +52,17 @@ export default async function ListingDetailPage({
     } else {
       notFound();
     }
+  }
+
+  const isOwner = Boolean(session?.vendor && listing?.vendor_id === session.vendor.id);
+  const isSubscribed = Boolean(session?.activeSubscription || session?.user?.role === "admin" || isOwner);
+
+  // OPTION B ENFORCEMENT: Only subscribed users or listing owner/admin can access product details
+  if (!isAuthenticated) {
+    redirect(`/login?next=/listings/${slug}`);
+  }
+  if (!isSubscribed) {
+    redirect(`/subscriptions?required=1`);
   }
 
   let specs: Record<string, string> = {};

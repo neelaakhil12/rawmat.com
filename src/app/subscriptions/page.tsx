@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sparkles, Tag } from "lucide-react";
+import { Lock, Sparkles, Tag } from "lucide-react";
 import { getCmsMap, getSubscriptionPlans } from "@/lib/data";
 import { syncDbFromS3 } from "@/lib/db";
 import { BusinessSupportCards } from "@/components/BusinessSupportCards";
@@ -13,13 +13,39 @@ export const metadata: Metadata = {
     "Subscribe to RAMART Industrial Portal. Free Plan ₹0, 3-Months ₹500, 6-Months ₹600, Subscription Form ₹1,500, and Annual & Launching Offer Plans.",
 };
 
-export default async function SubscriptionsPage() {
+export default async function SubscriptionsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ required?: string }>;
+}) {
   await syncDbFromS3(true);
+  const resolvedParams = searchParams ? await searchParams : {};
+  const isRequired = resolvedParams.required === "1";
   const plans = getSubscriptionPlans();
   const { launchingOffer, businessSupport, contactSettings } = getCmsMap();
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8 space-y-10">
+    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8 space-y-8">
+      {/* Required Alert Banner */}
+      {isRequired && (
+        <div className="rounded-2xl bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-orange-500/10 border-2 border-[#f97316] p-4 sm:p-5 flex items-center gap-4 text-[#0a2458] shadow-sm animate-fadeIn">
+          <div className="h-12 w-12 rounded-2xl bg-[#f97316] text-white flex items-center justify-center shrink-0 shadow-md">
+            <Lock className="h-6 w-6" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0a2458] flex items-center gap-2">
+              <span>Subscription Required to View Product Details</span>
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#f97316] text-white">
+                Required
+              </span>
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              To unlock complete technical specifications, verified seller prices, direct WhatsApp chat, and submit business enquiries, please select any subscription plan below to activate your account.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Launch Offer Banner */}
       <section className="rounded-3xl bg-gradient-to-br from-[#0a2458] via-[#123983] to-[#06183d] p-7 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
