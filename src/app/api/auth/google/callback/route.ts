@@ -5,17 +5,17 @@ import { setSessionCookie } from "@/lib/auth";
 import type { UserRole } from "@/lib/types";
 
 function getSiteOrigin(req: NextRequest): string {
-  // If NEXT_PUBLIC_SITE_URL is explicitly configured for production, prioritize it
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
-    return envUrl.replace(/\/$/, "");
-  }
-
-  // Next, check host headers forwarded by Nginx reverse proxy
+  // First, check host headers forwarded by Nginx reverse proxy
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
   const proto = req.headers.get("x-forwarded-proto") || "https";
   if (host && !host.includes("localhost") && !host.includes("127.0.0.1")) {
     return `${proto}://${host}`.replace(/\/$/, "");
+  }
+
+  // Next, if NEXT_PUBLIC_SITE_URL is explicitly configured for production, prioritize it
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    return envUrl.replace(/\/$/, "");
   }
 
   // Fallback for local development
