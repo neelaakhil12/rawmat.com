@@ -169,10 +169,23 @@ export function getSubcategories(categoryId?: number): SubcategoryRecord[] {
   const db = getDb();
   if (categoryId) {
     return toPlainList<SubcategoryRecord>(
-      db.prepare(`SELECT * FROM subcategories WHERE category_id = ? ORDER BY name ASC`).all(categoryId)
+      db.prepare(`
+        SELECT s.*, c.name as category_name, c.slug as category_slug, c.type as category_type
+        FROM subcategories s
+        LEFT JOIN categories c ON c.id = s.category_id
+        WHERE s.category_id = ?
+        ORDER BY s.name ASC
+      `).all(categoryId)
     );
   }
-  return toPlainList<SubcategoryRecord>(db.prepare(`SELECT * FROM subcategories ORDER BY name ASC`).all());
+  return toPlainList<SubcategoryRecord>(
+    db.prepare(`
+      SELECT s.*, c.name as category_name, c.slug as category_slug, c.type as category_type
+      FROM subcategories s
+      LEFT JOIN categories c ON c.id = s.category_id
+      ORDER BY s.name ASC
+    `).all()
+  );
 }
 
 export interface ListingFilters {

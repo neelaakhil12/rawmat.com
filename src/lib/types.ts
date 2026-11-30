@@ -90,6 +90,7 @@ export interface SubcategoryRecord {
   slug: string;
   description: string;
   category_name?: string;
+  category_slug?: string;
   category_type?: string;
 }
 

@@ -326,25 +326,25 @@ export function UnifiedSellerPageClient() {
     return true;
   });
 
-  // Filter subcategories by chosen category AND seller's selected subcategories (if any)
-  const filteredSubcategories = subcategories.filter((s) => {
-    const matchesCat =
-      s.category_name?.toLowerCase() === stepCategory.toLowerCase() ||
-      (s as { category_slug?: string }).category_slug === stepCategory;
-    if (!matchesCat) return false;
-    if (sellerSelectedSubSlugs.length > 0) {
-      const subsInCat = subcategories.filter(
-        (sub) =>
-          sub.category_name?.toLowerCase() === stepCategory.toLowerCase() ||
-          (sub as { category_slug?: string }).category_slug === stepCategory
-      );
-      const sellerPickedInThisCat = subsInCat.some((sub) => sellerSelectedSubSlugs.includes(sub.slug));
-      if (sellerPickedInThisCat) {
-        return sellerSelectedSubSlugs.includes(s.slug);
-      }
-    }
-    return true;
-  });
+  // Filter subcategories by chosen category
+  const selectedCatObj = categories.find(
+    (c) => c.slug === stepCategory || c.name.toLowerCase() === stepCategory.toLowerCase()
+  );
+
+  const filteredSubcategories = subcategories
+    .filter((s) => {
+      const matchesCat =
+        (selectedCatObj && s.category_id === selectedCatObj.id) ||
+        (s as { category_slug?: string }).category_slug === stepCategory ||
+        s.category_name?.toLowerCase() === stepCategory.toLowerCase();
+      return matchesCat;
+    })
+    .sort((a, b) => {
+      const aPicked = sellerSelectedSubSlugs.includes(a.slug) ? 1 : 0;
+      const bPicked = sellerSelectedSubSlugs.includes(b.slug) ? 1 : 0;
+      if (bPicked !== aPicked) return bPicked - aPicked;
+      return a.name.localeCompare(b.name);
+    });
 
   // Fetch master products whenever category or subcategory changes
   async function loadMasterProducts(catSlug: string, subcatSlug: string) {
@@ -2004,11 +2004,14 @@ export function UnifiedSellerPageClient() {
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0a2458] focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
                 >
                   <option value="">-- Choose Subcategory (Optional) --</option>
-                  {filteredSubcategories.map((sub) => (
-                    <option key={sub.id} value={sub.slug}>
-                      {sub.name}
-                    </option>
-                  ))}
+                  {filteredSubcategories.map((sub) => {
+                    const isPreferred = sellerSelectedSubSlugs.includes(sub.slug);
+                    return (
+                      <option key={sub.id} value={sub.slug}>
+                        {sub.name}{isPreferred ? " ★ (Selected in Onboarding)" : ""}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             </div>
