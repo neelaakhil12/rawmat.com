@@ -57,14 +57,6 @@ export default async function ListingDetailPage({
   const isOwner = Boolean(session?.vendor && listing?.vendor_id === session.vendor.id);
   const isSubscribed = Boolean(session?.activeSubscription || session?.user?.role === "admin" || isOwner);
 
-  // OPTION B ENFORCEMENT: Only subscribed users or listing owner/admin can access product details
-  if (!isAuthenticated) {
-    redirect(`/login?next=/listings/${slug}`);
-  }
-  if (!isSubscribed) {
-    redirect(`/subscriptions?required=1`);
-  }
-
   let specs: Record<string, string> = {};
   try {
     specs = JSON.parse(listing.specifications || "{}");

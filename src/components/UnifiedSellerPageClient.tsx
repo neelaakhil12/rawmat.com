@@ -40,7 +40,7 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
-import { ChangePasswordCard } from "@/components/ChangePasswordCard";
+
 import type { CategoryRecord, SubcategoryRecord, ListingRecord } from "@/lib/types";
 
 interface UserInfo {
@@ -119,6 +119,7 @@ export function UnifiedSellerPageClient() {
   // Active dashboard tab for approved sellers
   const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "profile">("overview");
   const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
+  const [activatingFree, setActivatingFree] = useState<boolean>(false);
 
   // --------------------------------------------------------------------------
   // FORM: REGISTRATION (Case B & Guest Direct Registration)
@@ -266,6 +267,25 @@ export function UnifiedSellerPageClient() {
       // Ignored
     }
     window.location.href = "/seller/login";
+  }
+
+  async function handleActivateFreePlan() {
+    setActivatingFree(true);
+    try {
+      const res = await fetch("/api/subscriptions/activate-free", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message || "Free Plan activated successfully! (2 Listings Allowed)", "success");
+        setHasActiveSub(true);
+        await loadData();
+      } else {
+        showToast(data.error || "Failed to activate Free Plan.", "error");
+      }
+    } catch {
+      showToast("Network error activating Free Plan.", "error");
+    } finally {
+      setActivatingFree(false);
+    }
   }
 
   useEffect(() => {
@@ -1971,12 +1991,20 @@ export function UnifiedSellerPageClient() {
             To publish products, set commercial pricing, and receive direct buyer leads &amp; trade enquiries, an active seller subscription plan is required.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={activatingFree}
+              onClick={handleActivateFreePlan}
+              className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 text-sm font-extrabold shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>{activatingFree ? "Activating Free Plan..." : "Activate Free Plan (2 Listings)"}</span>
+            </button>
             <Link
               href="/subscriptions"
               className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-8 py-3 text-sm font-extrabold shadow-md transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles className="h-4 w-4" />
-              <span>View Plans &amp; Subscribe</span>
+              <span>View Paid Plans</span>
             </Link>
             <button
               type="button"
@@ -2518,9 +2546,7 @@ export function UnifiedSellerPageClient() {
               <p className="text-slate-700">{vendor.address}, {vendor.city}, {vendor.state}</p>
             </div>
           </div>
-          <div className="mt-6">
-            <ChangePasswordCard />
-          </div>
+
         </div>
       )}
         </div>

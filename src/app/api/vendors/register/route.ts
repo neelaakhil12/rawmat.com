@@ -400,6 +400,40 @@ export async function POST(req: Request) {
       `Business: ${businessName} • Selling: ${effectiveBusinessTypes.join(", ")} • Categories: ${validCatSlugs.join(", ") || "Other"}`
     );
 
+    // Auto-activate Free Plan if the seller user does not already have an active subscription
+    const activeSub = db
+      .prepare(
+        `SELECT id FROM user_subscriptions 
+         WHERE user_id = ? AND status = 'active' AND datetime(ends_at) > datetime('now')
+         LIMIT 1`
+      )
+      .get(userId);
+
+    if (!activeSub) {
+      const freePlan = db
+        .prepare(`SELECT * FROM subscription_plans WHERE price_inr = 0 AND is_active = 1 LIMIT 1`)
+        .get() as { id: number; listing_allowance: number } | undefined;
+
+      if (freePlan) {
+        const startDate = new Date();
+        const endDate = new Date(startDate);
+        endDate.setFullYear(endDate.getFullYear() + 1);
+
+        const orderId = `FREE_REG_${userId}_${Date.now()}`;
+        const pRes = db
+          .prepare(
+            `INSERT INTO payments (order_id, user_id, plan_id, amount_inr, gst_amount_inr, status, payment_method, invoice_number)
+             VALUES (?, ?, ?, 0, 0, 'paid', 'Free Plan Allowance', ?)`
+          )
+          .run(orderId, userId, freePlan.id, `INV-FREE-${userId}-${Date.now().toString(36).toUpperCase()}`);
+
+        db.prepare(
+          `INSERT INTO user_subscriptions (user_id, plan_id, payment_id, status, starts_at, ends_at)
+           VALUES (?, ?, ?, 'active', ?, ?)`
+        ).run(userId, freePlan.id, Number(pRes.lastInsertRowid), startDate.toISOString(), endDate.toISOString());
+      }
+    }
+
     await syncDbToS3();
     revalidatePath("/", "layout");
 

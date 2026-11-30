@@ -91,6 +91,24 @@ export async function POST(req: Request) {
     );
   }
 
+  // Enforce listing allowance per subscription plan
+  const currentCountRow = db
+    .prepare(`SELECT COUNT(*) as count FROM listings WHERE vendor_id = ?`)
+    .get(session.vendor.id) as { count: number } | undefined;
+  const currentCount = currentCountRow?.count || 0;
+
+  if (activeSub.listing_allowance && activeSub.listing_allowance > 0 && currentCount >= activeSub.listing_allowance) {
+    return NextResponse.json(
+      {
+        error: `You have reached the maximum limit of ${activeSub.listing_allowance} products allowed on your "${activeSub.plan_name}". Please upgrade your subscription to add more products.`,
+        limitReached: true,
+        allowance: activeSub.listing_allowance,
+        currentCount,
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = (await req.json()) as {
       master_product_id?: number;
