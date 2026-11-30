@@ -118,6 +118,7 @@ export function UnifiedSellerPageClient() {
 
   // Active dashboard tab for approved sellers
   const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "profile">("overview");
+  const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
 
   // --------------------------------------------------------------------------
   // FORM: REGISTRATION (Case B & Guest Direct Registration)
@@ -210,6 +211,7 @@ export function UnifiedSellerPageClient() {
 
       if (sessionData.authenticated && sessionData.user) {
         setUser(sessionData.user);
+        setHasActiveSub(Boolean(sessionData.activeSubscription || sessionData.user.role === "admin"));
         setRegOwnerName((prev) => prev || sessionData.user.name || "");
         setRegEmail((prev) => prev || sessionData.user.email || "");
         setRegMobile((prev) => prev || sessionData.user.mobile || "");
@@ -223,6 +225,7 @@ export function UnifiedSellerPageClient() {
       } else {
         setUser(null);
         setVendor(null);
+        setHasActiveSub(false);
       }
 
       setCategories(catData.categories || []);
@@ -243,6 +246,9 @@ export function UnifiedSellerPageClient() {
       if (listRes.ok) {
         const ld = await listRes.json();
         setMyListings(ld.listings || []);
+        if (ld.quota) {
+          setHasActiveSub((prev) => prev || Boolean(ld.quota.hasActiveSubscription));
+        }
       }
       if (profRes.ok) {
         const pd = await profRes.json();
@@ -1949,8 +1955,39 @@ export function UnifiedSellerPageClient() {
         </div>
       )}
 
-      {/* TAB: ADD LISTING (DYNAMIC 3-STEP DROPDOWNS - NO SELLER IMAGE UPLOADS!) */}
-      {activeTab === "add" && (
+      {/* TAB: ADD LISTING (DYNAMIC 3-STEP DROPDOWNS - REQUIRES ACTIVE SUBSCRIPTION!) */}
+      {activeTab === "add" && !hasActiveSub ? (
+        <div className="rounded-3xl border-2 border-orange-200 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/50 p-8 sm:p-12 text-center shadow-xs">
+          <div className="mx-auto h-16 w-16 rounded-3xl bg-orange-100 border border-orange-200 flex items-center justify-center mb-4 shadow-sm">
+            <Lock className="h-8 w-8 text-[#f97316]" />
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 text-orange-800 px-3 py-1 text-xs font-black uppercase tracking-wider mb-2">
+            Subscription Required
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0a2458] mb-2">
+            Activate a Seller Subscription to List Products
+          </h2>
+          <p className="text-slate-600 text-sm max-w-lg mx-auto mb-6 leading-relaxed">
+            To publish products, set commercial pricing, and receive direct buyer leads &amp; trade enquiries, an active seller subscription plan is required.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/subscriptions"
+              className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-8 py-3 text-sm font-extrabold shadow-md transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>View Plans &amp; Subscribe</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-6 py-3 text-sm font-bold transition-all cursor-pointer"
+            >
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+      ) : activeTab === "add" && (
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
           <div className="max-w-3xl mb-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-[#0a2458] px-3 py-1 text-xs font-extrabold uppercase">

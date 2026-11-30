@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bookmark, CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { useToast } from "./ToastProvider";
 
@@ -10,13 +11,18 @@ export function ListingDetailClient({
   listingTitle,
   whatsappHref,
   galleryUrls,
+  isAuthenticated = false,
+  isSubscribed = false,
 }: {
   listingId: number;
   vendorId: number;
   listingTitle: string;
   whatsappHref: string;
   galleryUrls: string[];
+  isAuthenticated?: boolean;
+  isSubscribed?: boolean;
 }) {
+  const router = useRouter();
   const { showToast } = useToast();
   const [activeImg, setActiveImg] = useState(galleryUrls[0] || "/images/cat-products.png");
   const [name, setName] = useState("");
@@ -30,6 +36,16 @@ export function ListingDetailClient({
 
   async function handleEnquiry(e: React.FormEvent) {
     e.preventDefault();
+    if (!isAuthenticated) {
+      showToast("Please log in to submit a trade enquiry.", "info");
+      router.push(`/login?redirect=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`);
+      return;
+    }
+    if (!isSubscribed) {
+      showToast("Active subscription plan required to contact verified sellers.", "info");
+      router.push("/subscriptions");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/enquiries", {
@@ -79,28 +95,28 @@ export function ListingDetailClient({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Grand Gallery Viewer */}
-      <div className="rounded-3xl bg-white border border-blue-100 p-4 shadow-lg">
-        <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50 shadow-inner">
+    <div className="space-y-4">
+      {/* Compact Gallery Viewer */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-2.5 shadow-2xs">
+        <div className="h-64 sm:h-72 w-full rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center p-2">
           <img
             src={activeImg}
             alt={listingTitle}
-            className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+            className="h-full w-full object-contain transition-transform duration-300 hover:scale-[1.02]"
           />
         </div>
         {galleryUrls.length > 1 && (
-          <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
             {galleryUrls.map((url, idx) => (
               <button
                 key={`${url}-${idx}`}
                 type="button"
                 onClick={() => setActiveImg(url)}
-                className={`h-16 w-24 shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
-                  activeImg === url ? "border-[#f97316]" : "border-transparent opacity-75 hover:opacity-100"
+                className={`h-12 w-16 shrink-0 rounded-lg overflow-hidden border-2 transition-all p-0.5 bg-slate-50 ${
+                  activeImg === url ? "border-[#f97316]" : "border-slate-200 opacity-75 hover:opacity-100"
                 }`}
               >
-                <img src={url} alt="" className="h-full w-full object-cover" />
+                <img src={url} alt="" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>
@@ -108,94 +124,105 @@ export function ListingDetailClient({
       </div>
 
       {/* Action Buttons Row */}
-      <div className="flex flex-wrap gap-3">
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noreferrer"
-          className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 text-sm font-bold shadow transition-colors"
+      <div className="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            if (!isAuthenticated) {
+              showToast("Please log in to contact verified seller on WhatsApp.", "info");
+              router.push(`/login?redirect=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`);
+              return;
+            }
+            if (!isSubscribed) {
+              showToast("Active subscription plan required to contact verified sellers.", "info");
+              router.push("/subscriptions");
+              return;
+            }
+            window.open(whatsappHref, "_blank");
+          }}
+          className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer"
         >
           <MessageCircle className="h-4 w-4" />
           <span>Contact on WhatsApp</span>
-        </a>
+        </button>
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-5 py-3 text-sm font-bold shadow-sm transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] px-4 py-2 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
         >
-          <Bookmark className="h-4 w-4 text-[#f97316]" />
-          <span>{saving ? "Saving..." : "Save Listing"}</span>
+          <Bookmark className="h-3.5 w-3.5 text-[#f97316]" />
+          <span>{saving ? "Saving..." : "Save"}</span>
         </button>
       </div>
 
-      {/* Enquiry Form */}
-      <div id="enquiry" className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm">
-        <h3 className="text-lg font-extrabold text-[#0a2458]">Send Direct Business Enquiry</h3>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Your enquiry goes directly to the verified vendor&apos;s RAWMAT MART dashboard.
+      {/* Compact Enquiry Form */}
+      <div id="enquiry" className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+        <h3 className="text-sm font-extrabold text-[#0a2458]">Send Direct Business Enquiry</h3>
+        <p className="text-[11px] text-slate-500 mt-0.5">
+          Your enquiry goes directly to the verified vendor&apos;s dashboard.
         </p>
 
         {sent ? (
-          <div className="mt-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-emerald-900 flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-            <div className="text-sm">
+          <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 flex items-start gap-2.5">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="text-xs">
               <p className="font-bold">Enquiry Delivered!</p>
-              <p className="mt-1 text-emerald-800">
-                The vendor has received your enquiry. You can also connect faster via WhatsApp above.
+              <p className="mt-0.5 text-emerald-800">
+                The vendor has received your enquiry. You can also connect faster via WhatsApp.
               </p>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleEnquiry} className="mt-4 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleEnquiry} className="mt-3 space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your Full Name *"
-                className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
+                placeholder="Full Name *"
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-[#1652b8] focus:outline-none"
               />
               <input
                 type="text"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Company / Business Name"
-                className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
+                placeholder="Company Name"
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-[#1652b8] focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="tel"
                 required
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                placeholder="10-Digit Mobile Number *"
-                className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
+                placeholder="10-Digit Mobile *"
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-[#1652b8] focus:outline-none"
               />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Business Email"
-                className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
+                placeholder="Email (Optional)"
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-[#1652b8] focus:outline-none"
               />
             </div>
             <textarea
-              rows={3}
+              rows={2}
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-[#1652b8] focus:outline-none"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white py-3 px-5 text-sm font-bold shadow transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white py-2 px-4 text-xs font-bold shadow-xs transition-colors cursor-pointer"
             >
-              <Send className="h-4 w-4" />
-              <span>{submitting ? "Sending Enquiry..." : "Submit Enquiry Now"}</span>
+              <Send className="h-3.5 w-3.5" />
+              <span>{submitting ? "Sending..." : "Submit Enquiry"}</span>
             </button>
           </form>
         )}

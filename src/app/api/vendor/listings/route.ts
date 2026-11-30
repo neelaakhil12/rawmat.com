@@ -47,6 +47,7 @@ export async function GET() {
       used: listings.length,
       allowance,
       planName,
+      hasActiveSubscription: Boolean(sub),
     },
   });
 }
@@ -68,6 +69,27 @@ export async function POST(req: Request) {
   }
 
   const db = getDb();
+
+  // Enforce Active Paid Subscription for sellers to add/publish products
+  const activeSub = db
+    .prepare(
+      `SELECT us.*, sp.name as plan_name, sp.listing_allowance
+       FROM user_subscriptions us
+       JOIN subscription_plans sp ON sp.id = us.plan_id
+       WHERE us.user_id = ? AND us.status = 'active' AND datetime(us.ends_at) > datetime('now')
+       ORDER BY us.id DESC LIMIT 1`
+    )
+    .get(session.user.id) as { plan_name: string; listing_allowance: number } | undefined;
+
+  if (!activeSub) {
+    return NextResponse.json(
+      {
+        error: "An active seller subscription plan is required to publish products. Please activate a subscription to start listing.",
+        requiresSubscription: true,
+      },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {
