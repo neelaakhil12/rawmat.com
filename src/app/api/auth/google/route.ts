@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 
 function getSiteOrigin(req: NextRequest): string {
-  if (req.nextUrl.hostname === "localhost" || req.nextUrl.hostname === "127.0.0.1") {
-    return req.nextUrl.origin;
+  // If NEXT_PUBLIC_SITE_URL is explicitly configured for production, prioritize it
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    return envUrl.replace(/\/$/, "");
   }
-  return (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
+
+  // Next, check host headers forwarded by Nginx reverse proxy
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const proto = req.headers.get("x-forwarded-proto") || "https";
+  if (host && !host.includes("localhost") && !host.includes("127.0.0.1")) {
+    return `${proto}://${host}`.replace(/\/$/, "");
+  }
+
+  // Fallback for local development
+  return req.nextUrl.origin.replace(/\/$/, "");
 }
 
 export async function GET(req: NextRequest) {
