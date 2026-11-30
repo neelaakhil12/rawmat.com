@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   BadgeCheck,
   Building2,
   CheckCircle2,
@@ -120,6 +121,12 @@ export function UnifiedSellerPageClient() {
   const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "profile">("overview");
   const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
   const [activatingFree, setActivatingFree] = useState<boolean>(false);
+  const [quota, setQuota] = useState<{
+    used: number;
+    allowance: number;
+    planName: string;
+    hasActiveSubscription: boolean;
+  } | null>(null);
 
   // --------------------------------------------------------------------------
   // FORM: REGISTRATION (Case B & Guest Direct Registration)
@@ -213,6 +220,14 @@ export function UnifiedSellerPageClient() {
       if (sessionData.authenticated && sessionData.user) {
         setUser(sessionData.user);
         setHasActiveSub(Boolean(sessionData.activeSubscription || sessionData.user.role === "admin"));
+        if (sessionData.activeSubscription) {
+          setQuota({
+            used: 0,
+            allowance: sessionData.activeSubscription.listing_allowance || 2,
+            planName: sessionData.activeSubscription.name || "Free Plan",
+            hasActiveSubscription: true,
+          });
+        }
         setRegOwnerName((prev) => prev || sessionData.user.name || "");
         setRegEmail((prev) => prev || sessionData.user.email || "");
         setRegMobile((prev) => prev || sessionData.user.mobile || "");
@@ -248,6 +263,7 @@ export function UnifiedSellerPageClient() {
         const ld = await listRes.json();
         setMyListings(ld.listings || []);
         if (ld.quota) {
+          setQuota(ld.quota);
           setHasActiveSub((prev) => prev || Boolean(ld.quota.hasActiveSubscription));
         }
       }
@@ -1624,6 +1640,14 @@ export function UnifiedSellerPageClient() {
   // ==========================================================================
   // CASE D: APPROVED SELLER - INLINE DASHBOARD & 3-STEP DROPDOWN LISTINGS!
   // ==========================================================================
+  const listingAllowance = quota?.allowance || (hasActiveSub ? 2 : 0);
+  const isLimitReached = Boolean(
+    hasActiveSub &&
+    listingAllowance > 0 &&
+    listingAllowance < 9999 &&
+    myListings.length >= listingAllowance
+  );
+
   const actionButtonText =
     vendor.business_category === "Services"
       ? "START ADDING SERVICES"
@@ -1634,7 +1658,12 @@ export function UnifiedSellerPageClient() {
   const sellerNavItems = [
     { id: "overview", label: "Dashboard Overview", icon: Building2, badge: null },
     { id: "listings", label: `Active Listings`, icon: Package, badge: myListings.length },
-    { id: "add", label: actionButtonText, icon: Plus, badge: "Add" },
+    {
+      id: "add",
+      label: actionButtonText,
+      icon: Plus,
+      badge: isLimitReached ? `${myListings.length}/${listingAllowance} Full` : "Add",
+    },
     { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
     { id: "profile", label: "Profile & Documents", icon: FileText, badge: null },
   ];
@@ -1820,9 +1849,28 @@ export function UnifiedSellerPageClient() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <span className="text-xs font-bold text-slate-400 uppercase">Live Listings</span>
-              <div className="text-3xl font-black text-[#0a2458] mt-1">{myListings.length}</div>
-              <p className="text-xs text-slate-500 mt-1">Active on RAMART marketplace</p>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-400 uppercase">Live Listings</span>
+                {isLimitReached && (
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-100 text-[#f97316]">
+                    Limit Reached
+                  </span>
+                )}
+              </div>
+              <div className="text-3xl font-black text-[#0a2458] mt-1 flex items-baseline gap-1.5">
+                <span>{myListings.length}</span>
+                <span className="text-sm font-bold text-slate-400">
+                  / {listingAllowance > 1000 ? "Unlimited" : `${listingAllowance} Max`}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
+                <span>{quota?.planName || "Free Plan"}</span>
+                {isLimitReached && (
+                  <Link href="/subscriptions" className="text-[#f97316] font-bold hover:underline">
+                    Upgrade →
+                  </Link>
+                )}
+              </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <span className="text-xs font-bold text-slate-400 uppercase">Buyer Enquiries</span>
@@ -2012,6 +2060,38 @@ export function UnifiedSellerPageClient() {
               className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-6 py-3 text-sm font-bold transition-all cursor-pointer"
             >
               Back to Dashboard
+            </button>
+          </div>
+        </div>
+      ) : activeTab === "add" && isLimitReached ? (
+        <div className="rounded-3xl border-2 border-orange-200 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/60 p-8 sm:p-12 text-center shadow-md">
+          <div className="mx-auto h-16 w-16 rounded-3xl bg-orange-100 border border-orange-200 flex items-center justify-center mb-4 shadow-sm">
+            <Lock className="h-8 w-8 text-[#f97316]" />
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 text-orange-900 px-4 py-1 text-xs font-black uppercase tracking-wider mb-2">
+            Listing Limit Reached ({myListings.length} of {listingAllowance} Used)
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0a2458] mb-2">
+            You Have Reached the {listingAllowance} Listings Limit on Your {quota?.planName || "Free Plan"}
+          </h2>
+          <p className="text-slate-600 text-sm max-w-lg mx-auto mb-6 leading-relaxed">
+            మీ ఉచిత ప్లాన్‌లో అనుమతించబడిన గరిష్ట పరిమితి <strong>{listingAllowance} లిస్టింగ్స్</strong> ఇప్పటికే పూర్తయ్యాయి. మరిన్ని ఉత్పత్తులు లేదా సర్వీసులను లిస్ట్ చేయడానికి, దయచేసి పెయిడ్ సబ్‌స్క్రిప్షన్ ప్లాన్‌ను ఎంచుకోండి.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/subscriptions"
+              className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-8 py-3 text-sm font-extrabold shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Subscribe &amp; Upgrade Plan</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setActiveTab("listings")}
+              className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-6 py-3 text-sm font-bold transition-all cursor-pointer"
+            >
+              Manage Existing Listings ({myListings.length})
             </button>
           </div>
         </div>
@@ -2242,131 +2322,6 @@ export function UnifiedSellerPageClient() {
               </div>
             )}
           </form>
-
-          {(sellerSelectedBusinessTypes.includes("Other") ||
-            sellerOtherCats.length > 0 ||
-            sellerOtherSubs.length > 0 ||
-            vendor.other_business_type) && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!otherTitle.trim() || !otherPrice || Number(otherPrice) <= 0) {
-                  showToast("Enter your custom product name and a valid selling price.", "error");
-                  return;
-                }
-                setPublishingOther(true);
-                try {
-                  const res = await fetch("/api/vendor/listings", {
-                    method: "POST",
-                    cache: "no-store",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      is_other_custom: true,
-                      type: otherType,
-                      category_slug: "other",
-                      subcategory_slug: "other",
-                      title: otherTitle.trim(),
-                      price_numeric: Number(otherPrice),
-                      price_unit: otherUnit,
-                      availability: otherAvail,
-                      location: vendor.city || "Pan India",
-                      description: otherDesc.trim() || otherTitle.trim(),
-                      image_url: otherImage.trim() || "/images/cat-products.png",
-                    }),
-                  });
-                  const out = await res.json().catch(() => ({}));
-                  if (!res.ok) {
-                    showToast(out.error || "Failed to publish custom product.", "error");
-                    return;
-                  }
-                  showToast(out.message || "Custom product published live!", "success");
-                  setOtherTitle("");
-                  setOtherPrice("");
-                  setOtherDesc("");
-                  setOtherImage("");
-                  await loadSellerDetails();
-                  setActiveTab("listings");
-                } finally {
-                  setPublishingOther(false);
-                }
-              }}
-              className="mt-8 pt-6 border-t border-slate-200 space-y-4"
-            >
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 text-[#f97316] px-3 py-1 text-[11px] font-extrabold uppercase">
-                  Other / Custom Products
-                </span>
-                <h3 className="text-base font-extrabold text-[#0a2458] mt-1">
-                  Publish Your Custom &ldquo;Other&rdquo; Product / Service
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Selected during onboarding: {[vendor.other_business_type, ...sellerOtherCats, ...sellerOtherSubs].filter(Boolean).join(", ") || "Other"}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <input
-                  value={otherTitle}
-                  onChange={(e) => setOtherTitle(e.target.value)}
-                  placeholder="Custom Product / Service Name *"
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-[#0a2458]"
-                />
-                <select
-                  value={otherType}
-                  onChange={(e) => setOtherType(e.target.value as "product" | "machinery" | "service")}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-[#0a2458]"
-                >
-                  <option value="product">Product</option>
-                  <option value="machinery">Machinery / Industry</option>
-                  <option value="service">Service</option>
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  value={otherPrice}
-                  onChange={(e) => setOtherPrice(e.target.value)}
-                  placeholder="Selling Price (₹) *"
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-[#0a2458]"
-                />
-                <select
-                  value={otherUnit}
-                  onChange={(e) => setOtherUnit(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-[#0a2458]"
-                >
-                  <option value="Unit">Per Unit</option>
-                  <option value="Kg">Per Kg</option>
-                  <option value="Ton">Per Ton</option>
-                  <option value="Project">Per Project</option>
-                </select>
-                <select
-                  value={otherAvail}
-                  onChange={(e) => setOtherAvail(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-[#0a2458]"
-                >
-                  <option value="In Stock">In Stock</option>
-                  <option value="Made to Order">Made to Order</option>
-                </select>
-                <input
-                  value={otherImage}
-                  onChange={(e) => setOtherImage(e.target.value)}
-                  placeholder="Image URL (optional)"
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-[#0a2458]"
-                />
-                <input
-                  value={otherDesc}
-                  onChange={(e) => setOtherDesc(e.target.value)}
-                  placeholder="Description & specifications"
-                  className="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-[#0a2458]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={publishingOther}
-                className="rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-5 py-2.5 text-xs font-extrabold shadow"
-              >
-                {publishingOther ? "Publishing..." : "+ Publish Custom Product"}
-              </button>
-            </form>
-          )}
         </div>
       )}
 
@@ -2389,6 +2344,31 @@ export function UnifiedSellerPageClient() {
               <span>{actionButtonText}</span>
             </button>
           </div>
+
+          {isLimitReached && (
+            <div className="mb-6 rounded-2xl bg-orange-50 border border-orange-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="h-9 w-9 rounded-xl bg-orange-100 flex items-center justify-center shrink-0">
+                  <Lock className="h-5 w-5 text-[#f97316]" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-black uppercase text-[#0a2458]">
+                    Listing Limit Reached ({myListings.length} / {listingAllowance} Used)
+                  </h4>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Your &ldquo;{quota?.planName || "Free Plan"}&rdquo; limit is reached. Subscribe to add more products, or delete an existing listing to free up slots.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/subscriptions"
+                className="shrink-0 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-5 py-2 text-xs font-extrabold shadow flex items-center gap-1.5 self-start sm:self-auto"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Upgrade Plan</span>
+              </Link>
+            </div>
+          )}
 
           {myListings.length === 0 ? (
             <div className="py-12 text-center rounded-2xl border-2 border-dashed border-slate-200">
