@@ -216,7 +216,9 @@ export function queryListings(filters: ListingFilters = {}): {
     conditions.push(`l.status = ?`);
     params.push(statusFilter);
     conditions.push(`(l.is_published = 1 OR l.is_published IS NULL)`);
-    conditions.push(`(v.id IS NULL OR v.verification_status = 'approved' OR l.vendor_id = 1)`);
+    // Exclude master catalogue templates (only show actual seller listings)
+    conditions.push(`(l.is_master = 0 OR l.is_master IS NULL)`);
+    conditions.push(`(l.vendor_id IS NOT NULL AND (v.verification_status = 'approved' OR l.vendor_id = 1))`);
   }
 
   if (filters.type) {
@@ -402,7 +404,8 @@ export function getListingBySlug(slug: string): {
        LEFT JOIN vendors v ON v.id = l.vendor_id
        WHERE l.status = 'approved'
          AND (l.is_published = 1 OR l.is_published IS NULL)
-         AND (v.id IS NULL OR v.verification_status = 'approved' OR l.vendor_id = 1)
+         AND (l.is_master = 0 OR l.is_master IS NULL)
+         AND (l.vendor_id IS NOT NULL AND (v.verification_status = 'approved' OR l.vendor_id = 1))
          AND l.id != ? AND (l.category_slug = ? OR l.type = ?)
        ORDER BY CASE WHEN l.category_slug = ? THEN 0 ELSE 1 END, l.id DESC
        LIMIT 4`

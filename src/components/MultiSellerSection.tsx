@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   Building2,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   MapPin,
   MessageCircle,
@@ -81,6 +82,7 @@ export function MultiSellerSection({
   const [contactModalSeller, setContactModalSeller] = useState<SellerOfferItem | null>(null);
   const [buyerCoords, setBuyerCoords] = useState<{ lat: number; lng: number; label?: string } | null>(null);
   const [locatingBuyer, setLocatingBuyer] = useState(false);
+  const [selectedSellerId, setSelectedSellerId] = useState<number | null>(null);
 
   function handleFindNearbySellers() {
     if (!navigator.geolocation) {
@@ -139,6 +141,18 @@ export function MultiSellerSection({
     }
     return withDist;
   }, [sellers, buyerCoords]);
+
+  const selectedSellerObj = React.useMemo(() => {
+    if (!selectedSellerId) return null;
+    return rankedSellers.find((item) => item.seller.listing_id === selectedSellerId) || null;
+  }, [rankedSellers, selectedSellerId]);
+
+  // When buyer locates themselves or when sellers load, if no seller is selected yet, or to pick nearest
+  React.useEffect(() => {
+    if (buyerCoords && rankedSellers.length > 0 && !selectedSellerId) {
+      setSelectedSellerId(rankedSellers[0].seller.listing_id);
+    }
+  }, [buyerCoords, rankedSellers, selectedSellerId]);
 
   // Contact / Enquiry form state
   const [buyerName, setBuyerName] = useState("");
@@ -226,112 +240,172 @@ export function MultiSellerSection({
         </div>
       </div>
 
-      {/* Sellers Grid / Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {rankedSellers.map(({ seller: s, distanceKm }, idx) => {
-          let specsObj: Record<string, string> = {};
-          try {
-            specsObj = typeof s.specifications === "string" ? JSON.parse(s.specifications) : s.specifications || {};
-          } catch {
-            specsObj = {};
-          }
+      {/* Dropdown Selector Area */}
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 mb-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <label htmlFor="seller-select" className="text-xs font-black text-[#0a2458] uppercase tracking-wider flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-[#1652b8]" />
+            <span>Select a Verified Seller / Supplier</span>
+          </label>
+          <span className="text-[11px] font-bold text-slate-500">
+            {sellers.length} {sellers.length === 1 ? "seller offering this product" : "sellers offering this product"}
+          </span>
+        </div>
 
-          const cleanWa = (s.whatsapp || s.mobile || "917382177653").replace(/\D/g, "");
-          const waLink = `https://wa.me/${cleanWa.length === 10 ? `91${cleanWa}` : cleanWa}?text=${encodeURIComponent(
-            `Hello ${s.business_name}, I saw your offer for "${productTitle}" at ${s.price_display} on RAWMAT MART and would like to place an enquiry.`
-          )}`;
+        <div className="relative">
+          <select
+            id="seller-select"
+            value={selectedSellerId ?? ""}
+            onChange={(e) => {
+              const val = e.target.value ? Number(e.target.value) : null;
+              setSelectedSellerId(val);
+            }}
+            className="w-full appearance-none rounded-xl border-2 border-slate-300 bg-white hover:border-[#1652b8] focus:border-[#0a2458] px-4 py-3 text-xs sm:text-sm font-bold text-[#0a2458] shadow-xs transition-all pr-10 cursor-pointer focus:outline-none"
+          >
+            <option value="">-- Choose a Seller from Dropdown to View Details & Price --</option>
+            {rankedSellers.map(({ seller: s, distanceKm }) => (
+              <option key={s.listing_id} value={s.listing_id}>
+                {s.business_name} • {s.price_display || `₹${s.price_numeric} / ${s.price_unit || "Unit"}`} • {s.location || s.vendor_city || "Pan India"} {distanceKm !== null ? `(${distanceKm < 1 ? Math.round(distanceKm * 1000) + ' m' : distanceKm.toFixed(1) + ' km'} away)` : ""}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />
+        </div>
+      </div>
 
-          return (
-            <div
-              key={s.listing_id || idx}
-              className="rounded-2xl border border-slate-200 bg-white hover:border-[#1652b8] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                {/* Header: Seller Business Info */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <h3 className="font-extrabold text-[#0a2458] text-base leading-snug">
-                      {s.business_name}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Contact: <strong>{s.seller_name}</strong>
-                    </p>
-                  </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-[11px] font-bold">
-                    <BadgeCheck className="h-3.5 w-3.5" />
-                    GST Verified
-                  </span>
-                </div>
-
-                {/* Price Display */}
-                <div className="my-3 rounded-xl bg-orange-50/70 border border-orange-200/60 p-3">
-                  <div className="text-[11px] font-bold text-orange-800 uppercase tracking-wide">
-                    Offered Price
-                  </div>
-                  <div className="text-2xl font-black text-[#f97316] mt-0.5">
-                    {s.price_display || (s.price_numeric > 0 ? `₹${s.price_numeric} / ${s.price_unit || "Unit"}` : "Request Quote")}
-                  </div>
-                </div>
-
-                {/* Specs / Meta */}
-                <div className="space-y-1.5 text-xs text-slate-600 mb-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400">Location:</span>
-                    <span className="font-semibold text-slate-700 flex items-center gap-1 text-right">
-                      <MapPin className="h-3 w-3 text-[#1652b8] shrink-0" />
-                      <span>{s.location || s.vendor_city || "Pan India"}</span>
-                      {distanceKm !== null && (
-                        <span className="ml-1 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
-                          {distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`} away
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  {(s.location_link || (s.latitude && s.longitude)) && (
-                    <div className="flex justify-end">
-                      <a
-                        href={s.location_link || `https://www.google.com/maps?q=${s.latitude},${s.longitude}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1652b8] hover:underline"
-                      >
-                        <span>View Seller Map Pin</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Min Order Qty (MOQ):</span>
-                    <span className="font-semibold text-slate-700">{s.min_order_qty || "1 Unit"}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Stock Availability:</span>
-                    <span className="font-semibold text-emerald-600">{s.availability || "In Stock"}</span>
-                  </div>
-                </div>
+      {/* Selected Seller Product Details View */}
+      {selectedSellerObj ? (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-lg sm:text-xl font-black text-[#0a2458]">
+                  {selectedSellerObj.seller.business_name}
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-bold">
+                  <BadgeCheck className="h-3.5 w-3.5" /> GST Verified
+                </span>
               </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Authorized Contact: <strong className="text-slate-700">{selectedSellerObj.seller.seller_name}</strong>
+              </p>
+            </div>
 
-              {/* Action Buttons: VIEW DETAILS & CONTACT SELLER */}
-              <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 mt-2">
-                <button
-                  type="button"
-                  onClick={() => setDetailModalSeller(s)}
-                  className="rounded-full border border-[#0a2458] text-[#0a2458] hover:bg-blue-50 py-2.5 px-3 text-xs font-bold transition-all text-center"
-                >
-                  VIEW DETAILS
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setContactModalSeller(s)}
-                  className="rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white py-2.5 px-3 text-xs font-bold transition-all text-center shadow-xs"
-                >
-                  CONTACT SELLER
-                </button>
+            {/* Offered Price Callout */}
+            <div className="rounded-2xl bg-orange-50/90 border border-orange-200/80 px-5 py-3 sm:text-right shrink-0">
+              <span className="text-[11px] font-bold text-orange-800 uppercase tracking-wide block">
+                Offered Price
+              </span>
+              <div className="text-2xl font-black text-[#f97316] mt-0.5">
+                {selectedSellerObj.seller.price_display ||
+                  (selectedSellerObj.seller.price_numeric > 0
+                    ? `₹${selectedSellerObj.seller.price_numeric} / ${selectedSellerObj.seller.price_unit || "Unit"}`
+                    : "Request Quote")}
               </div>
             </div>
-          );
-        })}
-      </div>
+          </div>
+
+          {/* Details Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4 text-xs">
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span className="text-slate-400 block mb-0.5">Location</span>
+              <div className="font-bold text-slate-700 flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[#1652b8] shrink-0" />
+                <span className="truncate">{selectedSellerObj.seller.location || selectedSellerObj.seller.vendor_city || "Pan India"}</span>
+              </div>
+              {selectedSellerObj.distanceKm !== null && (
+                <span className="mt-1 inline-block rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
+                  {selectedSellerObj.distanceKm < 1
+                    ? `${Math.round(selectedSellerObj.distanceKm * 1000)} m away`
+                    : `${selectedSellerObj.distanceKm.toFixed(1)} km away`}
+                </span>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span className="text-slate-400 block mb-0.5">Min Order Qty (MOQ)</span>
+              <div className="font-bold text-slate-700">{selectedSellerObj.seller.min_order_qty || "1 Unit"}</div>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span className="text-slate-400 block mb-0.5">Stock Availability</span>
+              <div className="font-bold text-emerald-600">{selectedSellerObj.seller.availability || "In Stock"}</div>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span className="text-slate-400 block mb-0.5">Map Location</span>
+              {selectedSellerObj.seller.location_link || (selectedSellerObj.seller.latitude && selectedSellerObj.seller.longitude) ? (
+                <a
+                  href={selectedSellerObj.seller.location_link || `https://www.google.com/maps?q=${selectedSellerObj.seller.latitude},${selectedSellerObj.seller.longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#1652b8] hover:underline"
+                >
+                  <span>View Map Pin</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              ) : (
+                <span className="text-slate-500">Address verified</span>
+              )}
+            </div>
+          </div>
+
+          {/* Seller Notes / Terms */}
+          {selectedSellerObj.seller.description && (
+            <div className="mb-4 rounded-xl bg-slate-50/80 border border-slate-100 p-3.5 text-xs text-slate-600">
+              <span className="font-bold text-slate-700 block mb-1">Seller Notes / Terms:</span>
+              <p className="leading-relaxed">{selectedSellerObj.seller.description}</p>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setContactModalSeller(selectedSellerObj.seller)}
+              className="rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-5 py-2.5 text-xs font-extrabold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>Contact Seller / Send Enquiry</span>
+            </button>
+
+            {(() => {
+              const cleanWa = (selectedSellerObj.seller.whatsapp || selectedSellerObj.seller.mobile || "917382177653").replace(/\D/g, "");
+              const waLink = `https://wa.me/${cleanWa.length === 10 ? `91${cleanWa}` : cleanWa}?text=${encodeURIComponent(
+                `Hello ${selectedSellerObj.seller.business_name}, I saw your offer for "${productTitle}" at ${selectedSellerObj.seller.price_display} on RAWMAT MART and would like to place an enquiry.`
+              )}`;
+              return (
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs font-extrabold shadow-xs transition-all flex items-center gap-1.5"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>WhatsApp Chat</span>
+                </a>
+              );
+            })()}
+
+            <button
+              type="button"
+              onClick={() => setDetailModalSeller(selectedSellerObj.seller)}
+              className="rounded-full border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-slate-50 px-4 py-2.5 text-xs font-bold transition-all sm:ml-auto cursor-pointer"
+            >
+              View Full Details
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 text-center">
+          <Package className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+          <h4 className="text-sm font-bold text-[#0a2458]">Select a seller from the dropdown above</h4>
+          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            Choose any verified seller from the list above to view their offered price, MOQ, nearby distance, and contact details.
+          </p>
+        </div>
+      )}
 
       {/* 1. VIEW DETAILS MODAL */}
       {detailModalSeller && (
