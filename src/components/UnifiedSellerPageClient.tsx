@@ -1399,7 +1399,7 @@ export function UnifiedSellerPageClient() {
                 </div>
               </div>
               <p className="text-[11px] text-slate-500">
-                Tip: Google Maps లో మీ లొకేషన్ లింక్ కాపీ చేసి ఇక్కడ పేస్ట్ చేయగానే అడ్రస్, సిటీ, స్టేట్, పిన్‌కోడ్ వివరాలన్నీ ఆటోఫిల్ అవుతాయి.
+                Tip: Paste your Google Maps link here to automatically autofill your address, city, state, and pincode.
               </p>
             </div>
 
@@ -2075,7 +2075,7 @@ export function UnifiedSellerPageClient() {
             You Have Reached the {listingAllowance} Listings Limit on Your {quota?.planName || "Free Plan"}
           </h2>
           <p className="text-slate-600 text-sm max-w-lg mx-auto mb-6 leading-relaxed">
-            మీ ఉచిత ప్లాన్‌లో అనుమతించబడిన గరిష్ట పరిమితి <strong>{listingAllowance} లిస్టింగ్స్</strong> ఇప్పటికే పూర్తయ్యాయి. మరిన్ని ఉత్పత్తులు లేదా సర్వీసులను లిస్ట్ చేయడానికి, దయచేసి పెయిడ్ సబ్‌స్క్రిప్షన్ ప్లాన్‌ను ఎంచుకోండి.
+            You have reached the maximum limit of <strong>{listingAllowance} product listings</strong> allowed on your Free Plan. To publish additional products, machinery, or services and unlock direct buyer leads, please subscribe to an upgraded plan.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
