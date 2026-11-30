@@ -38,6 +38,70 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: true });
     }
 
+    if (body.action === "user_delete" && body.id) {
+      const targetUser = db.prepare(`SELECT * FROM users WHERE id = ?`).get(body.id) as
+        | { id: number; name: string; email: string; role: string }
+        | undefined;
+      if (!targetUser) {
+        return NextResponse.json({ error: "User not found." }, { status: 404 });
+      }
+      if (targetUser.role === "admin") {
+        return NextResponse.json({ error: "Admin accounts cannot be deleted." }, { status: 403 });
+      }
+
+      db.exec("BEGIN");
+      try {
+        // 1. If user is a vendor, remove all vendor-related records
+        const vendor = db.prepare(`SELECT id, business_name FROM vendors WHERE user_id = ?`).get(targetUser.id) as
+          | { id: number; business_name: string }
+          | undefined;
+        if (vendor) {
+          db.prepare(`DELETE FROM vendor_catalog_selections WHERE vendor_id = ?`).run(vendor.id);
+          db.prepare(`DELETE FROM listings WHERE vendor_id = ?`).run(vendor.id);
+          db.prepare(`DELETE FROM whatsapp_notifications WHERE vendor_id = ?`).run(vendor.id);
+          db.prepare(`DELETE FROM enquiries WHERE vendor_id = ?`).run(vendor.id);
+          db.prepare(`DELETE FROM vendors WHERE id = ?`).run(vendor.id);
+        }
+
+        // 2. Remove user's saved listings, subscriptions, forms, payments
+        db.prepare(`DELETE FROM saved_listings WHERE user_id = ?`).run(targetUser.id);
+        db.prepare(`DELETE FROM user_subscriptions WHERE user_id = ?`).run(targetUser.id);
+        db.prepare(`DELETE FROM subscription_forms WHERE user_id = ?`).run(targetUser.id);
+        db.prepare(`DELETE FROM payments WHERE user_id = ?`).run(targetUser.id);
+
+        // 3. Clean up requirements & enquiries submitted by this user
+        db.prepare(`DELETE FROM requirements WHERE user_id = ?`).run(targetUser.id);
+        db.prepare(`DELETE FROM enquiries WHERE user_id = ?`).run(targetUser.id);
+
+        // 4. Delete the user
+        db.prepare(`DELETE FROM users WHERE id = ? AND role != 'admin'`).run(targetUser.id);
+
+        // 5. Audit Log
+        db.prepare(`
+          INSERT INTO audit_logs (
+            user_id, user_email, action, entity_type, entity_id,
+            target_user_id, admin_id, details
+          ) VALUES (?, ?, 'User Deleted', 'user', ?, ?, ?, ?)
+        `).run(
+          session.user.id,
+          session.user.email,
+          targetUser.id,
+          targetUser.id,
+          session.user.id,
+          `User: ${targetUser.name} (${targetUser.email}, Role: ${targetUser.role}) permanently deleted by Admin #${session.user.id}`
+        );
+
+        db.exec("COMMIT");
+      } catch (txErr) {
+        db.exec("ROLLBACK");
+        throw txErr;
+      }
+
+      await syncDbToS3();
+      revalidatePath("/", "layout");
+      return NextResponse.json({ success: true, message: `User "${targetUser.name}" has been permanently deleted.` });
+    }
+
     if (body.action === "requirement_create") {
       const name = (body.name || "RAMART Admin").trim();
       const mobile = (body.mobile || "7382177653").replace(/\D/g, "").slice(-10) || "7382177653";

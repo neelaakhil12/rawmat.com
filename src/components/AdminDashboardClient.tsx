@@ -355,6 +355,11 @@ export function AdminDashboardClient() {
     businessName: string;
     action: "approved" | "pending" | "suspended" | "delete";
   } | null>(null);
+  const [confirmUserDelete, setConfirmUserDelete] = useState<{
+    id: number;
+    name: string;
+    email: string;
+  } | null>(null);
   const [listingSearch, setListingSearch] = useState("");
   const [listingCatFilter, setListingCatFilter] = useState("all");
 
@@ -767,12 +772,14 @@ export function AdminDashboardClient() {
     const out = await res.json();
     if (res.ok) {
       showToast(
-        typeof out.matchedVendors === "number"
+        out.message || (typeof out.matchedVendors === "number"
           ? `Dispatched WhatsApp alerts to ${out.matchedVendors} matching seller(s)!`
-          : "Action completed!",
+          : "Action completed!"),
         "success"
       );
       loadOverview();
+    } else {
+      showToast(out.error || "Action failed.", "error");
     }
   }
 
@@ -1664,19 +1671,35 @@ export function AdminDashboardClient() {
                         </span>
                       </td>
                       <td className="p-3 space-x-1.5 whitespace-nowrap">
-                        {u.role !== "admin" && (
-                          <button
-                            onClick={() =>
-                              runAction({
-                                action: "user_status",
-                                id: u.id,
-                                status: u.status === "active" ? "suspended" : "active",
-                              })
-                            }
-                            className="rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-1 font-bold text-[11px]"
-                          >
-                            {u.status === "active" ? "Suspend" : "Activate"}
-                          </button>
+                        {u.role !== "admin" ? (
+                          <>
+                            <button
+                              onClick={() =>
+                                runAction({
+                                  action: "user_status",
+                                  id: u.id,
+                                  status: u.status === "active" ? "suspended" : "active",
+                                })
+                              }
+                              className="rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 font-bold text-[11px] transition-colors"
+                            >
+                              {u.status === "active" ? "Suspend" : "Activate"}
+                            </button>
+                            <button
+                              onClick={() =>
+                                setConfirmUserDelete({
+                                  id: u.id,
+                                  name: u.name,
+                                  email: u.email,
+                                })
+                              }
+                              className="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 font-bold text-[11px] transition-colors"
+                            >
+                              Delete
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 font-medium italic">Protected Admin</span>
                         )}
                       </td>
                     </tr>
@@ -3562,7 +3585,41 @@ export function AdminDashboardClient() {
         </div>
       )}
 
-      {/* View Seller Application Details Modal */}
+      {/* Confirm User Delete Modal */}
+      {confirmUserDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <h3 className="text-base font-extrabold text-rose-700 mb-2">
+              Permanently Delete User?
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed mb-5">
+              Are you sure you want to permanently delete user <strong className="text-slate-900 font-bold">{confirmUserDelete.name}</strong> ({confirmUserDelete.email})?
+              <br /><br />
+              This will remove their profile, authentication, saved items, and any linked seller catalog/listings. This action <strong className="text-rose-600 font-bold">CANNOT</strong> be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmUserDelete(null)}
+                className="rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 text-xs font-bold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const targetId = confirmUserDelete.id;
+                  setConfirmUserDelete(null);
+                  await runAction({ action: "user_delete", id: targetId });
+                }}
+                className="rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-bold shadow transition-colors"
+              >
+                Delete Permanently
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {viewingVendor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto">
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-8">
