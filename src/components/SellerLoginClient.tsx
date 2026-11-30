@@ -311,7 +311,7 @@ export function SellerLoginClient() {
             <img
               src="/images/rawmet-logo.png"
               alt="RAMART"
-              className="h-10 sm:h-12 w-auto mx-auto object-contain"
+              className="h-12 sm:h-14 w-auto mx-auto object-contain"
             />
           </Link>
           <div className="inline-flex items-center gap-1.5 mt-3.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-[#0a2458] text-xs font-bold">

@@ -224,13 +224,13 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
             {/* Brand Logo */}
             <Link
               href="/"
-              className="flex items-center shrink min-w-0 py-1 pr-1 group focus:outline-none"
+              className="flex items-center shrink min-w-0 py-1 pr-2 group focus:outline-none"
               aria-label="RAMART Home"
             >
               <img
                 src="/images/rawmet-logo.png"
                 alt="RAMART"
-                className="h-8 sm:h-10 lg:h-12 w-auto max-w-[150px] sm:max-w-none object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                className="h-9 sm:h-11 md:h-12 lg:h-[52px] xl:h-[56px] w-auto max-w-[180px] sm:max-w-[220px] md:max-w-[240px] xl:max-w-[260px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               />
             </Link>
 

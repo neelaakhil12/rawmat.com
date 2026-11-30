@@ -313,7 +313,7 @@ export function LoginClient() {
         {/* Brand Header */}
         <div className="text-center mb-6">
           <Link href="/" className="inline-block">
-            <img src="/images/rawmet-logo.png" alt="RAMART" className="h-11 mx-auto mb-2 object-contain" />
+            <img src="/images/rawmet-logo.png" alt="RAMART" className="h-12 sm:h-14 mx-auto mb-2 object-contain" />
           </Link>
           <h1 className="text-2xl font-black text-[#0a2458]">User Login</h1>
           <p className="text-xs text-slate-500 mt-1">

@@ -81,7 +81,7 @@ export function Footer({
             <img
               src="/images/rawmet-logo-footer.png"
               alt="RAMART - Online Real-time B2B, B2C, C2C, D2C Portal"
-              className="h-11 sm:h-12 w-auto object-contain"
+              className="h-12 sm:h-14 lg:h-16 w-auto max-w-[260px] object-contain"
             />
           </Link>
           <p className="text-sm text-slate-300 leading-relaxed max-w-sm">

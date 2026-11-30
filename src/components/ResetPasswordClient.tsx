@@ -157,7 +157,7 @@ export function ResetPasswordClient() {
             <img
               src="/images/rawmet-logo.png"
               alt="RAMART"
-              className="h-11 mx-auto mb-2 object-contain"
+              className="h-12 sm:h-14 mx-auto mb-2 object-contain"
             />
           </Link>
           <h1 className="text-2xl font-black text-[#0a2458]">Reset Password</h1>
