@@ -5,8 +5,8 @@ import { SellerLoginClient } from "@/components/SellerLoginClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Seller Login | RAWMAT MART",
-  description: "Sign in to your registered seller and vendor business account on RAWMAT MART.",
+  title: "Seller Login | RAMART",
+  description: "Sign in to your registered seller and vendor business account on RAMART.",
 };
 
 export default function SellerLoginPage() {

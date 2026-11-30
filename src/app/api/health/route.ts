@@ -29,7 +29,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: dbStatus === "healthy" ? "ok" : "degraded",
-      service: "RAWMAT MART Backend Portal",
+      service: "RAMART Backend Portal",
       version: "1.0.0",
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.round(process.uptime()),

@@ -39,7 +39,7 @@ export async function PATCH(req: Request) {
     }
 
     if (body.action === "requirement_create") {
-      const name = (body.name || "RAWMAT MART Admin").trim();
+      const name = (body.name || "RAMART Admin").trim();
       const mobile = (body.mobile || "7382177653").replace(/\D/g, "").slice(-10) || "7382177653";
       const whatsapp = (body.whatsapp || mobile).replace(/\D/g, "") || `91${mobile}`;
       const title = (body.title || "").trim();
@@ -58,7 +58,7 @@ export async function PATCH(req: Request) {
         .run(
           session.user.id,
           name,
-          (body.businessName || "RAWMAT MART Desk").trim(),
+          (body.businessName || "RAMART Desk").trim(),
           mobile,
           whatsapp,
           (body.email || "").trim(),

@@ -25,7 +25,7 @@ export async function generateMetadata({
   const title = cat ? `${cat.name} Industrial Products` : `${decodeURIComponent(rawCat).replace(/[-_]/g, " ")} Products`;
   return {
     title,
-    description: cat?.description || "Industrial raw materials marketplace on RAWMAT MART",
+    description: cat?.description || "Industrial raw materials marketplace on RAMART",
   };
 }
 
@@ -50,7 +50,7 @@ export default async function ProductCategoryPage({
     type: "product",
     name: decodeURIComponent(rawCat).replace(/[-_]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
     slug: rawCat,
-    description: "Verified industrial raw materials and products on RAWMAT MART.",
+    description: "Verified industrial raw materials and products on RAMART.",
     image_url: "/images/cat-products.png",
     sort_order: 99,
     is_active: 1,

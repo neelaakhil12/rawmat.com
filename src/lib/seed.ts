@@ -25,7 +25,7 @@ export function ensureSeeded(): void {
       VALUES (?, ?, ?, ?, ?, ?, 'active')
     `);
 
-    insertUser.run("RAWMAT MART Admin", adminEmail, "7382177653", "917382177653", hashPassword(adminPassword), "admin");
+    insertUser.run("RAMART Admin", adminEmail, "7382177653", "917382177653", hashPassword(adminPassword), "admin");
 
     // 3. Seed Categories (Products: 7, Machineries: 7, Services: 12)
     const insertCat = db.prepare(`
@@ -205,11 +205,11 @@ export function ensureSeeded(): void {
 
     const aboutContent: AboutContent = {
       headline: "About Sirrinidhi Enterprises",
-      subheadline: "Connecting Industrial India through RAWMAT MART — Online Real-time B2B, B2C, C2C, D2C Portal",
+      subheadline: "Connecting Industrial India through RAMART — Online Real-time B2B, B2C, C2C, D2C Portal",
       summary:
         "A leading multi-vendor platform for Rubber, Plastic, Metals and Bio Petro Chemical industries. We connect businesses with trusted vendors and provide real-time business opportunities.",
       fullStory:
-        "Operated by Sirrinidhi Enterprises, RAWMAT MART is built specifically for India's industrial manufacturing ecosystem. From raw polymers, natural & synthetic rubber, stainless steel alloys, and bio-petrochemicals to turnkey industrial plants and essential plant services, our portal eliminates middlemen friction by verifying every supplier via GST / authentic business ID and matching real-time buyer requirements directly to eligible vendors via instant WhatsApp and dashboard alerts.",
+        "Operated by Sirrinidhi Enterprises, RAMART is built specifically for India's industrial manufacturing ecosystem. From raw polymers, natural & synthetic rubber, stainless steel alloys, and bio-petrochemicals to turnkey industrial plants and essential plant services, our portal eliminates middlemen friction by verifying every supplier via GST / authentic business ID and matching real-time buyer requirements directly to eligible vendors via instant WhatsApp and dashboard alerts.",
       mission:
         "To empower MSMEs, manufacturers, fabricators, and industrial buyers across India with transparent, GST-verified sourcing, free verified listings, and real-time trade matchmaking.",
       vision:
@@ -239,7 +239,7 @@ export function ensureSeeded(): void {
 
     const contactSettings: ContactSettings = {
       companyName: "Sirrinidhi Enterprises",
-      portalName: "RAWMAT MART",
+      portalName: "RAMART",
       mobile: "+91 7382177653",
       whatsapp: "917382177653",
       email: "support@rawmet.com",

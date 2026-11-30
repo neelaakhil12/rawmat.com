@@ -116,7 +116,7 @@ export function getCmsMap(): {
     heroSlides: parse("hero_slides", []),
     aboutContent: parse("about_content", {
       headline: "About Sirrinidhi Enterprises",
-      subheadline: "RAWMAT MART",
+      subheadline: "RAMART",
       summary: "",
       fullStory: "",
       mission: "",
@@ -134,7 +134,7 @@ export function getCmsMap(): {
     }),
     contactSettings: parse("contact_settings", {
       companyName: "Sirrinidhi Enterprises",
-      portalName: "RAWMAT MART",
+      portalName: "RAMART",
       mobile: "+91 7382177653",
       whatsapp: "917382177653",
       email: "support@rawmet.com",
@@ -270,7 +270,7 @@ export function queryListings(filters: ListingFilters = {}): {
   const items = db
     .prepare(
       `SELECT l.*,
-              COALESCE(v.business_name, 'RAWMAT Verified Seller') as vendor_name,
+              COALESCE(v.business_name, 'RAMART Verified Seller') as vendor_name,
               CASE WHEN v.verification_status = 'approved' OR v.id IS NULL THEN 1 ELSE 0 END as vendor_verified,
               COALESCE(v.whatsapp, '917382177653') as vendor_whatsapp,
               COALESCE(v.mobile, '7382177653') as vendor_mobile,
@@ -327,7 +327,7 @@ export function getListingBySlug(slug: string): {
   let row = db
     .prepare(
       `SELECT l.*,
-              COALESCE(v.business_name, 'RAWMAT Verified Seller') as vendor_name,
+              COALESCE(v.business_name, 'RAMART Verified Seller') as vendor_name,
               CASE WHEN v.verification_status = 'approved' OR v.id IS NULL THEN 1 ELSE 0 END as vendor_verified,
               COALESCE(v.whatsapp, '917382177653') as vendor_whatsapp,
               COALESCE(v.mobile, '7382177653') as vendor_mobile,
@@ -345,7 +345,7 @@ export function getListingBySlug(slug: string): {
     row = db
       .prepare(
         `SELECT l.*,
-                COALESCE(v.business_name, 'RAWMAT Verified Seller') as vendor_name,
+                COALESCE(v.business_name, 'RAMART Verified Seller') as vendor_name,
                 CASE WHEN v.verification_status = 'approved' OR v.id IS NULL THEN 1 ELSE 0 END as vendor_verified,
                 COALESCE(v.whatsapp, '917382177653') as vendor_whatsapp,
                 COALESCE(v.mobile, '7382177653') as vendor_mobile,
@@ -372,7 +372,7 @@ export function getListingBySlug(slug: string): {
     vendor = {
       id: 1,
       user_id: 1,
-      business_name: "RAWMAT MART Verified Seller",
+      business_name: "RAMART Verified Seller",
       owner_name: "Platform Seller",
       mobile: "7382177653",
       whatsapp: "917382177653",
@@ -386,7 +386,7 @@ export function getListingBySlug(slug: string): {
       address: "Hyderabad, India",
       city: "Pan India",
       state: "India",
-      description: "Direct listing verified by RAWMAT MART Super Admin.",
+      description: "Direct listing verified by RAMART Super Admin.",
       product_details: "",
       verification_status: "approved",
       whatsapp_opt_in: 1,
@@ -398,7 +398,7 @@ export function getListingBySlug(slug: string): {
   const related = db
     .prepare(
       `SELECT l.*,
-              COALESCE(v.business_name, 'RAWMAT Verified Seller') as vendor_name,
+              COALESCE(v.business_name, 'RAMART Verified Seller') as vendor_name,
               CASE WHEN v.verification_status = 'approved' OR v.id IS NULL THEN 1 ELSE 0 END as vendor_verified
        FROM listings l
        LEFT JOIN vendors v ON v.id = l.vendor_id

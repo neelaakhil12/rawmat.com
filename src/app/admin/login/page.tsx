@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
         showToast(data.error || "Admin authentication failed.", "error");
         return;
       }
-      showToast("Authenticated to RAWMAT MART Super Admin Panel.", "success");
+      showToast("Authenticated to RAMART Super Admin Panel.", "success");
       router.push("/admin/dashboard");
       router.refresh();
     } catch {
@@ -130,13 +130,13 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-12">
-      {/* Official RAWMAT MART Brand Header */}
+      {/* Official RAMART Brand Header */}
       <div className="text-center mb-6">
-        <Link href="/" className="inline-block transition-transform hover:scale-102" title="Go to RAWMAT MART Website">
+        <Link href="/" className="inline-block transition-transform hover:scale-102" title="Go to RAMART Website">
           <div className="bg-white px-6 py-3.5 rounded-3xl shadow-sm border border-slate-200 flex items-center justify-center">
             <img
               src="/images/rawmet-logo.png"
-              alt="RAWMAT MART Logo"
+              alt="RAMART Logo"
               className="h-10 sm:h-12 w-auto object-contain"
             />
           </div>
@@ -154,7 +154,7 @@ export default function AdminLoginPage() {
             </div>
             <h1 className="text-2xl font-black tracking-tight">Super Admin Portal</h1>
             <p className="text-xs text-blue-200 mt-1.5 font-medium">
-              Centralized Management Portal for RAWMAT MART
+              Centralized Management Portal for RAMART
             </p>
           </div>
 
@@ -251,7 +251,7 @@ export default function AdminLoginPage() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#0a2458] transition-colors"
           >
             <Globe className="h-3.5 w-3.5" />
-            <span>Go to RAWMAT MART Website</span>
+            <span>Go to RAMART Website</span>
           </Link>
         </div>
 

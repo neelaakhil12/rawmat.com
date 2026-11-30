@@ -321,7 +321,7 @@ export function AdminDashboardClient() {
   const [reqQty, setReqQty] = useState("");
   const [reqLocation, setReqLocation] = useState("Pan India");
   const [reqDesc, setReqDesc] = useState("");
-  const [reqContactName, setReqContactName] = useState("RAWMAT MART Admin");
+  const [reqContactName, setReqContactName] = useState("RAMART Admin");
   const [reqMobile, setReqMobile] = useState("7382177653");
   const [postingReq, setPostingReq] = useState(false);
 
@@ -827,7 +827,7 @@ export function AdminDashboardClient() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-2xl font-black">RAWMAT MART Super Admin</h1>
+              <h1 className="text-lg sm:text-2xl font-black">RAMART Super Admin</h1>
               <span className="rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase px-2 py-0.5 border border-emerald-500/30">
                 Live
               </span>
@@ -964,7 +964,7 @@ export function AdminDashboardClient() {
                 <span>{currentNav?.label}</span>
               </h2>
               <span className="text-xs text-slate-500 font-medium">
-                Live database synchronization • RAWMAT MART Industrial Portal
+                Live database synchronization • RAMART Industrial Portal
               </span>
             </div>
 
@@ -2655,7 +2655,7 @@ export function AdminDashboardClient() {
                         </div>
                         <div>
                           <span className="font-bold text-slate-700">Vendor:</span>{" "}
-                          {e.vendor_name || "Platform / RAWMAT MART Desk"}
+                          {e.vendor_name || "Platform / RAMART Desk"}
                         </div>
                       </div>
                     </div>
@@ -2771,7 +2771,7 @@ export function AdminDashboardClient() {
                   <button
                     onClick={() =>
                       exportToCsv(
-                        "rawmat_sellers_report",
+                        "ramart_sellers_report",
                         data.vendors.map((v) => ({
                           ID: v.id,
                           Business_Name: v.business_name,
@@ -2812,7 +2812,7 @@ export function AdminDashboardClient() {
                   <button
                     onClick={() =>
                       exportToCsv(
-                        "rawmat_buyers_report",
+                        "ramart_buyers_report",
                         data.users.map((u) => ({
                           ID: u.id,
                           Name: u.name,
@@ -2842,7 +2842,7 @@ export function AdminDashboardClient() {
                   <button
                     onClick={() =>
                       exportToCsv(
-                        "rawmat_listings_report",
+                        "ramart_listings_report",
                         data.listings.map((l) => ({
                           ID: l.id,
                           Title: l.title,
@@ -2876,7 +2876,7 @@ export function AdminDashboardClient() {
                   <button
                     onClick={() =>
                       exportToCsv(
-                        "rawmat_payments_report",
+                        "ramart_payments_report",
                         data.payments.map((p) => ({
                           ID: p.id,
                           Invoice_Number: p.invoice_number,
@@ -2906,7 +2906,7 @@ export function AdminDashboardClient() {
                   <button
                     onClick={() =>
                       exportToCsv(
-                        "rawmat_subscription_forms",
+                        "ramart_subscription_forms",
                         (data.subscriptionForms || []).map((f) => ({
                           ID: f.id,
                           Applicant_Name: f.name,
@@ -3179,7 +3179,7 @@ export function AdminDashboardClient() {
             </div>
 
             <div className="pt-3 border-t border-white/10 shrink-0 flex items-center justify-between">
-              <span className="text-[11px] text-blue-300">RAWMAT MART Portal Control</span>
+              <span className="text-[11px] text-blue-300">RAMART Portal Control</span>
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white hover:bg-white/20 transition-colors"

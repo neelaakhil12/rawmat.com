@@ -5,8 +5,8 @@ import { LoginClient } from "@/components/LoginClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "User Login | RAWMAT MART",
-  description: "Sign in with your registered email and password to access your RAWMAT MART account.",
+  title: "User Login | RAMART",
+  description: "Sign in with your registered email and password to access your RAMART account.",
 };
 
 export default function LoginPage() {

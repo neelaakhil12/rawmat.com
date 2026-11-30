@@ -89,7 +89,7 @@ export function LoginClient() {
         setGoogleNotice({
           type: "signup",
           text: gEmail
-            ? `No account found for ${gEmail}. Please Sign Up below to create your RAWMAT MART account.`
+            ? `No account found for ${gEmail}. Please Sign Up below to create your RAMART account.`
             : "This Google account is not registered yet. Please Sign Up below.",
         });
       } else if (gErr) {
@@ -287,7 +287,7 @@ export function LoginClient() {
         showToast(data.error || "Registration failed.", "error");
         return;
       }
-      showToast("Account created successfully! Welcome to RAWMAT MART.", "success");
+      showToast("Account created successfully! Welcome to RAMART.", "success");
       router.push(nextUrl || "/dashboard");
       router.refresh();
     } catch {
@@ -313,11 +313,11 @@ export function LoginClient() {
         {/* Brand Header */}
         <div className="text-center mb-6">
           <Link href="/" className="inline-block">
-            <img src="/images/rawmet-logo.png" alt="RAWMAT MART" className="h-11 mx-auto mb-2 object-contain" />
+            <img src="/images/rawmet-logo.png" alt="RAMART" className="h-11 mx-auto mb-2 object-contain" />
           </Link>
           <h1 className="text-2xl font-black text-[#0a2458]">User Login</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Sign in to access your Buyer & Seller account on RAWMAT MART
+            Sign in to access your Buyer & Seller account on RAMART
           </p>
         </div>
 
@@ -641,7 +641,7 @@ export function LoginClient() {
             </a>
 
             <div className="pt-2 text-center">
-              <p className="text-xs text-slate-600 mb-2">New to RAWMAT MART?</p>
+              <p className="text-xs text-slate-600 mb-2">New to RAMART?</p>
               <button
                 type="button"
                 onClick={() => {

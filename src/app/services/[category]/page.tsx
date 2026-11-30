@@ -24,7 +24,7 @@ export async function generateMetadata({
 
   return {
     title: cat ? cat.name : `${decodeURIComponent(rawCat).replace(/[-_]/g, " ")} Services`,
-    description: cat?.description || "Industrial services on RAWMAT MART",
+    description: cat?.description || "Industrial services on RAMART",
   };
 }
 
@@ -49,7 +49,7 @@ export default async function ServiceCategoryPage({
     type: "service",
     name: decodeURIComponent(rawCat).replace(/[-_]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
     slug: rawCat,
-    description: "Verified industrial services on RAWMAT MART.",
+    description: "Verified industrial services on RAMART.",
     image_url: "/images/cat-services.png",
     sort_order: 99,
     is_active: 1,

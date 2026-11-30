@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     revalidatePath("/", "layout");
 
     return NextResponse.json(
-      { success: true, message: "Your enquiry has been sent to the verified vendor & RAWMAT MART desk." },
+      { success: true, message: "Your enquiry has been sent to the verified vendor & RAMART desk." },
       { status: 201 }
     );
   } catch (err: unknown) {

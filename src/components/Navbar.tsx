@@ -225,11 +225,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
             <Link
               href="/"
               className="flex items-center shrink min-w-0 py-1 pr-1 group focus:outline-none"
-              aria-label="RAWMAT MART Home"
+              aria-label="RAMART Home"
             >
               <img
                 src="/images/rawmet-logo.png"
-                alt="RAWMAT MART"
+                alt="RAMART"
                 className="h-8 sm:h-10 lg:h-12 w-auto max-w-[150px] sm:max-w-none object-contain transition-transform duration-200 group-hover:scale-[1.01]"
               />
             </Link>
@@ -426,7 +426,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 items={[
                   { label: "Home", href: "/" },
                   { label: "Shop (All Products, Industry, Services)", href: "/products" },
-                  { label: "Sell on RAWMAT", href: "/vendor/register" },
+                  { label: "Sell on RAMART", href: "/vendor/register" },
                   { label: "Real-Time Requirements", href: "/requirements" },
                   { label: "Subscription Plans & Offers", href: "/subscriptions" },
                   { label: "Gallery", href: "/gallery" },

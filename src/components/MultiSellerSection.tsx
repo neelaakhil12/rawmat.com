@@ -401,7 +401,7 @@ export function MultiSellerSection({
             {(() => {
               const cleanWa = (selectedSellerObj.seller.whatsapp || selectedSellerObj.seller.mobile || "917382177653").replace(/\D/g, "");
               const waLink = `https://wa.me/${cleanWa.length === 10 ? `91${cleanWa}` : cleanWa}?text=${encodeURIComponent(
-                `Hello ${selectedSellerObj.seller.business_name}, I saw your offer for "${productTitle}" at ${selectedSellerObj.seller.price_display} on RAWMAT MART and would like to place an enquiry.`
+                `Hello ${selectedSellerObj.seller.business_name}, I saw your offer for "${productTitle}" at ${selectedSellerObj.seller.price_display} on RAMART and would like to place an enquiry.`
               )}`;
               return (
                 <button
@@ -578,7 +578,7 @@ export function MultiSellerSection({
               {(() => {
                 const cleanWa = (contactModalSeller.whatsapp || contactModalSeller.mobile || "917382177653").replace(/\D/g, "");
                 const waHref = `https://wa.me/${cleanWa.length === 10 ? `91${cleanWa}` : cleanWa}?text=${encodeURIComponent(
-                  `Hello ${contactModalSeller.business_name}, I saw "${productTitle}" offered at ${contactModalSeller.price_display} on RAWMAT MART and would like to place an order/quotation enquiry.`
+                  `Hello ${contactModalSeller.business_name}, I saw "${productTitle}" offered at ${contactModalSeller.price_display} on RAMART and would like to place an order/quotation enquiry.`
                 )}`;
                 return (
                   <a

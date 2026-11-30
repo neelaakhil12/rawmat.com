@@ -5,8 +5,8 @@ import { UnifiedSellerPageClient } from "@/components/UnifiedSellerPageClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Seller Business Registration | RAWMAT MART",
-  description: "Register as a verified seller on RAWMAT MART industrial marketplace.",
+  title: "Seller Business Registration | RAMART",
+  description: "Register as a verified seller on RAMART industrial marketplace.",
 };
 
 export default function SellerRegisterPage() {

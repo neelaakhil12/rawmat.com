@@ -251,7 +251,7 @@ export async function POST(req: Request) {
       {
         success: true,
         id: Number(res.lastInsertRowid),
-        message: "Your listing has been automatically published and is now live on RAWMAT MART!",
+        message: "Your listing has been automatically published and is now live on RAMART!",
       },
       { status: 201 }
     );

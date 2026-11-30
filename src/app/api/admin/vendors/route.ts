@@ -43,7 +43,7 @@ export async function PATCH(req: Request) {
     const prevStatus = String(vendor.verification_status || "pending");
     const reasonText =
       status === "rejected"
-        ? (body.rejectionReason || "Your seller application has not been approved. Please contact RAWMAT MART support for further information.").trim()
+        ? (body.rejectionReason || "Your seller application has not been approved. Please contact RAMART support for further information.").trim()
         : status === "suspended"
         ? (body.rejectionReason || "Seller account temporarily deactivated by Admin.").trim()
         : "";

@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Super Admin Dashboard | RAWMAT MART",
-  description: "Centralized administration panel for RAWMAT MART marketplace management.",
+  title: "Super Admin Dashboard | RAMART",
+  description: "Centralized administration panel for RAMART marketplace management.",
 };
 
 export default async function AdminDashboardPage() {

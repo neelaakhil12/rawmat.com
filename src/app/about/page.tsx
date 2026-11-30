@@ -10,9 +10,9 @@ import { BusinessSupportCards } from "@/components/BusinessSupportCards";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About RAWMAT MART / Sirrinidhi Enterprises",
+  title: "About RAMART / Sirrinidhi Enterprises",
   description:
-    "Learn about RAWMAT MART operated by Sirrinidhi Enterprises — India's multi-vendor B2B industrial marketplace and real-time business portal.",
+    "Learn about RAMART operated by Sirrinidhi Enterprises — India's multi-vendor B2B industrial marketplace and real-time business portal.",
 };
 
 export default async function AboutPage() {
@@ -25,7 +25,7 @@ export default async function AboutPage() {
       <section className="rounded-3xl bg-gradient-to-br from-[#0a2458] via-[#103274] to-[#06183d] p-7 sm:p-12 text-white shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-4">
           <span className="inline-block rounded-full bg-orange-500/20 border border-orange-400/40 px-3 py-1 text-xs font-bold text-orange-300 uppercase tracking-wider">
-            RAWMAT MART • Sirrinidhi Enterprises
+            RAMART • Sirrinidhi Enterprises
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight">
             {aboutContent.headline}
@@ -52,7 +52,7 @@ export default async function AboutPage() {
           <div className="rounded-2xl overflow-hidden border border-white/20 shadow-2xl aspect-[16/10]">
             <img
               src={aboutContent.imageUrl || "/images/refinery-plant.png"}
-              alt="RAWMAT MART Industrial Ecosystem"
+              alt="RAMART Industrial Ecosystem"
               className="h-full w-full object-cover"
             />
           </div>

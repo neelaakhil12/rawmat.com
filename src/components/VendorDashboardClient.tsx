@@ -202,7 +202,7 @@ export function VendorDashboardClient() {
       {/* Self-contained Vendor Portal Top Header */}
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-200">
         <Link href="/" className="flex items-center gap-2 group">
-          <img src="/images/rawmet-logo.png" alt="RAWMAT MART" className="h-9 sm:h-11 w-auto object-contain" />
+          <img src="/images/rawmet-logo.png" alt="RAMART" className="h-9 sm:h-11 w-auto object-contain" />
           <span className="text-xs font-bold text-slate-500 group-hover:text-[#0a2458] transition-colors hidden sm:inline">
             ← Back to Website
           </span>

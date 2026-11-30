@@ -106,7 +106,7 @@ export function VendorRegisterClient() {
         </span>
         <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold">Seller Business Registration</h1>
         <p className="mt-1 text-sm text-blue-100">
-          Submit your GST Number / Authentic ID proof. Once Admin approves your verification, your free listings go live across RAWMAT MART.
+          Submit your GST Number / Authentic ID proof. Once Admin approves your verification, your free listings go live across RAMART.
         </p>
       </div>
 

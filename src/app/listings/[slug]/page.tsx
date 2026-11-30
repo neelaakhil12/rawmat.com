@@ -19,9 +19,9 @@ export async function generateMetadata({
   await syncDbFromS3(true);
   const { slug } = await params;
   const { listing } = getListingBySlug(slug);
-  if (!listing) return { title: "Industrial Listing - RAWMAT MART" };
+  if (!listing) return { title: "Industrial Listing - RAMART" };
   return {
-    title: `${listing.title} | RAWMAT MART`,
+    title: `${listing.title} | RAMART`,
     description: listing.short_description,
     openGraph: {
       title: listing.title,
@@ -72,7 +72,7 @@ export default async function ListingDetailPage({
 
   const cleanWa = (vendor.whatsapp || vendor.mobile || "917382177653").replace(/\D/g, "");
   const whatsappHref = `https://wa.me/${cleanWa.length === 10 ? `91${cleanWa}` : cleanWa}?text=${encodeURIComponent(
-    `Hello ${vendor.business_name}, I found "${listing.title}" on RAWMAT MART and would like a quotation.`
+    `Hello ${vendor.business_name}, I found "${listing.title}" on RAMART and would like a quotation.`
   )}`;
 
   const parentPath =

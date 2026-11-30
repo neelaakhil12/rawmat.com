@@ -5,8 +5,8 @@ import { UnifiedSellerPageClient } from "@/components/UnifiedSellerPageClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sell on RAWMAT MART | Industrial Marketplace",
-  description: "Start selling your industrial products, machinery and services on RAWMAT MART.",
+  title: "Sell on RAMART | Industrial Marketplace",
+  description: "Start selling your industrial products, machinery and services on RAMART.",
 };
 
 export default function SellPage() {

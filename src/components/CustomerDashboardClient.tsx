@@ -130,7 +130,7 @@ export function CustomerDashboardClient() {
           {/* User Profile Header */}
           <div className="bg-gradient-to-br from-[#0a2458] to-[#123983] p-6 text-white">
             <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">
-              RAWMAT MART Customer Portal
+              RAMART Customer Portal
             </p>
             <h1 className="text-xl font-extrabold mt-1 truncate">Welcome, {data.user.name}</h1>
             <p className="text-xs text-blue-100 mt-1 break-all">
@@ -231,7 +231,7 @@ export function CustomerDashboardClient() {
                       <span>My Profile Details</span>
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      View and manage your registered RAWMAT MART account information.
+                      View and manage your registered RAMART account information.
                     </p>
                   </div>
                   {!editingProfile ? (
@@ -474,7 +474,7 @@ export function CustomerDashboardClient() {
                   <span className="text-[#0a2458]">{e.listing_title || "General Enquiry"}</span>
                   <span className="uppercase text-[#f97316]">{e.status}</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">Vendor: {e.vendor_name || "RAWMAT MART Desk"}</p>
+                <p className="text-xs text-slate-500 mt-0.5">Vendor: {e.vendor_name || "RAMART Desk"}</p>
                 <p className="text-sm text-slate-700 mt-2">{e.message}</p>
               </div>
             ))
@@ -544,7 +544,7 @@ export function CustomerDashboardClient() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center border-b pb-3">
               <div>
-                <h3 className="font-extrabold text-[#0a2458]">RAWMAT MART GST Tax Invoice</h3>
+                <h3 className="font-extrabold text-[#0a2458]">RAMART GST Tax Invoice</h3>
                 <p className="text-xs text-slate-500">{invoicePayment.invoice_number}</p>
               </div>
               <button type="button" onClick={() => window.print()} className="rounded-full bg-[#0a2458] text-white px-4 py-1.5 text-xs font-bold">

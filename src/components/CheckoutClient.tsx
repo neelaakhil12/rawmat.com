@@ -77,12 +77,12 @@ export function CheckoutClient({
       key: orderData.razorpayKeyId,
       amount: Math.round(orderData.amountInr * 100),
       currency: "INR",
-      name: "RAWMAT MART",
+      name: "RAMART",
       description: `${plan.name} Subscription`,
       image: "/images/rawmet-logo.png",
       order_id: orderData.razorpayOrderId,
       prefill: {
-        name: user?.name || "RAWMAT Subscriber",
+        name: user?.name || "RAMART Subscriber",
         contact: user?.mobile || "",
         email: user?.email || "",
       },
@@ -299,7 +299,7 @@ export function CheckoutClient({
             <div className="rounded-2xl border border-slate-200 p-6 bg-slate-50/70 space-y-3 text-sm">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div>
-                  <p className="font-extrabold text-[#0a2458]">RAWMAT MART — Sirrinidhi Enterprises</p>
+                  <p className="font-extrabold text-[#0a2458]">RAMART — Sirrinidhi Enterprises</p>
                   <p className="text-xs text-slate-500">GST Tax Invoice / Subscription Receipt</p>
                 </div>
                 <span className="font-extrabold text-[#f97316]">{paymentResult.invoiceNumber}</span>

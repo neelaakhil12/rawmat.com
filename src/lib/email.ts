@@ -61,7 +61,7 @@ function getSmtpTransporter(useFallback = false) {
 }
 
 function getSenderAddress(useFallback = false): string {
-  const name = process.env.MAIL_FROM_NAME || "RAWMAT MART";
+  const name = process.env.MAIL_FROM_NAME || "RAMART";
   if (useFallback) {
     return `"${name}" <${VERIFIED_SMTP_USER}>`;
   }
@@ -85,11 +85,11 @@ export async function sendVerificationOtpEmail(
   try {
     const transporter = getSmtpTransporter();
 
-    const subject = "RAWMAT MART – Your Email Verification Code";
+    const subject = "RAMART – Your Email Verification Code";
 
     const textContent = `Hello,
 
-You requested to verify your email address for RAWMAT MART.
+You requested to verify your email address for RAMART.
 
 Your verification code is:
 ${otpCode}
@@ -99,7 +99,7 @@ This code expires in 5 minutes.
 If you did not request this verification, please ignore this email.
 
 Regards,
-RAWMAT MART
+RAMART
 Online Real-time Business Portal`;
 
     const htmlContent = `
@@ -119,7 +119,7 @@ Online Real-time Business Portal`;
                 <tr>
                   <td style="background-color: #0a2458; padding: 24px 30px; text-align: center;">
                     <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">
-                      RAWMAT <span style="color: #f97316;">MART</span>
+                      RAM<span style="color: #f97316;">ART</span>
                     </h1>
                     <p style="color: #cbd5e1; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">
                       Online Real-time B2B, B2C, C2C, D2C Portal
@@ -134,7 +134,7 @@ Online Real-time Business Portal`;
                       Hello,
                     </p>
                     <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 24px 0;">
-                      You requested to verify your email address for RAWMAT MART.
+                      You requested to verify your email address for RAMART.
                     </p>
 
                     <!-- OTP Display Box -->
@@ -157,7 +157,7 @@ Online Real-time Business Portal`;
 
                     <p style="color: #334155; font-size: 13px; line-height: 1.5; margin: 0; border-top: 1px solid #f1f5f9; pt: 16px;">
                       Regards,<br />
-                      <strong>RAWMAT MART</strong><br />
+                      <strong>RAMART</strong><br />
                       <span style="color: #64748b; font-size: 12px;">Online Real-time Business Portal</span>
                     </p>
                   </td>
@@ -167,7 +167,7 @@ Online Real-time Business Portal`;
                 <tr>
                   <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 30px; text-align: center;">
                     <p style="color: #64748b; font-size: 11px; margin: 0;">
-                      © ${new Date().getFullYear()} RAWMAT MART • Operated by Sirrinidhi Enterprises
+                      © ${new Date().getFullYear()} RAMART • Operated by Sirrinidhi Enterprises
                     </p>
                     <p style="color: #94a3b8; font-size: 10.5px; margin: 3px 0 0 0;">
                       Customer Support: +91 7382177653 | Email: support@rawmet.com
@@ -223,7 +223,7 @@ export async function sendPasswordResetEmail(
   try {
     const transporter = getSmtpTransporter();
 
-    const subject = "RAWMAT MART – Password Reset Request";
+    const subject = "RAMART – Password Reset Request";
 
     const otpTextBlock = otpCode
       ? `\nYour 6-digit password reset OTP is: ${otpCode}\n`
@@ -231,7 +231,7 @@ export async function sendPasswordResetEmail(
 
     const textContent = `Hello,
 
-We received a request to reset your RAWMAT MART account password.
+We received a request to reset your RAMART account password.
 ${otpTextBlock}
 Click the link below to create a new password:
 ${resetLink}
@@ -241,7 +241,7 @@ This code and link are valid for 30 minutes and can only be used once.
 If you did not request this change, please ignore this email.
 
 Regards,
-RAWMAT MART Team.`;
+RAMART Team.`;
 
     const htmlContent = `
     <!DOCTYPE html>
@@ -260,7 +260,7 @@ RAWMAT MART Team.`;
                 <tr>
                   <td style="background-color: #0a2458; padding: 24px 30px; text-align: center;">
                     <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">
-                      RAWMAT <span style="color: #f97316;">MART</span>
+                      RAM<span style="color: #f97316;">ART</span>
                     </h1>
                     <p style="color: #cbd5e1; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">
                       Online Real-time B2B, B2C, C2C, D2C Portal
@@ -275,7 +275,7 @@ RAWMAT MART Team.`;
                       Hello,
                     </p>
                     <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 20px 0;">
-                      We received a request to reset your RAWMAT MART account password.<br /><br />
+                      We received a request to reset your RAMART account password.<br /><br />
                       Click the button below to create a new password, or enter the 6-digit verification code on the reset page.
                     </p>
 
@@ -317,7 +317,7 @@ RAWMAT MART Team.`;
 
                     <p style="color: #334155; font-size: 13px; line-height: 1.5; margin: 0; border-top: 1px solid #f1f5f9; padding-top: 16px;">
                       Regards,<br />
-                      <strong>RAWMAT MART Team.</strong>
+                      <strong>RAMART Team.</strong>
                     </p>
                   </td>
                 </tr>
@@ -326,7 +326,7 @@ RAWMAT MART Team.`;
                 <tr>
                   <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 30px; text-align: center;">
                     <p style="color: #64748b; font-size: 11px; margin: 0;">
-                      © ${new Date().getFullYear()} RAWMAT MART • Operated by Sirrinidhi Enterprises
+                      © ${new Date().getFullYear()} RAMART • Operated by Sirrinidhi Enterprises
                     </p>
                     <p style="color: #94a3b8; font-size: 10.5px; margin: 3px 0 0 0;">
                       Customer Support: +91 7382177653 | Email: support@rawmet.com
@@ -389,11 +389,11 @@ export async function sendWelcomeRegistrationEmail(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const transporter = getSmtpTransporter();
-    const subject = "Welcome to RAWMAT MART – Account Registration Successful";
+    const subject = "Welcome to RAMART – Account Registration Successful";
 
     const textContent = `Hello ${userName},
 
-Thank you for registering on RAWMAT MART — Online Real-time Business Portal.
+Thank you for registering on RAMART — Online Real-time Business Portal.
 
 Your account has been created successfully. You can now:
 • Access your Buyer & Seller Dashboard
@@ -406,7 +406,7 @@ Login URL: https://rawmet-pme3.vercel.app/login
 Customer Support: +91 7382177653 | Email: support@rawmet.com
 
 Regards,
-RAWMAT MART
+RAMART
 Sirrinidhi Enterprises`;
 
     const htmlContent = `
@@ -426,7 +426,7 @@ Sirrinidhi Enterprises`;
                 <tr>
                   <td style="background-color: #0a2458; padding: 24px 30px; text-align: center;">
                     <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.5px;">
-                      RAWMAT <span style="color: #f97316;">MART</span>
+                      RAM<span style="color: #f97316;">ART</span>
                     </h1>
                     <p style="color: #cbd5e1; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">
                       Online Real-time B2B, B2C, C2C, D2C Portal
@@ -441,7 +441,7 @@ Sirrinidhi Enterprises`;
                       Welcome, ${userName}! 👋
                     </p>
                     <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">
-                      Thank you for creating an account on <strong>RAWMAT MART</strong>. Your registration is confirmed and your account is active.
+                      Thank you for creating an account on <strong>RAMART</strong>. Your registration is confirmed and your account is active.
                     </p>
 
                     <div style="background-color: #f8fafc; border-radius: 12px; padding: 18px 20px; border: 1px solid #e2e8f0; margin-bottom: 24px;">
@@ -468,7 +468,7 @@ Sirrinidhi Enterprises`;
 
                     <p style="color: #334155; font-size: 13px; line-height: 1.5; margin: 0; border-top: 1px solid #f1f5f9; padding-top: 16px;">
                       Regards,<br />
-                      <strong>RAWMAT MART</strong><br />
+                      <strong>RAMART</strong><br />
                       <span style="color: #64748b; font-size: 12px;">Operated by Sirrinidhi Enterprises</span>
                     </p>
                   </td>
@@ -478,7 +478,7 @@ Sirrinidhi Enterprises`;
                 <tr>
                   <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 30px; text-align: center;">
                     <p style="color: #64748b; font-size: 11px; margin: 0;">
-                      © ${new Date().getFullYear()} RAWMAT MART • Operated by Sirrinidhi Enterprises
+                      © ${new Date().getFullYear()} RAMART • Operated by Sirrinidhi Enterprises
                     </p>
                     <p style="color: #94a3b8; font-size: 10.5px; margin: 3px 0 0 0;">
                       Customer Support: +91 7382177653 | Email: support@rawmet.com
@@ -544,26 +544,26 @@ export async function sendSellerApplicationEmail(
     let ctaLink = `${siteUrl}/seller`;
 
     if (status === "received") {
-      subject = "RAWMAT MART – Seller Application Received";
+      subject = "RAMART – Seller Application Received";
       headline = "Seller Application Under Review";
       messageBody = `We have received your seller application for <strong>${businessName}</strong>. Your application is currently under admin verification. You will be notified once an administrator reviews your details.`;
       badgeColor = "#d97706";
     } else if (status === "approved") {
-      subject = "RAWMAT MART – Your Seller Account Has Been Approved!";
+      subject = "RAMART – Your Seller Account Has Been Approved!";
       headline = "Seller Account Approved!";
-      messageBody = `Congratulations! Your RAWMAT MART Vendor Account for <strong>${businessName}</strong> has been approved. Kindly start listing your products and services.`;
+      messageBody = `Congratulations! Your RAMART Vendor Account for <strong>${businessName}</strong> has been approved. Kindly start listing your products and services.`;
       badgeColor = "#059669";
       ctaText = "Start Listing Products";
     } else if (status === "rejected") {
-      subject = "RAWMAT MART – Seller Application Status Update";
+      subject = "RAMART – Seller Application Status Update";
       headline = "Seller Application Declined";
-      messageBody = `Your seller application for <strong>${businessName}</strong> has not been approved. Please contact RAWMAT MART support for further information.${reason ? `<br/><br/><strong>Remarks:</strong> ${reason}` : ""}`;
+      messageBody = `Your seller application for <strong>${businessName}</strong> has not been approved. Please contact RAMART support for further information.${reason ? `<br/><br/><strong>Remarks:</strong> ${reason}` : ""}`;
       badgeColor = "#dc2626";
       ctaText = "View Application Status";
     } else {
-      subject = "RAWMAT MART – Seller Account Status Update";
+      subject = "RAMART – Seller Account Status Update";
       headline = "Seller Account Deactivated";
-      messageBody = `Your RAWMAT MART seller account for <strong>${businessName}</strong> has been temporarily deactivated by the administrator.${reason ? `<br/><br/><strong>Remarks:</strong> ${reason}` : ""} Please contact RAWMAT MART support for assistance.`;
+      messageBody = `Your RAMART seller account for <strong>${businessName}</strong> has been temporarily deactivated by the administrator.${reason ? `<br/><br/><strong>Remarks:</strong> ${reason}` : ""} Please contact RAMART support for assistance.`;
       badgeColor = "#475569";
     }
 
@@ -574,7 +574,7 @@ ${messageBody.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()}
 Visit: ${ctaLink}
 
 Regards,
-RAWMAT MART Team`;
+RAMART Team`;
 
     const htmlContent = `
     <!DOCTYPE html>
@@ -586,7 +586,7 @@ RAWMAT MART Team`;
             <table width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
               <tr>
                 <td style="background-color:#0a2458;padding:24px 30px;text-align:center;">
-                  <h1 style="color:#ffffff;margin:0;font-size:22px;font-weight:800;">RAWMAT <span style="color:#f97316;">MART</span></h1>
+                  <h1 style="color:#ffffff;margin:0;font-size:22px;font-weight:800;">RAM<span style="color:#f97316;">ART</span></h1>
                   <p style="color:#cbd5e1;margin:4px 0 0 0;font-size:11px;text-transform:uppercase;letter-spacing:1px;">Seller Verification Portal</p>
                 </td>
               </tr>
@@ -599,7 +599,7 @@ RAWMAT MART Team`;
                     <a href="${ctaLink}" style="display:inline-block;background-color:#f97316;color:#ffffff;text-decoration:none;padding:13px 30px;border-radius:50px;font-size:13px;font-weight:800;">${ctaText}</a>
                   </div>
                   <p style="color:#334155;font-size:13px;line-height:1.5;margin:0;border-top:1px solid #f1f5f9;padding-top:16px;">
-                    Regards,<br /><strong>RAWMAT MART Team</strong>
+                    Regards,<br /><strong>RAMART Team</strong>
                   </p>
                 </td>
               </tr>

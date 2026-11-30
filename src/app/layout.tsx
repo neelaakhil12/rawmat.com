@@ -20,14 +20,14 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "RAWMAT MART | Online Real-time Industrial B2B Business Portal",
-    template: "%s | RAWMAT MART",
+    default: "RAMART | Online Real-time Industrial B2B Business Portal",
+    template: "%s | RAMART",
   },
   description:
     "India's trusted multi-vendor B2B industrial marketplace by Sirrinidhi Enterprises for Rubber, Plastic, Metals, Bio Petro Chemical products, industry, turnkey plants, and business services.",
   keywords: [
-    "RAWMAT MART",
-    "RAWMAT",
+    "RAMART",
+    "RAMART MART",
     "Sirrinidhi Enterprises",
     "B2B industrial marketplace India",
     "rubber raw materials",
@@ -39,11 +39,11 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "RAWMAT MART",
-    title: "RAWMAT MART — Your Trusted Platform for Industrial Business Solutions",
+    siteName: "RAMART",
+    title: "RAMART — Your Trusted Platform for Industrial Business Solutions",
     description:
       "Products | Industry | Services — Connect with GST-verified industrial vendors and real-time business opportunities.",
-    images: [{ url: "/images/hero-desktop-1.png", width: 2048, height: 768, alt: "RAWMAT MART Industrial Portal" }],
+    images: [{ url: "/images/hero-desktop-1.png", width: 2048, height: 768, alt: "RAMART Industrial Portal" }],
   },
   alternates: {
     canonical: "/",
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "RAWMAT MART — Sirrinidhi Enterprises",
+    name: "RAMART — Sirrinidhi Enterprises",
     url: siteUrl,
     logo: `${siteUrl}/images/rawmet-logo.png`,
     telephone: contactSettings.mobile,

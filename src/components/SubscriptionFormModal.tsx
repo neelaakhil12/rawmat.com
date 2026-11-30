@@ -81,7 +81,7 @@ export function SubscriptionFormModal({
             </div>
             <h3 className="text-2xl font-black text-[#0a2458]">Application Submitted!</h3>
             <p className="text-sm text-slate-600 max-w-sm mx-auto">
-              Thank you, <strong>{name}</strong>. Your subscription request for <strong>{defaultPlanName}</strong> has been forwarded to RAWMAT MART administration.
+              Thank you, <strong>{name}</strong>. Your subscription request for <strong>{defaultPlanName}</strong> has been forwarded to RAMART administration.
             </p>
             <p className="text-xs text-orange-600 font-semibold bg-orange-50 p-3 rounded-xl border border-orange-200">
               Note: Exact plan validity & promotional features are subject to client terms confirmation upon administrative review.

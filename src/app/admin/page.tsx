@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Panel | RAWMAT MART",
+  title: "Admin Panel | RAMART",
 };
 
 export default async function AdminPage() {

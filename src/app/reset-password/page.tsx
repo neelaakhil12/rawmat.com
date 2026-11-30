@@ -4,7 +4,7 @@ import { ResetPasswordClient } from "@/components/ResetPasswordClient";
 
 export const metadata: Metadata = {
   title: "Reset Password",
-  description: "Reset your RAWMAT MART account password securely.",
+  description: "Reset your RAMART account password securely.",
 };
 
 export default function ResetPasswordPage() {

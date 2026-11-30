@@ -14,7 +14,7 @@ export async function GET() {
   const db = getDb();
   const savedListings = db
     .prepare(
-      `SELECT l.*, COALESCE(v.business_name, 'RAWMAT MART Verified Seller') as vendor_name
+      `SELECT l.*, COALESCE(v.business_name, 'RAMART Verified Seller') as vendor_name
        FROM saved_listings sl
        JOIN listings l ON l.id = sl.listing_id
        LEFT JOIN vendors v ON v.id = l.vendor_id

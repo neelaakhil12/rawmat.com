@@ -5,8 +5,8 @@ import { UnifiedSellerPageClient } from "@/components/UnifiedSellerPageClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Seller Portal & Dashboard | RAWMAT MART",
-  description: "Manage your products, quotations, enquiries and live catalog on RAWMAT MART.",
+  title: "Seller Portal & Dashboard | RAMART",
+  description: "Manage your products, quotations, enquiries and live catalog on RAMART.",
 };
 
 export default function SellerDashboardPage() {

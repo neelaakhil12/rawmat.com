@@ -711,7 +711,7 @@ export function UnifiedSellerPageClient() {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] px-3.5 py-1 text-xs font-black uppercase tracking-wider">
                 <Store className="h-3.5 w-3.5" />
-                Become a RAWMAT MART Seller
+                Become a RAMART Seller
               </span>
               <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold">
                 {resubmitMode ? "Resubmit Seller Application" : "Apply as Seller"}
@@ -1530,7 +1530,7 @@ export function UnifiedSellerPageClient() {
             Your seller application has been declined. Please check your application status or contact support.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-rose-900 max-w-xl mx-auto leading-relaxed">
-            Your seller application has not been approved. Please contact RAWMAT MART support for further information.
+            Your seller application has not been approved. Please contact RAMART support for further information.
           </p>
           {vendor.rejection_reason && (
             <div className="mt-4 rounded-2xl bg-white border border-rose-200 p-4 text-xs text-rose-800 max-w-lg mx-auto">
@@ -1575,7 +1575,7 @@ export function UnifiedSellerPageClient() {
             Your Seller Account Is Currently Deactivated
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-700 max-w-xl mx-auto leading-relaxed">
-            Your RAWMAT MART seller account for <strong>{vendor.business_name}</strong> has been deactivated by the administrator. Your public listings are hidden and publishing is disabled.
+            Your RAMART seller account for <strong>{vendor.business_name}</strong> has been deactivated by the administrator. Your public listings are hidden and publishing is disabled.
           </p>
           {vendor.rejection_reason && (
             <div className="mt-4 rounded-2xl bg-white border border-slate-200 p-4 text-xs text-slate-700 max-w-lg mx-auto">
@@ -1802,7 +1802,7 @@ export function UnifiedSellerPageClient() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <span className="text-xs font-bold text-slate-400 uppercase">Live Listings</span>
               <div className="text-3xl font-black text-[#0a2458] mt-1">{myListings.length}</div>
-              <p className="text-xs text-slate-500 mt-1">Active on RAWMAT MART marketplace</p>
+              <p className="text-xs text-slate-500 mt-1">Active on RAMART marketplace</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <span className="text-xs font-bold text-slate-400 uppercase">Buyer Enquiries</span>

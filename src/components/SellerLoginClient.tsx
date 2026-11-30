@@ -310,7 +310,7 @@ export function SellerLoginClient() {
           <Link href="/" className="inline-block transition-transform hover:scale-102">
             <img
               src="/images/rawmet-logo.png"
-              alt="RAWMAT MART"
+              alt="RAMART"
               className="h-10 sm:h-12 w-auto mx-auto object-contain"
             />
           </Link>
@@ -621,7 +621,7 @@ export function SellerLoginClient() {
         {/* Footer Links & Navigation */}
         <div className="mt-8 pt-6 border-t border-slate-100 space-y-4 text-center">
           <div>
-            <p className="text-xs text-slate-600 mb-2.5">New to RAWMAT MART as a Seller?</p>
+            <p className="text-xs text-slate-600 mb-2.5">New to RAMART as a Seller?</p>
             <Link
               href="/seller/register"
               className="w-full rounded-full border-2 border-[#f97316] bg-orange-50 hover:bg-[#f97316] text-[#ea580c] hover:text-white py-3 px-5 text-sm font-extrabold transition-all flex items-center justify-center gap-2 shadow-xs"

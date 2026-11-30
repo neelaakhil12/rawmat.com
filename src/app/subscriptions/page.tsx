@@ -8,9 +8,9 @@ import { SubscriptionPlansGrid } from "@/components/SubscriptionPlansGrid";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Subscription Plans & Launching Offer | RAWMAT MART",
+  title: "Subscription Plans & Launching Offer | RAMART",
   description:
-    "Subscribe to RAWMAT MART Industrial Portal. Free Plan ₹0, 3-Months ₹500, 6-Months ₹600, Subscription Form ₹1,500, and Annual & Launching Offer Plans.",
+    "Subscribe to RAMART Industrial Portal. Free Plan ₹0, 3-Months ₹500, 6-Months ₹600, Subscription Form ₹1,500, and Annual & Launching Offer Plans.",
 };
 
 export default async function SubscriptionsPage() {

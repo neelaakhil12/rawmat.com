@@ -25,7 +25,7 @@ export async function generateMetadata({
 
   return {
     title: cat ? `${cat.name} Industry & Machinery` : `${decodeURIComponent(rawCat).replace(/[-_]/g, " ")} Industry`,
-    description: cat?.description || "Industrial equipment & machinery on RAWMAT MART",
+    description: cat?.description || "Industrial equipment & machinery on RAMART",
   };
 }
 
@@ -51,7 +51,7 @@ export default async function MachineryCategoryPage({
     type: "machinery",
     name: decodeURIComponent(rawCat).replace(/[-_]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
     slug: rawCat,
-    description: "Verified industrial machineries & turnkey plants on RAWMAT MART.",
+    description: "Verified industrial machineries & turnkey plants on RAMART.",
     image_url: "/images/cat-machineries.png",
     sort_order: 99,
     is_active: 1,

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Industrial & Business Services",
   description:
-    "Manpower Services, AMC, Maintenance, Mechanical, Logistics, Loans, Business Registrations, and Website / App Services on RAWMAT MART.",
+    "Manpower Services, AMC, Maintenance, Mechanical, Logistics, Loans, Business Registrations, and Website / App Services on RAMART.",
 };
 
 export default async function ServicesPage() {
