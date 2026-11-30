@@ -233,11 +233,10 @@ export function VendorDashboardClient() {
               Vendor Portal
             </span>
             <span
-              className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase ${
-                isVerified
-                  ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
-                  : "bg-amber-500/25 text-amber-200 border border-amber-400/40"
-              }`}
+              className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase ${isVerified
+                ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
+                : "bg-amber-500/25 text-amber-200 border border-amber-400/40"
+                }`}
             >
               Verification: {vendor.verification_status}
             </span>
@@ -300,11 +299,10 @@ export function VendorDashboardClient() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id as typeof tab)}
-            className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
-              tab === t.id
-                ? "bg-[#0a2458] text-white shadow"
-                : "bg-white border border-slate-200 text-slate-700 hover:border-[#0a2458]"
-            }`}
+            className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-all ${tab === t.id
+              ? "bg-[#0a2458] text-white shadow"
+              : "bg-white border border-slate-200 text-slate-700 hover:border-[#0a2458]"
+              }`}
           >
             {t.label}
           </button>
@@ -340,26 +338,26 @@ export function VendorDashboardClient() {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-bold text-slate-500 uppercase">Total Listings</p>
-            <p className="text-3xl font-extrabold text-[#0a2458] mt-1">{listings.length}</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-bold text-slate-500 uppercase">Approved Live</p>
-            <p className="text-3xl font-extrabold text-emerald-600 mt-1">
-              {listings.filter((l) => l.status === "approved").length}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-bold text-slate-500 uppercase">Customer Enquiries</p>
-            <p className="text-3xl font-extrabold text-[#f97316] mt-1">{enquiries.length}</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-slate-200 p-5">
-            <p className="text-xs font-bold text-slate-500 uppercase">WhatsApp Leads</p>
-            <p className="text-3xl font-extrabold text-[#1652b8] mt-1">{waNotifications.length}</p>
+            <div className="rounded-2xl bg-white border border-slate-200 p-5">
+              <p className="text-xs font-bold text-slate-500 uppercase">Total Listings</p>
+              <p className="text-3xl font-extrabold text-[#0a2458] mt-1">{listings.length}</p>
+            </div>
+            <div className="rounded-2xl bg-white border border-slate-200 p-5">
+              <p className="text-xs font-bold text-slate-500 uppercase">Approved Live</p>
+              <p className="text-3xl font-extrabold text-emerald-600 mt-1">
+                {listings.filter((l) => l.status === "approved").length}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-white border border-slate-200 p-5">
+              <p className="text-xs font-bold text-slate-500 uppercase">Customer Enquiries</p>
+              <p className="text-3xl font-extrabold text-[#f97316] mt-1">{enquiries.length}</p>
+            </div>
+            <div className="rounded-2xl bg-white border border-slate-200 p-5">
+              <p className="text-xs font-bold text-slate-500 uppercase">WhatsApp Leads</p>
+              <p className="text-3xl font-extrabold text-[#1652b8] mt-1">{waNotifications.length}</p>
+            </div>
           </div>
         </div>
-      </div>
       )}
 
       {tab === "listings" && (
@@ -369,13 +367,12 @@ export function VendorDashboardClient() {
               <div className="h-40 bg-slate-100 relative">
                 <img src={l.image_url} alt={l.title} className="h-full w-full object-cover" />
                 <span
-                  className={`absolute top-3 right-3 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase ${
-                    l.status === "approved"
-                      ? "bg-emerald-600 text-white"
-                      : l.status === "rejected"
-                        ? "bg-red-600 text-white"
-                        : "bg-amber-500 text-white"
-                  }`}
+                  className={`absolute top-3 right-3 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase ${l.status === "approved"
+                    ? "bg-emerald-600 text-white"
+                    : l.status === "rejected"
+                      ? "bg-red-600 text-white"
+                      : "bg-amber-500 text-white"
+                    }`}
                 >
                   {l.status}
                 </span>
