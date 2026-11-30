@@ -102,7 +102,7 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
 
               {isFree ? (
                 <Link
-                  href="/register"
+                  href="/seller/register"
                   className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition-all"
                 >
                   <span>Get Started Free</span>

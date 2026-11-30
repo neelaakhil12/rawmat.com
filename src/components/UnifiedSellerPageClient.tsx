@@ -762,7 +762,7 @@ export function UnifiedSellerPageClient() {
                   required
                   value={regOwnerName}
                   onChange={(e) => setRegOwnerName(e.target.value)}
-                  placeholder="e.g. Rajesh Kulkarni"
+                  placeholder="Enter contact person name"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
                 />
               </div>
@@ -787,7 +787,7 @@ export function UnifiedSellerPageClient() {
                   maxLength={10}
                   value={regMobile}
                   onChange={(e) => setRegMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  placeholder="e.g. 9820112233"
+                  placeholder="10-digit mobile number"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none font-mono"
                 />
               </div>

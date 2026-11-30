@@ -523,7 +523,7 @@ export function LoginClient() {
                   required
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  placeholder="e.g. Ramesh Kumar"
+                  placeholder="Enter your full name"
                   className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
                 />
               </div>
@@ -538,7 +538,7 @@ export function LoginClient() {
                   required
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="e.g. ramesh@company.com"
+                  placeholder="Enter email address"
                   className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
                 />
               </div>
@@ -553,7 +553,7 @@ export function LoginClient() {
                   maxLength={10}
                   value={regMobile}
                   onChange={(e) => setRegMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  placeholder="9820112233"
+                  placeholder="10-digit mobile number"
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
                 />
               </div>

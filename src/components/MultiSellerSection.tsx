@@ -613,7 +613,7 @@ export function MultiSellerSection({
                   required
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="e.g. Shaik Muzammil"
+                  placeholder="Enter your full name"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#0a2458] focus:outline-none"
                 />
               </div>
@@ -626,7 +626,7 @@ export function MultiSellerSection({
                     required
                     value={buyerMobile}
                     onChange={(e) => setBuyerMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    placeholder="9820112233"
+                    placeholder="10-digit mobile number"
                     className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus:border-[#0a2458] focus:outline-none"
                   />
                 </div>

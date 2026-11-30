@@ -388,7 +388,7 @@ export function SellerLoginClient() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. sales@company.com or 9989551305"
+                  placeholder="Registered email or 10-digit mobile number"
                   className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-3 text-sm focus:border-[#0a2458] focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
                 />
               </div>

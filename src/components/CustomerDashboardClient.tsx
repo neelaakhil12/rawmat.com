@@ -323,7 +323,7 @@ export function CustomerDashboardClient() {
                           type="tel"
                           value={profileForm.whatsapp}
                           onChange={(e) => setProfileForm((p) => ({ ...p, whatsapp: e.target.value }))}
-                          placeholder="e.g. 919876543210"
+                          placeholder="10-digit WhatsApp number"
                           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
                         />
                       </div>

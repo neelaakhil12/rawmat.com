@@ -119,7 +119,7 @@ export function VendorRegisterClient() {
               required
               value={form.ownerName}
               onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-              placeholder="e.g. Rajesh Kulkarni"
+              placeholder="Enter contact person name"
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
             />
           </div>
@@ -142,7 +142,7 @@ export function VendorRegisterClient() {
               required
               value={form.mobile}
               onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              placeholder="e.g. 9820112233"
+              placeholder="10-digit mobile number"
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1652b8] focus:outline-none"
             />
           </div>
