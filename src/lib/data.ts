@@ -37,6 +37,16 @@ function toPlainList<T>(rows: unknown[]): T[] {
   return rows.map((r) => ({ ...(r as Record<string, unknown>) }) as T);
 }
 
+export function generateReferralCode(userId: number, name: string): string {
+  const prefix = (name || "RM")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 4)
+    .padEnd(2, "X");
+  const suffix = String(userId).padStart(3, "0") + Math.floor(10 + Math.random() * 90);
+  return `RM-${prefix}${suffix}`;
+}
+
 export async function getCurrentSession(): Promise<CurrentSessionInfo | null> {
   ensureSeeded();
   const payload = await getSessionPayload();
@@ -44,12 +54,20 @@ export async function getCurrentSession(): Promise<CurrentSessionInfo | null> {
 
   const db = getDb();
   const userRow = db
-    .prepare(`SELECT id, name, email, mobile, whatsapp, role, status, session_version, created_at FROM users WHERE id = ?`)
+    .prepare(
+      `SELECT id, name, email, mobile, whatsapp, role, status, session_version, referral_code, wallet_balance, created_at FROM users WHERE id = ?`
+    )
     .get(payload.uid) as Record<string, unknown> | undefined;
 
   if (!userRow || userRow.status === "suspended") return null;
   if (payload.sv && userRow.session_version && Number(payload.sv) !== Number(userRow.session_version)) {
     return null;
+  }
+
+  if (!userRow.referral_code) {
+    const generatedCode = generateReferralCode(Number(userRow.id), String(userRow.name || "RM"));
+    db.prepare(`UPDATE users SET referral_code = ? WHERE id = ?`).run(generatedCode, userRow.id);
+    userRow.referral_code = generatedCode;
   }
 
   const user = sanitizeUser(userRow);
@@ -141,6 +159,8 @@ export function getCmsMap(): {
       address: "Hyderabad, India",
       gstNumber: "",
       referralRewardRule: "",
+      referralRewardPercent: 10,
+      minWithdrawAmount: 100,
       conditionsApplyNote: "Conditions Apply • Check with Customer Care",
     }),
     businessSupport: parse("business_support", []),

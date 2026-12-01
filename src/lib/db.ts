@@ -493,6 +493,36 @@ function initializeSchema(db: DbClient): void {
       ip_address TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS wallet_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      type TEXT NOT NULL CHECK(type IN ('credit','debit')),
+      amount REAL NOT NULL,
+      source TEXT NOT NULL DEFAULT 'referral_reward',
+      description TEXT NOT NULL DEFAULT '',
+      reference_id INTEGER DEFAULT NULL,
+      receipt_url TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'completed',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS withdrawal_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      amount REAL NOT NULL,
+      bank_account_name TEXT NOT NULL DEFAULT '',
+      bank_account_number TEXT NOT NULL DEFAULT '',
+      ifsc_code TEXT NOT NULL DEFAULT '',
+      bank_name TEXT NOT NULL DEFAULT '',
+      upi_id TEXT NOT NULL DEFAULT '',
+      qr_code_url TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK(status IN ('pending','paid','rejected')) DEFAULT 'pending',
+      admin_receipt_url TEXT NOT NULL DEFAULT '',
+      admin_note TEXT NOT NULL DEFAULT '',
+      processed_at TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   runSafeMigrations(db);
@@ -552,6 +582,11 @@ function runSafeMigrations(db: DbClient): void {
     "ALTER TABLE vendors ADD COLUMN location_link TEXT DEFAULT ''",
     "ALTER TABLE vendors ADD COLUMN latitude TEXT DEFAULT ''",
     "ALTER TABLE vendors ADD COLUMN longitude TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN referral_code TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN referred_by_user_id INTEGER DEFAULT NULL",
+    "ALTER TABLE users ADD COLUMN referred_by_code TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN wallet_balance REAL NOT NULL DEFAULT 0",
+    "ALTER TABLE payments ADD COLUMN wallet_used_inr REAL NOT NULL DEFAULT 0",
   ];
   for (const sql of migrations) {
     try {

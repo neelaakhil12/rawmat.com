@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Banknote,
   BarChart3,
+  Bell,
   Calendar,
   Check,
   ChevronRight,
@@ -150,6 +152,26 @@ interface AdminOverviewData {
     status: string;
     reward_note: string;
   }>;
+  withdrawalRequests?: Array<{
+    id: number;
+    user_id: number;
+    user_name: string;
+    user_email: string;
+    user_mobile: string;
+    wallet_balance: number;
+    amount: number;
+    bank_account_name: string;
+    bank_account_number: string;
+    ifsc_code: string;
+    bank_name: string;
+    upi_id: string;
+    qr_code_url: string;
+    status: "pending" | "paid" | "rejected";
+    admin_receipt_url: string;
+    admin_note: string;
+    processed_at: string;
+    created_at: string;
+  }>;
   subscriptionForms?: SubscriptionFormRecord[];
   auditLogs?: AuditLogRecord[];
   plans: SubscriptionPlanRecord[];
@@ -180,6 +202,7 @@ const NAV_ITEMS = [
   { id: "about", label: "About Us", icon: Info, group: "CMS" },
   { id: "content", label: "Website Content", icon: Globe, group: "CMS" },
   { id: "whatsapp", label: "WhatsApp Alerts", icon: MessageCircle, group: "Operations" },
+  { id: "withdrawals", label: "Notifications & Withdrawals", icon: Bell, group: "Operations" },
   { id: "referrals", label: "Promote / Referrals", icon: BarChart3, group: "Operations" },
   { id: "settings", label: "Settings", icon: Settings, group: "CMS" },
 ] as const;
@@ -256,6 +279,9 @@ export function AdminDashboardClient() {
 
   // Mobile menu drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [receiptByWithdrawal, setReceiptByWithdrawal] = useState<Record<number, string>>({});
+  const [noteByWithdrawal, setNoteByWithdrawal] = useState<Record<number, string>>({});
+  const [uploadingReceiptId, setUploadingReceiptId] = useState<number | null>(null);
 
   // Rejection modal
   const [rejectModal, setRejectModal] = useState<{
@@ -937,6 +963,8 @@ export function AdminDashboardClient() {
             const Icon = item.icon;
             const isForms = item.id === "subscription_forms";
             const formsBadge = isForms && (data.kpi?.pendingFormsCount || 0) > 0;
+            const pendingWithdrawalsCount = (data.withdrawalRequests || []).filter((w) => w.status === "pending").length;
+            const withdrawalsBadge = item.id === "withdrawals" && pendingWithdrawalsCount > 0;
             return (
               <button
                 key={item.id}
@@ -954,6 +982,11 @@ export function AdminDashboardClient() {
                 {formsBadge && (
                   <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
                     {data.kpi?.pendingFormsCount}
+                  </span>
+                )}
+                {withdrawalsBadge && (
+                  <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
+                    {pendingWithdrawalsCount}
                   </span>
                 )}
               </button>
@@ -3079,6 +3112,174 @@ export function AdminDashboardClient() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {activeTab === "withdrawals" && (
+            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#0a2458] flex items-center gap-2">
+                    <Banknote className="h-5 w-5 text-[#f97316]" />
+                    <span>Wallet Withdrawal Notifications &amp; Payouts</span>
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Verify user bank details &amp; QR codes, send payment, and upload the payment receipt to debit their wallet.
+                  </p>
+                </div>
+              </div>
+
+              {(data.withdrawalRequests || []).length === 0 ? (
+                <p className="text-sm text-slate-500 py-8 text-center">No withdrawal requests yet.</p>
+              ) : (
+                <div className="space-y-4">
+                  {(data.withdrawalRequests || []).map((w) => (
+                    <div key={w.id} className="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 bg-slate-50/40">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-sm text-[#0a2458]">
+                              {w.user_name} ({w.user_mobile})
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                                w.status === "paid"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : w.status === "rejected"
+                                  ? "bg-rose-100 text-rose-800"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {w.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {w.user_email} • Wallet Balance: ₹{Number(w.wallet_balance || 0).toLocaleString("en-IN")} •{" "}
+                            {new Date(w.created_at).toLocaleString("en-IN")}
+                          </p>
+                        </div>
+                        <div className="text-xl font-black text-[#f97316]">
+                          ₹{w.amount.toLocaleString("en-IN")}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-white rounded-xl border border-slate-200 p-3.5">
+                        <div className="space-y-1">
+                          <p className="font-bold text-[#0a2458]">Bank &amp; UPI Details</p>
+                          <p><strong>Account Name:</strong> {w.bank_account_name || "—"}</p>
+                          <p><strong>Bank Name:</strong> {w.bank_name || "—"}</p>
+                          <p><strong>Account Number:</strong> {w.bank_account_number || "—"}</p>
+                          <p><strong>IFSC Code:</strong> {w.ifsc_code || "—"}</p>
+                          <p><strong>UPI ID:</strong> {w.upi_id || "—"}</p>
+                        </div>
+                        <div>
+                          <p className="font-bold text-[#0a2458] mb-1.5">User Payment QR Code</p>
+                          {w.qr_code_url ? (
+                            <a href={w.qr_code_url} target="_blank" rel="noreferrer" className="inline-block">
+                              <img
+                                src={w.qr_code_url}
+                                alt="User Payment QR"
+                                className="h-28 w-28 object-contain rounded-xl border border-slate-200 bg-white p-1"
+                              />
+                            </a>
+                          ) : (
+                            <span className="text-slate-400">No QR image uploaded</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {w.status === "pending" ? (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                          <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <FileUp className="h-4 w-4 text-[#1652b8]" />
+                            <span>
+                              {uploadingReceiptId === w.id
+                                ? "Uploading Receipt..."
+                                : receiptByWithdrawal[w.id]
+                                ? "Receipt Uploaded ✓"
+                                : "Upload Payment Receipt *"}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*,.pdf"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                setUploadingReceiptId(w.id);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                  const out = await res.json();
+                                  if (res.ok && out.url) {
+                                    setReceiptByWithdrawal((prev) => ({ ...prev, [w.id]: out.url }));
+                                    showToast("Receipt uploaded! Click Mark Paid & Debit Wallet.", "success");
+                                  } else {
+                                    showToast(out.error || "Upload failed.", "error");
+                                  }
+                                } finally {
+                                  setUploadingReceiptId(null);
+                                }
+                              }}
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Admin note / UTR reference (optional)"
+                            value={noteByWithdrawal[w.id] || ""}
+                            onChange={(e) => setNoteByWithdrawal((prev) => ({ ...prev, [w.id]: e.target.value }))}
+                            className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction({
+                                action: "withdrawal_approve",
+                                id: w.id,
+                                receiptUrl: receiptByWithdrawal[w.id] || "",
+                                adminNote: noteByWithdrawal[w.id] || "",
+                              })
+                            }
+                            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 cursor-pointer"
+                          >
+                            Mark Paid &amp; Debit Wallet
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction({
+                                action: "withdrawal_reject",
+                                id: w.id,
+                                adminNote: noteByWithdrawal[w.id] || "Rejected by admin",
+                              })
+                            }
+                            className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 cursor-pointer"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+                          <span className="text-slate-600">
+                            {w.admin_note ? `Note: ${w.admin_note}` : `Processed: ${w.processed_at || ""}`}
+                          </span>
+                          {w.admin_receipt_url && (
+                            <a
+                              href={w.admin_receipt_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-3.5 py-1.5 font-bold"
+                            >
+                              View Uploaded Receipt
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

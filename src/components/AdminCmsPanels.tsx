@@ -949,6 +949,33 @@ export function AdminCmsEditor({
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
           />
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-orange-200 bg-orange-50/40 p-3">
+          <div>
+            <label className="block text-xs font-extrabold text-[#0a2458] mb-1">
+              Minimum Withdrawal Amount (₹)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={val.minWithdrawAmount ?? 100}
+              onChange={(e) => setData({ ...val, minWithdrawAmount: Number(e.target.value || 100) })}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0a2458]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-extrabold text-[#0a2458] mb-1">
+              Referral Reward Percentage (%)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={val.referralRewardPercent ?? 10}
+              onChange={(e) => setData({ ...val, referralRewardPercent: Number(e.target.value || 10) })}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0a2458]"
+            />
+          </div>
+        </div>
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">CA & Statutory Filing Conditions Note</label>
           <textarea

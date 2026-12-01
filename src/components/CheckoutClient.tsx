@@ -49,6 +49,10 @@ export function CheckoutClient({
   const [order, setOrder] = useState<OrderState | null>(null);
   const [creatingOrder, setCreatingOrder] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [useWallet, setUseWallet] = useState(false);
+  const walletBalance = Number(user?.wallet_balance || 0);
+  const walletDeduction = useWallet && walletBalance > 0 ? Math.min(plan.price_inr, Math.floor(walletBalance)) : 0;
+  const netPayable = Math.max(0, plan.price_inr - walletDeduction);
   const [paymentResult, setPaymentResult] = useState<{
     status: "paid" | "failed" | "pending" | "cancelled";
     message: string;
@@ -151,13 +155,27 @@ export function CheckoutClient({
       const res = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: plan.id, paymentMethod }),
+        body: JSON.stringify({ planId: plan.id, paymentMethod, useWallet }),
       });
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Unable to initiate payment.", "error");
         return;
       }
+
+      if (data.walletPaidFull) {
+        setPaymentResult({
+          status: "paid",
+          message: data.message || "Subscription activated using your Wallet Balance!",
+          invoiceNumber: data.invoiceNumber,
+          paymentId: data.orderId,
+          startsAt: data.startsAt,
+          endsAt: data.endsAt,
+        });
+        showToast("Subscription activated using your Wallet Balance!", "success");
+        return;
+      }
+
       setOrder(data);
       setPaymentResult(null);
 
@@ -375,6 +393,32 @@ export function CheckoutClient({
               </div>
             </div>
 
+            {walletBalance > 0 && !order && (
+              <label className="flex items-center justify-between gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4 cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={useWallet}
+                    onChange={(e) => setUseWallet(e.target.checked)}
+                    className="h-4 w-4 accent-emerald-600 rounded"
+                  />
+                  <div>
+                    <p className="text-sm font-extrabold text-[#0a2458]">
+                      Use Referral Wallet Balance (₹{walletBalance.toLocaleString("en-IN")} available)
+                    </p>
+                    <p className="text-xs text-emerald-800">
+                      {useWallet
+                        ? `Applying ₹${walletDeduction.toLocaleString("en-IN")} from your wallet. Remaining payable: ₹${netPayable.toLocaleString("en-IN")}`
+                        : "Save money by applying your referral earnings to this subscription"}
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-600 text-white px-2.5 py-1 text-xs font-extrabold">
+                  -₹{Math.min(plan.price_inr, Math.floor(walletBalance)).toLocaleString("en-IN")}
+                </span>
+              </label>
+            )}
+
             {!order ? (
               <button
                 type="button"
@@ -386,7 +430,9 @@ export function CheckoutClient({
                 <span>
                   {creatingOrder
                     ? "Creating Secure Order..."
-                    : `Proceed to Pay ₹${plan.price_inr.toLocaleString("en-IN")}`}
+                    : netPayable === 0 && useWallet
+                    ? `Activate Now Using Wallet (₹0 Cash)`
+                    : `Proceed to Pay ₹${netPayable.toLocaleString("en-IN")}`}
                 </span>
               </button>
             ) : (

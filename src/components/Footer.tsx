@@ -53,7 +53,7 @@ export function Footer({
               RAMART — Online Real-time B2B, B2C, C2C, D2C Portal
             </p>
             <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">
-              Promote Us • Grow With Us — Earn Rewards Referring Verified Industrial Vendors
+              Refer, Promote &amp; Earn — Earn Wallet Rewards Referring Sellers
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -61,7 +61,7 @@ export function Footer({
               href="/promote"
               className="inline-flex items-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-5 py-2.5 text-sm font-semibold shadow transition-all"
             >
-              <span>Become a Promotion Partner</span>
+              <span>Refer, Promote &amp; Earn</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
@@ -142,7 +142,7 @@ export function Footer({
             <li><Link href="/gallery" className="hover:text-orange-400 transition-colors">Gallery</Link></li>
             <li><Link href="/requirements" className="hover:text-orange-400 transition-colors">Real-Time Portal</Link></li>
             <li><Link href="/subscriptions" className="hover:text-orange-400 transition-colors">Launching Offer</Link></li>
-            <li><Link href="/promote" className="hover:text-orange-400 transition-colors">Promote Us • Grow With Us</Link></li>
+            <li><Link href="/promote" className="hover:text-orange-400 transition-colors">Refer, Promote &amp; Earn</Link></li>
             <li><Link href="/about#contact" className="hover:text-orange-400 transition-colors">Contact</Link></li>
           </ul>
         </div>

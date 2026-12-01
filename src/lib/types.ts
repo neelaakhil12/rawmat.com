@@ -8,6 +8,8 @@ export interface UserRecord {
   whatsapp: string;
   role: UserRole;
   status: "active" | "suspended";
+  referral_code?: string;
+  wallet_balance?: number;
   created_at: string;
 }
 
@@ -251,6 +253,8 @@ export interface ContactSettings {
   address: string;
   gstNumber: string;
   referralRewardRule: string;
+  referralRewardPercent?: number;
+  minWithdrawAmount?: number;
   conditionsApplyNote: string;
 }
 

@@ -49,6 +49,7 @@ export async function POST(req: Request) {
       otherBusinessType?: string;
       otherCategories?: string[];
       otherSubcategories?: string[];
+      referralCode?: string;
     };
 
     const db = getDb();
@@ -207,6 +208,26 @@ export async function POST(req: Request) {
         db.prepare(`UPDATE users SET role = 'vendor' WHERE id = ?`).run(userId);
       }
       await setSessionCookie(userId, "vendor", 1);
+    }
+
+    // Link referral code if provided and not self-referral
+    const submittedRefCode = (body.referralCode || "").trim().toUpperCase();
+    if (submittedRefCode && userId) {
+      const referrer = db
+        .prepare(`SELECT id, referral_code FROM users WHERE UPPER(referral_code) = ? LIMIT 1`)
+        .get(submittedRefCode) as { id: number; referral_code: string } | undefined;
+      if (referrer && referrer.id !== userId) {
+        const currentUserRef = db
+          .prepare(`SELECT referred_by_user_id FROM users WHERE id = ?`)
+          .get(userId) as { referred_by_user_id: number | null } | undefined;
+        if (!currentUserRef?.referred_by_user_id) {
+          db.prepare(`UPDATE users SET referred_by_user_id = ?, referred_by_code = ? WHERE id = ?`).run(
+            referrer.id,
+            referrer.referral_code,
+            userId
+          );
+        }
+      }
     }
 
     // Automatic approval & activation per onboarding flow!

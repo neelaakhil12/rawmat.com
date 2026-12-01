@@ -11,6 +11,7 @@ import {
   CreditCard,
   Edit3,
   FileText,
+  Gift,
   LogOut,
   Mail,
   MessageSquare,
@@ -24,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
+import { ReferAndWalletPanel } from "./ReferAndWalletPanel";
 
 interface DashboardPayload {
   user: { id: number; name: string; email: string; mobile: string; whatsapp: string; role: string };
@@ -40,7 +42,7 @@ export function CustomerDashboardClient() {
   const { showToast } = useToast();
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"overview" | "saved" | "requirements" | "enquiries" | "payments">("overview");
+  const [tab, setTab] = useState<"overview" | "saved" | "requirements" | "enquiries" | "payments" | "refer">("overview");
   const [invoicePayment, setInvoicePayment] = useState<DashboardPayload["payments"][number] | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -95,6 +97,12 @@ export function CustomerDashboardClient() {
   }
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("tab") === "refer") {
+        setTab("refer");
+      }
+    }
     loadDashboard();
   }, []);
 
@@ -120,6 +128,7 @@ export function CustomerDashboardClient() {
     { id: "requirements", label: "Requirements", count: data.requirements.length, icon: FileText },
     { id: "enquiries", label: "Enquiries", count: data.enquiries.length, icon: MessageSquare },
     { id: "payments", label: "Payments & Invoices", count: data.payments.length, icon: CreditCard },
+    { id: "refer", label: "Refer a Seller & Wallet", icon: Gift },
   ] as const;
 
   return (
@@ -532,6 +541,8 @@ export function CustomerDashboardClient() {
               )}
             </div>
           )}
+
+          {tab === "refer" && <ReferAndWalletPanel mode="user" />}
 
         </main>
       </div>

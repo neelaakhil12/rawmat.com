@@ -140,7 +140,7 @@ export default async function AboutPage() {
             href="/promote"
             className="rounded-full bg-[#f97316] hover:bg-[#ea580c] px-6 py-3 text-sm font-bold text-white"
           >
-            Promote Us • Grow With Us
+            Refer, Promote &amp; Earn
           </Link>
         </div>
       </section>

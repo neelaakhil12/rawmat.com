@@ -14,8 +14,9 @@ export async function POST(req: Request) {
 
   try {
     await syncDbFromS3(true);
-    const body = (await req.json()) as { planId?: number; paymentMethod?: string };
+    const body = (await req.json()) as { planId?: number; paymentMethod?: string; useWallet?: boolean };
     const planId = Number(body.planId);
+    const useWallet = Boolean(body.useWallet);
     if (!planId) {
       return NextResponse.json({ error: "Select a valid subscription plan." }, { status: 400 });
     }
@@ -29,19 +30,77 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Selected subscription plan not found." }, { status: 404 });
     }
 
-    // Duplicate-payment protection: check if user already has a very recent created order for same plan within 2 minutes
-    const recentOrder = db
-      .prepare(
-        `SELECT order_id, amount_inr FROM payments
-         WHERE user_id = ? AND plan_id = ? AND status = 'created'
-           AND datetime(created_at) >= datetime('now', '-2 minutes')
-         ORDER BY id DESC LIMIT 1`
-      )
-      .get(session.user.id, plan.id) as { order_id: string; amount_inr: number } | undefined;
-
-    const orderId = recentOrder?.order_id || `ORD_RAW_${Date.now()}_${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-    const amountInr = plan.price_inr; // Never trust price from client!
+    const userWalletRow = db
+      .prepare(`SELECT wallet_balance FROM users WHERE id = ?`)
+      .get(session.user.id) as { wallet_balance?: number } | undefined;
+    const walletBalance = Number(userWalletRow?.wallet_balance || 0);
+    const walletUsedInr = useWallet && walletBalance > 0 ? Math.min(plan.price_inr, Math.floor(walletBalance)) : 0;
+    const amountInr = Math.max(0, plan.price_inr - walletUsedInr);
     const gstAmountInr = Math.round(amountInr - amountInr / 1.18);
+
+    // If wallet covers 100% of the subscription price, activate immediately
+    if (amountInr === 0 && walletUsedInr > 0) {
+      const orderId = `ORD_WALLET_${Date.now()}_${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+      const invoiceNumber = `INV-RAW-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
+      const totalMonths = plan.duration_months + plan.bonus_months;
+      const startDate = new Date();
+      const endDate = new Date(startDate);
+      endDate.setMonth(endDate.getMonth() + totalMonths);
+
+      db.exec("BEGIN TRANSACTION");
+      try {
+        const payRes = db
+          .prepare(
+            `INSERT INTO payments (order_id, user_id, plan_id, amount_inr, wallet_used_inr, gst_amount_inr, status, payment_method, invoice_number, verified_at)
+             VALUES (?, ?, ?, 0, ?, 0, 'paid', 'Wallet Balance', ?, datetime('now'))`
+          )
+          .run(orderId, session.user.id, plan.id, walletUsedInr, invoiceNumber);
+        const paymentId = Number(payRes.lastInsertRowid);
+
+        db.prepare(`UPDATE users SET wallet_balance = MAX(0, wallet_balance - ?) WHERE id = ?`).run(
+          walletUsedInr,
+          session.user.id
+        );
+        db.prepare(
+          `INSERT INTO wallet_transactions (user_id, type, amount, source, description, reference_id, status)
+           VALUES (?, 'debit', ?, 'subscription_payment', ?, ?, 'completed')`
+        ).run(
+          session.user.id,
+          walletUsedInr,
+          `Paid for ${plan.name} subscription using Wallet Balance`,
+          paymentId
+        );
+
+        db.prepare(`UPDATE user_subscriptions SET status = 'expired' WHERE user_id = ? AND status = 'active'`).run(
+          session.user.id
+        );
+        db.prepare(
+          `INSERT INTO user_subscriptions (user_id, plan_id, payment_id, status, starts_at, ends_at)
+           VALUES (?, ?, ?, 'active', ?, ?)`
+        ).run(session.user.id, plan.id, paymentId, startDate.toISOString(), endDate.toISOString());
+
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+
+      await syncDbToS3();
+      return NextResponse.json({
+        walletPaidFull: true,
+        status: "paid",
+        orderId,
+        invoiceNumber,
+        startsAt: startDate.toISOString(),
+        endsAt: endDate.toISOString(),
+        plan,
+        walletUsedInr,
+        amountInr: 0,
+        message: `${plan.name} activated using your Wallet Balance!`,
+      });
+    }
+
+    const orderId = `ORD_RAW_${Date.now()}_${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
     let razorpayOrder: { id: string; amount: number; currency: string } | null = null;
     if (isRazorpayConfigured()) {
@@ -53,6 +112,7 @@ export async function POST(req: Request) {
             planName: plan.name,
             userId: String(session.user.id),
             userMobile: session.user.mobile,
+            walletUsedInr: String(walletUsedInr),
           },
         });
       } catch (rzpErr) {
@@ -60,13 +120,11 @@ export async function POST(req: Request) {
       }
     }
 
-    if (!recentOrder) {
-      db.prepare(
-        `INSERT INTO payments (order_id, user_id, plan_id, amount_inr, gst_amount_inr, status, payment_method)
-         VALUES (?, ?, ?, ?, ?, 'created', ?)`
-      ).run(orderId, session.user.id, plan.id, amountInr, gstAmountInr, body.paymentMethod || "Razorpay / UPI / Card");
-      await syncDbToS3();
-    }
+    db.prepare(
+      `INSERT INTO payments (order_id, user_id, plan_id, amount_inr, wallet_used_inr, gst_amount_inr, status, payment_method)
+       VALUES (?, ?, ?, ?, ?, ?, 'created', ?)`
+    ).run(orderId, session.user.id, plan.id, amountInr, walletUsedInr, gstAmountInr, body.paymentMethod || "Razorpay / UPI / Card");
+    await syncDbToS3();
 
     const orderToken = signPaymentOrderToken(orderId, session.user.id, plan.id, amountInr);
 
@@ -75,6 +133,7 @@ export async function POST(req: Request) {
       orderToken,
       plan,
       amountInr,
+      walletUsedInr,
       gstAmountInr,
       baseAmountInr: amountInr - gstAmountInr,
       razorpayOrderId: razorpayOrder?.id || null,

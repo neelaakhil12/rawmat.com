@@ -77,7 +77,7 @@ const ABOUT_LINKS = [
   { label: "Our Mission & Verification Standards", href: "/about#standards" },
   { label: "Management & Corporate Office", href: "/about#office" },
   { label: "Contact Customer Support", href: "/about#contact" },
-  { label: "Promote Us • Grow With Us", href: "/promote" },
+  { label: "Refer, Promote & Earn", href: "/promote" },
 ];
 
 const SELL_LINKS = [
@@ -199,8 +199,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
               </a>
             </div>
             <div className="flex items-center gap-3.5">
-              <Link href="/promote" className="text-orange-300 hover:text-orange-200 transition-colors">
-                Promote Us • Grow With Us
+              <Link
+                href="/promote"
+                className="inline-flex items-center gap-1 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-3 py-0.5 font-extrabold transition-colors shadow-xs"
+              >
+                Refer, Promote &amp; Earn
               </Link>
               <span className="text-white/25">|</span>
               <Link href="/subscriptions" className="hover:text-orange-300 transition-colors">
@@ -431,7 +434,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                   { label: "Subscription Plans & Offers", href: "/subscriptions" },
                   { label: "Gallery", href: "/gallery" },
                   { label: "About Sirrinidhi Enterprises", href: "/about" },
-                  { label: "Promote Us • Grow With Us", href: "/promote" },
+                  { label: "Refer, Promote & Earn", href: "/promote" },
                 ]}
               />
               <MobileNavGroup title="Products" onItemClick={() => setMobileOpen(false)} items={productLinks} />

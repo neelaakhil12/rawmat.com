@@ -1,33 +1,16 @@
-import type { Metadata } from "next";
-import { getCmsMap } from "@/lib/data";
+import { redirect } from "next/navigation";
+import { getCurrentSession } from "@/lib/data";
 import { syncDbFromS3 } from "@/lib/db";
-import { PromoteClient } from "@/components/PromoteClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Promote Us • Grow With Us",
-  description: "Partner with RAMART, refer industrial vendors, and earn referral rewards.",
-};
-
 export default async function PromotePage() {
   await syncDbFromS3(true);
-  const { contactSettings } = getCmsMap();
+  const session = await getCurrentSession();
 
-  return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
-      <div className="rounded-3xl bg-gradient-to-r from-[#f97316] to-[#ea580c] p-6 sm:p-8 text-white shadow-lg mb-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-orange-100">
-          RAMART Partner Network
-        </p>
-        <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold">Promote Us • Grow With Us</h1>
-        <p className="mt-1 text-sm text-orange-50 max-w-2xl">
-          Help manufacturers and suppliers join RAMART and unlock admin-configured referral rewards when referred vendors subscribe.
-        </p>
-      </div>
+  if (!session) {
+    redirect("/login?next=/promote");
+  }
 
-      <PromoteClient rewardRule={contactSettings.referralRewardRule} />
-    </div>
-  );
+  redirect("/dashboard?tab=refer");
 }
-

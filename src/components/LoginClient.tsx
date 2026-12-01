@@ -74,7 +74,15 @@ export function LoginClient() {
   useEffect(() => {
     if (searchParams) {
       const n = searchParams.get("next");
-      if (n) setNextUrl(n);
+      if (n) {
+        setNextUrl(n);
+        if (n === "/promote") {
+          setGoogleNotice({
+            type: "signup",
+            text: "Please login or create an account to access Refer, Promote & Earn and your Referral Wallet.",
+          });
+        }
+      }
 
       const gUnreg = searchParams.get("google_unregistered");
       const gErr = searchParams.get("google_error");

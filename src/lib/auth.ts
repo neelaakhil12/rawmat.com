@@ -127,6 +127,8 @@ export function sanitizeUser(row: Record<string, unknown>): UserRecord {
     whatsapp: String(row.whatsapp || row.mobile),
     role: row.role as UserRole,
     status: (row.status as "active" | "suspended") || "active",
+    referral_code: row.referral_code ? String(row.referral_code) : "",
+    wallet_balance: Number(row.wallet_balance || 0),
     created_at: String(row.created_at),
   };
 }

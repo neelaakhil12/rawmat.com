@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb, syncDbFromS3, syncDbToS3 } from "@/lib/db";
-import { getCurrentSession } from "@/lib/data";
+import { getCmsMap, getCurrentSession } from "@/lib/data";
 import { verifyPaymentOrderToken } from "@/lib/auth";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { SubscriptionPlanRecord } from "@/lib/types";
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
           user_id: number;
           plan_id: number;
           amount_inr: number;
+          wallet_used_inr?: number;
           gst_amount_inr: number;
           status: string;
           invoice_number: string;
@@ -146,6 +147,60 @@ export async function POST(req: Request) {
         `INSERT INTO user_subscriptions (user_id, plan_id, payment_id, status, starts_at, ends_at)
          VALUES (?, ?, ?, 'active', ?, ?)`
       ).run(session.user.id, plan.id, payment.id, startDate.toISOString(), endDate.toISOString());
+
+      // Deduct wallet balance if wallet was used in this order
+      const walletUsed = Number(payment.wallet_used_inr || 0);
+      if (walletUsed > 0) {
+        db.prepare(`UPDATE users SET wallet_balance = MAX(0, wallet_balance - ?) WHERE id = ?`).run(
+          walletUsed,
+          session.user.id
+        );
+        db.prepare(
+          `INSERT INTO wallet_transactions (user_id, type, amount, source, description, reference_id, status)
+           VALUES (?, 'debit', ?, 'subscription_payment', ?, ?, 'completed')`
+        ).run(
+          session.user.id,
+          walletUsed,
+          `Applied ₹${walletUsed} Wallet Balance toward ${plan.name}`,
+          payment.id
+        );
+      }
+
+      // Credit referral reward to referrer's wallet if this subscriber was referred
+      if (payment.amount_inr > 0) {
+        const subUser = db
+          .prepare(`SELECT referred_by_user_id FROM users WHERE id = ?`)
+          .get(session.user.id) as { referred_by_user_id: number | null } | undefined;
+
+        if (subUser?.referred_by_user_id && subUser.referred_by_user_id !== session.user.id) {
+          const alreadyRewarded = db
+            .prepare(
+              `SELECT id FROM wallet_transactions WHERE reference_id = ? AND source = 'referral_reward' LIMIT 1`
+            )
+            .get(payment.id);
+
+          if (!alreadyRewarded) {
+            const { contactSettings } = getCmsMap();
+            const rewardPercent = Number(contactSettings.referralRewardPercent ?? 10);
+            const rewardAmount = Math.round((payment.amount_inr * rewardPercent) / 100);
+            if (rewardAmount > 0) {
+              db.prepare(`UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?`).run(
+                rewardAmount,
+                subUser.referred_by_user_id
+              );
+              db.prepare(
+                `INSERT INTO wallet_transactions (user_id, type, amount, source, description, reference_id, status)
+                 VALUES (?, 'credit', ?, 'referral_reward', ?, ?, 'completed')`
+              ).run(
+                subUser.referred_by_user_id,
+                rewardAmount,
+                `Referral reward (${rewardPercent}%) from ${session.user.name} (${plan.name})`,
+                payment.id
+              );
+            }
+          }
+        }
+      }
 
       db.exec("COMMIT");
     } catch (e) {

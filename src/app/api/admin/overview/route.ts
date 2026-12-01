@@ -195,6 +195,14 @@ export async function GET() {
     .prepare(`SELECT * FROM whatsapp_notifications ORDER BY id DESC LIMIT 100`)
     .all();
   const referrals = db.prepare(`SELECT * FROM referrals ORDER BY id DESC`).all();
+  const withdrawalRequests = db
+    .prepare(
+      `SELECT wr.*, u.name as user_name, u.email as user_email, u.mobile as user_mobile, u.wallet_balance
+       FROM withdrawal_requests wr
+       JOIN users u ON u.id = wr.user_id
+       ORDER BY CASE WHEN wr.status = 'pending' THEN 0 ELSE 1 END, wr.id DESC`
+    )
+    .all();
   const subscriptionForms = db.prepare(`SELECT * FROM subscription_forms ORDER BY id DESC`).all();
   const auditLogs = db.prepare(`SELECT * FROM audit_logs ORDER BY id DESC LIMIT 150`).all();
   const vendorSelections = db.prepare(`SELECT * FROM vendor_catalog_selections ORDER BY id DESC`).all();
@@ -218,6 +226,7 @@ export async function GET() {
         gallery,
         whatsappNotifications,
         referrals,
+        withdrawalRequests,
         subscriptionForms,
         auditLogs,
         plans,

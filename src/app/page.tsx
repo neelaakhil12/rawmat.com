@@ -280,7 +280,7 @@ export default async function HomePage() {
             href="/promote"
             className="bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] px-6 py-4 flex items-center justify-center gap-2 font-extrabold text-sm sm:text-base text-white shrink-0 transition-all"
           >
-            <span>Promote Us • Grow With Us</span>
+            <span>Refer, Promote &amp; Earn</span>
             <TrendingUp className="h-5 w-5" />
           </Link>
         </div>

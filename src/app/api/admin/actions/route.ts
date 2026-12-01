@@ -14,6 +14,8 @@ export async function PATCH(req: Request) {
     id?: number;
     status?: string;
     rewardNote?: string;
+    receiptUrl?: string;
+    adminNote?: string;
     name?: string;
     businessName?: string;
     mobile?: string;
@@ -175,6 +177,66 @@ export async function PATCH(req: Request) {
         body.rewardNote ?? null,
         body.id
       );
+      await syncDbToS3();
+      revalidatePath("/", "layout");
+      return NextResponse.json({ success: true });
+    }
+
+    if (body.action === "withdrawal_approve" && body.id) {
+      const wd = db
+        .prepare(`SELECT * FROM withdrawal_requests WHERE id = ?`)
+        .get(body.id) as
+        | { id: number; user_id: number; amount: number; status: string }
+        | undefined;
+      if (!wd) return NextResponse.json({ error: "Withdrawal request not found." }, { status: 404 });
+      if (wd.status === "paid") {
+        return NextResponse.json({ error: "Withdrawal request already marked as paid." }, { status: 400 });
+      }
+      const receiptUrl = (body.receiptUrl || "").trim();
+      const adminNote = (body.adminNote || "").trim();
+      if (!receiptUrl) {
+        return NextResponse.json({ error: "Please upload the payment receipt before marking paid." }, { status: 400 });
+      }
+
+      db.exec("BEGIN TRANSACTION");
+      try {
+        db.prepare(
+          `UPDATE withdrawal_requests
+           SET status = 'paid', admin_receipt_url = ?, admin_note = ?, processed_at = datetime('now')
+           WHERE id = ?`
+        ).run(receiptUrl, adminNote, wd.id);
+
+        db.prepare(`UPDATE users SET wallet_balance = MAX(0, wallet_balance - ?) WHERE id = ?`).run(
+          wd.amount,
+          wd.user_id
+        );
+
+        db.prepare(
+          `INSERT INTO wallet_transactions (user_id, type, amount, source, description, reference_id, receipt_url, status)
+           VALUES (?, 'debit', ?, 'withdrawal', ?, ?, ?, 'completed')`
+        ).run(
+          wd.user_id,
+          wd.amount,
+          `Bank / UPI Withdrawal Paid (Request #${wd.id})`,
+          wd.id,
+          receiptUrl
+        );
+
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+
+      await syncDbToS3();
+      revalidatePath("/", "layout");
+      return NextResponse.json({ success: true, message: "Withdrawal marked paid & debited from user wallet!" });
+    }
+
+    if (body.action === "withdrawal_reject" && body.id) {
+      db.prepare(
+        `UPDATE withdrawal_requests SET status = 'rejected', admin_note = ?, processed_at = datetime('now') WHERE id = ?`
+      ).run((body.adminNote || "Rejected by admin").trim(), body.id);
       await syncDbToS3();
       revalidatePath("/", "layout");
       return NextResponse.json({ success: true });
