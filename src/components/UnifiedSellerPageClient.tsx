@@ -1716,11 +1716,11 @@ export function UnifiedSellerPageClient() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-6 sm:py-8">
+    <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-6 sm:py-8 lg:h-screen lg:overflow-hidden">
       {/* Main Grid: Left Sidebar + Right Content Area */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start lg:h-full">
         {/* Left Sidebar */}
-        <aside className="w-full lg:w-72 shrink-0 space-y-4 lg:sticky lg:top-24">
+        <aside className="w-full lg:w-72 shrink-0 space-y-4 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {/* Seller Business Card */}
           <div className="rounded-3xl bg-gradient-to-br from-[#0a2458] to-[#123983] text-white p-5 shadow-lg relative overflow-hidden">
             <div className="flex items-center gap-3 mb-4">
@@ -1834,7 +1834,7 @@ export function UnifiedSellerPageClient() {
         </aside>
 
         {/* Right Main Content Area */}
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="flex-1 min-w-0 space-y-6 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {/* Top Header Card */}
           <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
