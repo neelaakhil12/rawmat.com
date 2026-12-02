@@ -1782,6 +1782,13 @@ export function UnifiedSellerPageClient() {
             })}
             <div className="pt-2 border-t border-slate-100 mt-2 space-y-1">
               <Link
+                href="/dashboard"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold text-[#0a2458] bg-blue-50 hover:bg-blue-100 transition-colors"
+              >
+                <ShoppingBag className="h-4 w-4 text-[#f97316]" />
+                <span>Buyer View (User Account)</span>
+              </Link>
+              <Link
                 href="/"
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-[#0a2458] transition-colors"
               >
@@ -1854,7 +1861,7 @@ export function UnifiedSellerPageClient() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("add")}
@@ -1863,6 +1870,14 @@ export function UnifiedSellerPageClient() {
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Product</span>
               </button>
+              <Link
+                href="/dashboard"
+                className="rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0a2458] px-4 py-2 text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Switch to Buyer View / User Account"
+              >
+                <ShoppingBag className="h-3.5 w-3.5 text-[#f97316]" />
+                <span>Buyer View</span>
+              </Link>
               <Link
                 href="/"
                 className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 px-4 py-2 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"

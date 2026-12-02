@@ -151,6 +151,14 @@ export function CustomerDashboardClient() {
             >
               {data.activeSubscription ? `Active: ${data.activeSubscription.plan_name}` : "Upgrade to Paid Plan"}
             </Link>
+            {data.vendor && (
+              <Link
+                href="/seller/dashboard"
+                className="mt-2 w-full inline-flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-4 py-2 text-xs font-bold text-white transition-all"
+              >
+                Switch to Seller Dashboard →
+              </Link>
+            )}
           </div>
 
           {/* Sidebar Navigation */}
