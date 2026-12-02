@@ -10,6 +10,8 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  CreditCard,
+  Download,
   Edit3,
   ExternalLink,
   Eye,
@@ -43,6 +45,8 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { ReferAndWalletPanel } from "@/components/ReferAndWalletPanel";
+import { InvoicePreviewModal } from "@/components/InvoicePreviewModal";
+import { downloadSubscriptionInvoicePdf, type InvoicePaymentInput } from "@/lib/invoicePdf";
 
 import type { CategoryRecord, SubcategoryRecord, ListingRecord } from "@/lib/types";
 
@@ -120,7 +124,10 @@ export function UnifiedSellerPageClient() {
   }>>([]);
 
   // Active dashboard tab for approved sellers
-  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "refer" | "profile">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "invoices" | "refer" | "profile">("overview");
+  const [myPayments, setMyPayments] = useState<Array<InvoicePaymentInput & { id: number }>>([]);
+  const [invoicePayment, setInvoicePayment] = useState<(InvoicePaymentInput & { id: number }) | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
   const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
   const [activatingFree, setActivatingFree] = useState<boolean>(false);
   const [quota, setQuota] = useState<{
@@ -273,9 +280,28 @@ export function UnifiedSellerPageClient() {
       if (profRes.ok) {
         const pd = await profRes.json();
         setMyEnquiries(pd.enquiries || []);
+        setMyPayments(pd.payments || []);
       }
     } catch {
       // Ignored
+    }
+  }
+
+  async function handleDownloadSellerInvoice(p: InvoicePaymentInput & { id: number }) {
+    if (!vendor) return;
+    setDownloadingInvoiceId(p.id);
+    try {
+      await downloadSubscriptionInvoicePdf(p, {
+        name: vendor.owner_name || user?.name || vendor.business_name,
+        email: vendor.email || user?.email || "",
+        mobile: vendor.mobile || user?.mobile || "",
+        businessName: vendor.business_name,
+      });
+      showToast("Invoice PDF downloaded!", "success");
+    } catch {
+      showToast("Could not generate invoice PDF. Please try again.", "error");
+    } finally {
+      setDownloadingInvoiceId(null);
     }
   }
 
@@ -1711,6 +1737,7 @@ export function UnifiedSellerPageClient() {
       badge: isLimitReached ? `${myListings.length}/${listingAllowance} Full` : "Add",
     },
     { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
+    { id: "invoices", label: "Subscriptions & Invoices", icon: CreditCard, badge: myPayments.length || null },
     { id: "refer", label: "Refer a Seller & Wallet", icon: Gift, badge: null },
     { id: "profile", label: "Profile & Documents", icon: FileText, badge: null },
   ];
@@ -2592,9 +2619,121 @@ export function UnifiedSellerPageClient() {
         </div>
       )}
 
+      {activeTab === "invoices" && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#0a2458]">Seller Subscriptions & GST Invoices</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                View your active seller subscription and download official RAMART GST Tax Invoices.
+              </p>
+            </div>
+            <Link
+              href="/subscriptions"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors"
+            >
+              <span>Upgrade / Renew Plan</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {myPayments.length === 0 ? (
+            <div className="py-12 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+              <CreditCard className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+              <p className="text-sm font-bold text-slate-700">No seller subscription invoices yet</p>
+              <p className="text-xs text-slate-500 mt-1">
+                When you purchase a Seller Subscription Plan, your GST Tax Invoice will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                    <th className="py-3 pr-4">Order ID</th>
+                    <th className="py-3 pr-4">Seller Plan</th>
+                    <th className="py-3 pr-4">Date</th>
+                    <th className="py-3 pr-4">Amount (incl. GST)</th>
+                    <th className="py-3 pr-4">Status</th>
+                    <th className="py-3">Invoice PDF</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {myPayments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-3.5 pr-4 font-mono text-[11px] text-slate-600">{p.order_id}</td>
+                      <td className="py-3.5 pr-4 font-bold text-[#0a2458]">{p.plan_name}</td>
+                      <td className="py-3.5 pr-4 text-slate-500">
+                        {new Date(p.created_at).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="py-3.5 pr-4 font-extrabold text-slate-900">
+                        ₹{Number(p.amount_inr || 0).toLocaleString("en-IN")}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
+                            p.status === "paid"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {p.status}
+                        </span>
+                      </td>
+                      <td className="py-3.5">
+                        {p.invoice_number ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setInvoicePayment(p)}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-[#0a2458] hover:underline cursor-pointer"
+                            >
+                              <FileText className="h-3.5 w-3.5 text-[#f97316]" />
+                              {p.invoice_number}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadSellerInvoice(p)}
+                              disabled={downloadingInvoiceId === p.id}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                            >
+                              <Download className="h-3 w-3 text-[#f97316]" />
+                              {downloadingInvoiceId === p.id ? "..." : "Download"}
+                            </button>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {activeTab === "refer" && <ReferAndWalletPanel mode="seller" />}
         </div>
       </div>
+
+      <InvoicePreviewModal
+        payment={invoicePayment}
+        customer={{
+          name: vendor.owner_name || user?.name || vendor.business_name,
+          email: vendor.email || user?.email || "",
+          mobile: vendor.mobile || user?.mobile || "",
+          businessName: vendor.business_name,
+        }}
+        downloading={Boolean(invoicePayment && downloadingInvoiceId === invoicePayment.id)}
+        onDownload={() => invoicePayment && handleDownloadSellerInvoice(invoicePayment)}
+        onClose={() => setInvoicePayment(null)}
+      />
     </div>
   );
 }

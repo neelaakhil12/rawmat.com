@@ -44,6 +44,7 @@ export async function GET() {
        FROM payments p
        JOIN subscription_plans sp ON sp.id = p.plan_id
        WHERE p.user_id = ?
+         AND (sp.user_type = 'buyer' OR sp.slug LIKE 'buyer-%')
        ORDER BY p.id DESC`
     )
     .all(session.user.id);

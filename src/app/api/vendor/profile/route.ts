@@ -36,11 +36,23 @@ export async function GET() {
     .prepare(`SELECT * FROM requirements ORDER BY id DESC LIMIT 30`)
     .all();
 
+  const payments = db
+    .prepare(
+      `SELECT p.*, sp.name as plan_name, sp.duration_months, sp.bonus_months
+       FROM payments p
+       JOIN subscription_plans sp ON sp.id = p.plan_id
+       WHERE p.user_id = ?
+         AND (sp.user_type != 'buyer' AND sp.slug NOT LIKE 'buyer-%')
+       ORDER BY p.id DESC`
+    )
+    .all(session.user.id);
+
   return NextResponse.json({
     vendor: session.vendor,
     enquiries,
     notifications,
     requirements,
+    payments,
   });
 }
 
