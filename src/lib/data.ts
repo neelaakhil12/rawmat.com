@@ -171,6 +171,7 @@ export function getCmsMap(): {
       referralRewardRule: "",
       referralRewardPercent: 10,
       minWithdrawAmount: 100,
+      maxWalletUsePerOrder: 500,
       conditionsApplyNote: "Conditions Apply • Check with Customer Care",
     }),
     businessSupport: parse("business_support", []),

@@ -255,6 +255,7 @@ export interface ContactSettings {
   referralRewardRule: string;
   referralRewardPercent?: number;
   minWithdrawAmount?: number;
+  maxWalletUsePerOrder?: number;
   conditionsApplyNote: string;
 }
 

@@ -40,9 +40,11 @@ function loadRazorpayScript(): Promise<boolean> {
 export function CheckoutClient({
   plan,
   user,
+  maxWalletUsePerOrder = 500,
 }: {
   plan: SubscriptionPlanRecord;
   user: UserRecord | null;
+  maxWalletUsePerOrder?: number;
 }) {
   const { showToast } = useToast();
   const [paymentMethod, setPaymentMethod] = useState("UPI / QR / Razorpay");
@@ -51,7 +53,9 @@ export function CheckoutClient({
   const [verifying, setVerifying] = useState(false);
   const [useWallet, setUseWallet] = useState(false);
   const walletBalance = Number(user?.wallet_balance || 0);
-  const walletDeduction = useWallet && walletBalance > 0 ? Math.min(plan.price_inr, Math.floor(walletBalance)) : 0;
+  const walletCap = maxWalletUsePerOrder > 0 ? maxWalletUsePerOrder : plan.price_inr;
+  const maxUsableFromWallet = Math.min(plan.price_inr, Math.floor(walletBalance), walletCap);
+  const walletDeduction = useWallet && walletBalance > 0 ? maxUsableFromWallet : 0;
   const netPayable = Math.max(0, plan.price_inr - walletDeduction);
   const [paymentResult, setPaymentResult] = useState<{
     status: "paid" | "failed" | "pending" | "cancelled";
@@ -387,12 +391,14 @@ export function CheckoutClient({
                     <p className="text-xs text-emerald-800">
                       {useWallet
                         ? `Applying ₹${walletDeduction.toLocaleString("en-IN")} from your wallet. Remaining payable: ₹${netPayable.toLocaleString("en-IN")}`
+                        : maxWalletUsePerOrder > 0
+                        ? `Up to ₹${maxUsableFromWallet.toLocaleString("en-IN")} usable on this checkout (Max ₹${maxWalletUsePerOrder.toLocaleString("en-IN")} per order)`
                         : "Save money by applying your referral earnings to this subscription"}
                     </p>
                   </div>
                 </div>
                 <span className="rounded-full bg-emerald-600 text-white px-2.5 py-1 text-xs font-extrabold">
-                  -₹{Math.min(plan.price_inr, Math.floor(walletBalance)).toLocaleString("en-IN")}
+                  -₹{maxUsableFromWallet.toLocaleString("en-IN")}
                 </span>
               </label>
             )}

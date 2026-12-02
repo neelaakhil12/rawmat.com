@@ -1281,7 +1281,7 @@ export function AdminCmsEditor({
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
           />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-orange-200 bg-orange-50/40 p-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-orange-200 bg-orange-50/40 p-3">
           <div>
             <label className="block text-xs font-extrabold text-[#0a2458] mb-1">
               Minimum Withdrawal Amount (₹)
@@ -1304,6 +1304,18 @@ export function AdminCmsEditor({
               max={100}
               value={val.referralRewardPercent ?? 10}
               onChange={(e) => setData({ ...val, referralRewardPercent: Number(e.target.value || 10) })}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0a2458]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-extrabold text-[#0a2458] mb-1">
+              Max Wallet Per Checkout (₹, 0=No Limit)
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={val.maxWalletUsePerOrder ?? 500}
+              onChange={(e) => setData({ ...val, maxWalletUsePerOrder: Number(e.target.value || 0) })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0a2458]"
             />
           </div>

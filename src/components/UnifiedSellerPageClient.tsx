@@ -16,6 +16,7 @@ import {
   EyeOff,
   FileText,
   FileUp,
+  Gift,
   Globe,
   Inbox,
   Layers,
@@ -41,6 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
+import { ReferAndWalletPanel } from "@/components/ReferAndWalletPanel";
 
 import type { CategoryRecord, SubcategoryRecord, ListingRecord } from "@/lib/types";
 
@@ -118,7 +120,7 @@ export function UnifiedSellerPageClient() {
   }>>([]);
 
   // Active dashboard tab for approved sellers
-  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "profile">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "refer" | "profile">("overview");
   const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
   const [activatingFree, setActivatingFree] = useState<boolean>(false);
   const [quota, setQuota] = useState<{
@@ -312,12 +314,18 @@ export function UnifiedSellerPageClient() {
       if (refCode) {
         setRegReferralCode(refCode.trim().toUpperCase());
       }
+      if (sp.get("tab") === "refer") {
+        setActiveTab("refer");
+      }
     }
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
       const refCode = sp.get("ref");
       if (refCode) {
         setRegReferralCode(refCode.trim().toUpperCase());
+      }
+      if (sp.get("tab") === "refer") {
+        setActiveTab("refer");
       }
     }
     loadData();
@@ -1703,6 +1711,7 @@ export function UnifiedSellerPageClient() {
       badge: isLimitReached ? `${myListings.length}/${listingAllowance} Full` : "Add",
     },
     { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
+    { id: "refer", label: "Refer a Seller & Wallet", icon: Gift, badge: null },
     { id: "profile", label: "Profile & Documents", icon: FileText, badge: null },
   ];
 
@@ -2582,6 +2591,8 @@ export function UnifiedSellerPageClient() {
 
         </div>
       )}
+
+      {activeTab === "refer" && <ReferAndWalletPanel mode="seller" />}
         </div>
       </div>
     </div>

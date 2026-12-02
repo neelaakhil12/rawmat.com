@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb, syncDbFromS3, syncDbToS3 } from "@/lib/db";
-import { getCurrentSession } from "@/lib/data";
+import { getCmsMap, getCurrentSession } from "@/lib/data";
 import { signPaymentOrderToken } from "@/lib/auth";
 import { createRazorpayOrder, isRazorpayConfigured } from "@/lib/razorpay";
 import type { SubscriptionPlanRecord } from "@/lib/types";
@@ -34,7 +34,13 @@ export async function POST(req: Request) {
       .prepare(`SELECT wallet_balance FROM users WHERE id = ?`)
       .get(session.user.id) as { wallet_balance?: number } | undefined;
     const walletBalance = Number(userWalletRow?.wallet_balance || 0);
-    const walletUsedInr = useWallet && walletBalance > 0 ? Math.min(plan.price_inr, Math.floor(walletBalance)) : 0;
+    const { contactSettings } = getCmsMap();
+    const maxWalletPerOrder = Number(contactSettings.maxWalletUsePerOrder ?? 500);
+    const walletCap = maxWalletPerOrder > 0 ? maxWalletPerOrder : plan.price_inr;
+    const walletUsedInr =
+      useWallet && walletBalance > 0
+        ? Math.min(plan.price_inr, Math.floor(walletBalance), walletCap)
+        : 0;
     const amountInr = Math.max(0, plan.price_inr - walletUsedInr);
     const gstAmountInr = Math.round(amountInr - amountInr / 1.18);
 
