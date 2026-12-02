@@ -371,28 +371,6 @@ export function CheckoutClient({
               </div>
             )}
 
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-2">
-                Select Payment Method
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {["UPI / QR / Razorpay", "Corporate Card", "NetBanking / NEFT"].map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setPaymentMethod(m)}
-                    className={`rounded-xl border px-3 py-3 text-xs font-bold transition-all ${
-                      paymentMethod === m
-                        ? "border-[#0a2458] bg-blue-50 text-[#0a2458]"
-                        : "border-slate-200 text-slate-600 hover:border-slate-300"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {walletBalance > 0 && !order && (
               <label className="flex items-center justify-between gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4 cursor-pointer">
                 <div className="flex items-center gap-3">
@@ -438,57 +416,29 @@ export function CheckoutClient({
             ) : (
               <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/60 p-5 space-y-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#0a2458]">Gateway Checkout Session Ready</span>
+                  <span className="font-bold text-[#0a2458]">Razorpay Secure Checkout</span>
                   <span className="font-mono text-slate-600">{order.orderId}</span>
                 </div>
-                <p className="text-xs text-slate-600">
-                  Complete payment authorization with Razorpay or server-verified checkout:
-                </p>
-                {order.razorpayOrderId && (
+                {order.razorpayOrderId ? (
                   <button
                     type="button"
                     disabled={verifying}
                     onClick={() => launchRazorpayModal(order)}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0a2458] hover:bg-[#1652b8] text-white py-3 px-4 text-sm font-bold shadow transition-all"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white py-3.5 px-6 text-sm font-extrabold shadow transition-all cursor-pointer"
                   >
-                    <CreditCard className="h-4 w-4 text-[#f97316]" />
-                    <span>Pay with Razorpay Modal (UPI / Card / NetBanking)</span>
+                    <CreditCard className="h-4 w-4" />
+                    <span>{verifying ? "Verifying Payment..." : `Open Razorpay & Pay ₹${netPayable.toLocaleString("en-IN")}`}</span>
                   </button>
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ) : (
                   <button
                     type="button"
                     disabled={verifying}
                     onClick={() => handleVerify("paid")}
-                    className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-sm font-bold shadow"
+                    className="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 px-6 text-sm font-extrabold shadow cursor-pointer"
                   >
-                    {verifying ? "Verifying..." : "Authorize & Pay ₹" + plan.price_inr.toLocaleString("en-IN")}
+                    {verifying ? "Verifying..." : "Authorize & Pay ₹" + netPayable.toLocaleString("en-IN")}
                   </button>
-                  <button
-                    type="button"
-                    disabled={verifying}
-                    onClick={() => handleVerify("pending")}
-                    className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white py-3 px-4 text-xs font-bold"
-                  >
-                    Simulate Pending UPI
-                  </button>
-                  <button
-                    type="button"
-                    disabled={verifying}
-                    onClick={() => handleVerify("failed")}
-                    className="rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-700 py-2.5 px-4 text-xs font-bold"
-                  >
-                    Simulate Failed Payment
-                  </button>
-                  <button
-                    type="button"
-                    disabled={verifying}
-                    onClick={() => handleVerify("cancelled")}
-                    className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 py-2.5 px-4 text-xs font-bold"
-                  >
-                    Cancel Checkout
-                  </button>
-                </div>
+                )}
               </div>
             )}
           </div>
