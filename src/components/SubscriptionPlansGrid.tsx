@@ -174,7 +174,7 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
                     : "bg-[#0a2458] hover:bg-[#06183d] text-white"
                 }`}
               >
-                <span>Subscribe with Razorpay</span>
+                <span>Subscribe Plan</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             )}
