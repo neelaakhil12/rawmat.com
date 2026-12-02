@@ -19,10 +19,14 @@ import type {
 export interface CurrentSessionInfo {
   user: UserRecord;
   vendor: VendorRecord | null;
+  hasPaidSubscription: boolean;
   activeSubscription: {
     id: number;
     plan_id: number;
     plan_name: string;
+    price_inr?: number;
+    listing_allowance?: number;
+    user_type?: string;
     starts_at: string;
     ends_at: string;
     status: string;
@@ -77,17 +81,23 @@ export async function getCurrentSession(): Promise<CurrentSessionInfo | null> {
 
   const subRow = db
     .prepare(
-      `SELECT us.id, us.plan_id, sp.name as plan_name, us.starts_at, us.ends_at, us.status
+      `SELECT us.id, us.plan_id, sp.name as plan_name, sp.price_inr, sp.listing_allowance, sp.user_type,
+              us.starts_at, us.ends_at, us.status
        FROM user_subscriptions us
        JOIN subscription_plans sp ON sp.id = us.plan_id
        WHERE us.user_id = ? AND us.status = 'active' AND datetime(us.ends_at) > datetime('now')
-       ORDER BY us.id DESC LIMIT 1`
+       ORDER BY sp.price_inr DESC, us.id DESC LIMIT 1`
     )
     .get(user.id) as CurrentSessionInfo["activeSubscription"] | undefined;
+
+  const hasPaidSubscription = Boolean(
+    user.role === "admin" || (subRow && Number(subRow.price_inr || 0) > 0)
+  );
 
   return {
     user,
     vendor: toPlain(vendorRow) || null,
+    hasPaidSubscription,
     activeSubscription: toPlain(subRow) || null,
   };
 }

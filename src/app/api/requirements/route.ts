@@ -28,6 +28,22 @@ export async function POST(req: Request) {
   try {
     await syncDbFromS3(true);
     const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { error: "Please login before posting a requirement.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+    if (!session.hasPaidSubscription) {
+      return NextResponse.json(
+        {
+          error:
+            "A Paid Subscription (Buyer Monthly Plan or Paid Seller Plan) is required to post a requirement.",
+          requiresSubscription: true,
+        },
+        { status: 403 }
+      );
+    }
     const body = (await req.json()) as {
       name?: string;
       businessName?: string;

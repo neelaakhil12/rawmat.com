@@ -34,13 +34,13 @@ export default async function SubscriptionsPage({
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-sm sm:text-base font-extrabold text-[#0a2458] flex items-center gap-2">
-              <span>Subscription Required to View Product Details</span>
+              <span>Paid Subscription Required to View Details &amp; Contact Sellers</span>
               <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#f97316] text-white">
                 Required
               </span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              To unlock complete technical specifications, verified seller prices, direct WhatsApp chat, and submit business enquiries, please select any subscription plan below to activate your account.
+              Subscribe to the <strong>Buyer Monthly Plan</strong> to view product details, seller contacts, WhatsApp &amp; post requirements. If you already have a <strong>Paid Seller Plan</strong>, buyer access is automatically included! (Free Seller Plan is for 2 listings only.)
             </p>
           </div>
         </div>

@@ -313,6 +313,13 @@ export function UnifiedSellerPageClient() {
         setRegReferralCode(refCode.trim().toUpperCase());
       }
     }
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const refCode = sp.get("ref");
+      if (refCode) {
+        setRegReferralCode(refCode.trim().toUpperCase());
+      }
+    }
     loadData();
   }, []);
 

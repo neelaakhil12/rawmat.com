@@ -97,10 +97,18 @@ export async function POST(req: Request) {
     .get(session.vendor.id) as { count: number } | undefined;
   const currentCount = currentCountRow?.count || 0;
 
-  if (activeSub.listing_allowance && activeSub.listing_allowance > 0 && currentCount >= activeSub.listing_allowance) {
+  if (
+    activeSub.listing_allowance !== undefined &&
+    activeSub.listing_allowance >= 0 &&
+    activeSub.listing_allowance < 9999 &&
+    currentCount >= activeSub.listing_allowance
+  ) {
     return NextResponse.json(
       {
-        error: `You have reached the maximum limit of ${activeSub.listing_allowance} products allowed on your "${activeSub.plan_name}". Please upgrade your subscription to add more products.`,
+        error:
+          activeSub.listing_allowance === 0
+            ? `Your "${activeSub.plan_name}" is a Buyer-only plan. Please subscribe to a Seller Plan to list products.`
+            : `You have reached the maximum limit of ${activeSub.listing_allowance} products allowed on your "${activeSub.plan_name}". Please upgrade your subscription to add more products.`,
         limitReached: true,
         allowance: activeSub.listing_allowance,
         currentCount,

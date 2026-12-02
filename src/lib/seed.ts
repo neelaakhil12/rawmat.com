@@ -542,16 +542,34 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
       duration_months: 12,
       bonus_months: 0,
       price_inr: 0,
-      badge_text: "Free Tier",
-      highlight_text: "12 Months Free Access • 2 Listings",
+      user_type: "seller",
+      badge_text: "Seller Free Tier",
+      highlight_text: "2 Seller Listings Only • No Buyer Contact Unlock",
       features: JSON.stringify([
-        "2 Product / Machinery / Service Listings",
-        "Browse Live Requirements",
-        "Direct WhatsApp & Email Inquiries",
-        "Standard Platform Support",
+        "2 Product / Machinery / Service Listings (Seller)",
+        "Standard Seller Profile",
+        "Upgrade to Paid Plan to unlock Buyer Contacts & View Details",
       ]),
       listing_allowance: 2,
       sort_order: 1,
+    },
+    {
+      name: "Buyer Monthly Plan",
+      slug: "buyer-monthly-plan",
+      duration_months: 1,
+      bonus_months: 0,
+      price_inr: 299,
+      user_type: "buyer",
+      badge_text: "Buyer Monthly",
+      highlight_text: "1 Month Full Buyer Access • View Details & Contacts",
+      features: JSON.stringify([
+        "View Full Product & Specification Details",
+        "Unlock Verified Seller Contact Numbers & WhatsApp",
+        "View Nearby Sellers & Location Details",
+        "Post Unlimited Real-Time Buyer Requirements",
+      ]),
+      listing_allowance: 0,
+      sort_order: 2,
     },
     {
       name: "3 Months Plan",
@@ -682,19 +700,21 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
   const insertStmt = db.prepare(`
     INSERT INTO subscription_plans (
       name, slug, duration_months, bonus_months, price_inr, gst_included,
-      badge_text, highlight_text, features, is_active, sort_order, listing_allowance
-    ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, 1, ?, ?)
+      badge_text, highlight_text, features, is_active, sort_order, listing_allowance, user_type
+    ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, 1, ?, ?, ?)
   `);
   const updateStmt = db.prepare(`
     UPDATE subscription_plans
     SET name = ?, duration_months = ?, bonus_months = ?, price_inr = ?,
-        badge_text = ?, highlight_text = ?, features = ?, sort_order = ?, listing_allowance = ?
+        badge_text = ?, highlight_text = ?, features = ?, sort_order = ?, listing_allowance = ?, user_type = ?
     WHERE slug = ?
   `);
 
   for (const p of plans) {
+    const uType = (p as { user_type?: string }).user_type || "all";
     const existing = checkStmt.get(p.slug) as { id: number } | undefined;
     if (existing) {
+      if (p.slug === "buyer-monthly-plan") continue; // Preserve Admin edits to Buyer Monthly Plan
       updateStmt.run(
         p.name,
         p.duration_months,
@@ -705,6 +725,7 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
         p.features,
         p.sort_order,
         p.listing_allowance,
+        uType,
         p.slug
       );
     } else {
@@ -718,7 +739,8 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
         p.highlight_text,
         p.features,
         p.sort_order,
-        p.listing_allowance
+        p.listing_allowance,
+        uType
       );
     }
   }

@@ -95,6 +95,16 @@ export function RequirementsClient({
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 401) {
+          showToast(data.error || "Please login to post a requirement.", "error");
+          window.location.href = "/login?next=/requirements";
+          return;
+        }
+        if (res.status === 403 && data.requiresSubscription) {
+          showToast(data.error || "Please subscribe to post a requirement.", "error");
+          window.location.href = "/subscriptions?required=1&next=/requirements";
+          return;
+        }
         showToast(data.error || "Unable to post requirement.", "error");
         return;
       }

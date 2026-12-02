@@ -36,6 +36,7 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
       {plans.map((plan) => {
         const isLaunch = plan.bonus_months > 0;
         const isFree = plan.price_inr === 0;
+        const isBuyerOnly = plan.user_type === "buyer" || plan.slug === "buyer-monthly-plan";
 
         let features: string[] = [];
         try {
@@ -51,6 +52,8 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
             className={`rounded-3xl p-6 flex flex-col justify-between transition-all ${
               isLaunch
                 ? "bg-gradient-to-b from-[#0a2458] to-[#06183d] text-white border-2 border-[#f97316] shadow-2xl"
+                : isBuyerOnly
+                ? "bg-blue-50/50 border-2 border-blue-300 shadow-md hover:shadow-xl"
                 : isFree
                 ? "bg-emerald-50/40 border-2 border-emerald-300 shadow-md hover:shadow-xl"
                 : "bg-white border border-slate-200 shadow-sm hover:shadow-xl"
@@ -62,6 +65,8 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
                   className={`inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${
                     isLaunch
                       ? "bg-[#f97316] text-white"
+                      : isBuyerOnly
+                      ? "bg-[#1652b8] text-white"
                       : isFree
                       ? "bg-emerald-600 text-white"
                       : "bg-blue-50 text-[#1652b8]"
@@ -69,7 +74,11 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
                 >
                   {plan.badge_text || (isFree ? "Free Tier" : "Plan")}
                 </span>
-                {plan.listing_allowance ? (
+                {isBuyerOnly ? (
+                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-[#0a2458]">
+                    Buyer Access
+                  </span>
+                ) : plan.listing_allowance ? (
                   <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                     {plan.listing_allowance > 1000 ? "Unlimited Listings" : `${plan.listing_allowance} Listings Max`}
                   </span>

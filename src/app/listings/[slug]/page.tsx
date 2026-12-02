@@ -41,6 +41,10 @@ export default async function ListingDetailPage({
   const isAuthenticated = Boolean(session?.user);
 
   const { slug } = await params;
+  if (!session) {
+    redirect(`/login?next=/listings/${encodeURIComponent(slug)}`);
+  }
+
   let { listing, vendor, related, availableSellers } = getListingBySlug(slug);
   if (!listing || !vendor) {
     const fallbackRes = getListingBySlug("natural-rubber-rss4-sheets");
@@ -55,7 +59,10 @@ export default async function ListingDetailPage({
   }
 
   const isOwner = Boolean(session?.vendor && listing?.vendor_id === session.vendor.id);
-  const isSubscribed = Boolean(session?.activeSubscription || session?.user?.role === "admin" || isOwner);
+  const isSubscribed = Boolean(session?.hasPaidSubscription || session?.user?.role === "admin" || isOwner);
+  if (!isSubscribed) {
+    redirect(`/subscriptions?required=1&next=/listings/${encodeURIComponent(slug)}`);
+  }
 
   let specs: Record<string, string> = {};
   try {

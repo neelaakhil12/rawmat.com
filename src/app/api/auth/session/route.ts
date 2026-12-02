@@ -11,7 +11,7 @@ export async function GET() {
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate" };
   if (!session) {
     return NextResponse.json(
-      { authenticated: false, user: null, vendor: null, activeSubscription: null },
+      { authenticated: false, user: null, vendor: null, hasPaidSubscription: false, activeSubscription: null },
       { headers }
     );
   }
@@ -20,6 +20,7 @@ export async function GET() {
       authenticated: true,
       user: session.user,
       vendor: session.vendor,
+      hasPaidSubscription: session.hasPaidSubscription,
       activeSubscription: session.activeSubscription,
     },
     { headers }
