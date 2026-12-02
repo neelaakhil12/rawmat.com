@@ -23,6 +23,21 @@ export async function POST() {
       return NextResponse.json({ error: "Free plan is currently not available." }, { status: 404 });
     }
 
+    const alreadyUsedFree = db
+      .prepare(
+        `SELECT us.id FROM user_subscriptions us
+         JOIN subscription_plans sp ON sp.id = us.plan_id
+         WHERE us.user_id = ? AND sp.price_inr = 0 LIMIT 1`
+      )
+      .get(session.user.id);
+
+    if (alreadyUsedFree) {
+      return NextResponse.json(
+        { error: "Already Free Plan Used. Please subscribe to a paid plan to continue." },
+        { status: 400 }
+      );
+    }
+
     const startDate = new Date();
     const endDate = new Date(startDate);
     endDate.setFullYear(endDate.getFullYear() + 1); // 1 Year validity for free plan

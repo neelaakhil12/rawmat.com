@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Lock, Sparkles, Tag } from "lucide-react";
-import { getCmsMap, getSubscriptionPlans } from "@/lib/data";
-import { syncDbFromS3 } from "@/lib/db";
+import { getCmsMap, getCurrentSession, getSubscriptionPlans } from "@/lib/data";
+import { getDb, syncDbFromS3 } from "@/lib/db";
 import { BusinessSupportCards } from "@/components/BusinessSupportCards";
 import { SubscriptionPlansGrid } from "@/components/SubscriptionPlansGrid";
 
@@ -23,6 +23,29 @@ export default async function SubscriptionsPage({
   const isRequired = resolvedParams.required === "1";
   const plans = getSubscriptionPlans();
   const { launchingOffer, businessSupport, contactSettings } = getCmsMap();
+
+  const session = await getCurrentSession();
+  let hasUsedFreePlan = false;
+  if (session?.user) {
+    const db = getDb();
+    const usedFreeRow = db
+      .prepare(
+        `SELECT us.id FROM user_subscriptions us
+         JOIN subscription_plans sp ON sp.id = us.plan_id
+         WHERE us.user_id = ? AND sp.price_inr = 0 LIMIT 1`
+      )
+      .get(session.user.id);
+    if (usedFreeRow) {
+      hasUsedFreePlan = true;
+    } else if (session.vendor) {
+      const cntRow = db
+        .prepare(`SELECT COUNT(*) as cnt FROM listings WHERE vendor_id = ?`)
+        .get(session.vendor.id) as { cnt: number } | undefined;
+      if ((cntRow?.cnt || 0) >= 2) {
+        hasUsedFreePlan = true;
+      }
+    }
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8 space-y-8">
@@ -69,7 +92,7 @@ export default async function SubscriptionsPage({
 
       {/* Plans Grid */}
       <section>
-        <SubscriptionPlansGrid plans={plans} />
+        <SubscriptionPlansGrid plans={plans} hasUsedFreePlan={hasUsedFreePlan} />
       </section>
 
       {/* Paid Business Support Conditions */}

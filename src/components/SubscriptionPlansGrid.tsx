@@ -7,9 +7,10 @@ import type { SubscriptionPlanRecord } from "@/lib/types";
 
 interface SubscriptionPlansGridProps {
   plans: SubscriptionPlanRecord[];
+  hasUsedFreePlan?: boolean;
 }
 
-export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
+export function SubscriptionPlansGrid({ plans, hasUsedFreePlan = false }: SubscriptionPlansGridProps) {
   const [activatingPlanId, setActivatingPlanId] = useState<number | null>(null);
   const [filterType, setFilterType] = useState<"all" | "buyer" | "seller">("all");
 
@@ -147,24 +148,34 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
             </div>
 
             {isFree ? (
-              <button
-                type="button"
-                disabled={activatingPlanId === plan.id}
-                onClick={() => handleActivateFree(plan.id)}
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition-all cursor-pointer disabled:opacity-60"
-              >
-                {activatingPlanId === plan.id ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Activating Free Plan...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Get Started Free</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
+              hasUsedFreePlan ? (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 text-sm font-bold bg-slate-200 text-slate-500 border border-slate-300 cursor-not-allowed"
+                >
+                  <span>Already Free Plan Used</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={activatingPlanId === plan.id}
+                  onClick={() => handleActivateFree(plan.id)}
+                  className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {activatingPlanId === plan.id ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Activating Free Plan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Get Started Free</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              )
             ) : (
               <Link
                 href={`/checkout?planId=${plan.id}`}
