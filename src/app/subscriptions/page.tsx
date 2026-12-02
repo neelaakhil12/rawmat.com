@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Lock, Sparkles, Tag } from "lucide-react";
 import { getCmsMap, getCurrentSession, getSubscriptionPlans } from "@/lib/data";
 import { getDb, syncDbFromS3 } from "@/lib/db";
-import { BusinessSupportCards } from "@/components/BusinessSupportCards";
 import { SubscriptionPlansGrid } from "@/components/SubscriptionPlansGrid";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +21,7 @@ export default async function SubscriptionsPage({
   const resolvedParams = searchParams ? await searchParams : {};
   const isRequired = resolvedParams.required === "1";
   const plans = getSubscriptionPlans();
-  const { launchingOffer, businessSupport, contactSettings } = getCmsMap();
+  const { launchingOffer } = getCmsMap();
 
   const session = await getCurrentSession();
   let hasUsedFreePlan = false;
@@ -113,19 +112,6 @@ export default async function SubscriptionsPage({
       {/* Plans Grid */}
       <section>
         <SubscriptionPlansGrid plans={plans} hasUsedFreePlan={hasUsedFreePlan} activePlansMap={activePlansMap} />
-      </section>
-
-      {/* Paid Business Support Conditions */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
-        <h2 className="text-xl font-extrabold text-[#0a2458]">
-          Included Business Support Services (*Conditions Apply)
-        </h2>
-        <p className="text-sm text-slate-600 mt-1 mb-5">{contactSettings.conditionsApplyNote}</p>
-        <BusinessSupportCards
-          items={businessSupport}
-          mobile={contactSettings.mobile}
-          whatsapp={contactSettings.whatsapp}
-        />
       </section>
     </div>
   );

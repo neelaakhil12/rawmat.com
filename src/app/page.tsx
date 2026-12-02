@@ -34,7 +34,6 @@ import { HeroSection } from "@/components/HeroSection";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { ListingCard } from "@/components/ListingCard";
-import { BusinessSupportCards } from "@/components/BusinessSupportCards";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -443,42 +442,6 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* 8. Business Support Services (Paid Subscriber Benefits) */}
-      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-10">
-        <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-[#f4f8ff] to-[#ebf2ff] p-6 sm:p-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] text-white px-3 py-1 text-xs font-bold">
-                <Building2 className="h-3.5 w-3.5 text-orange-400" />
-                Business Support Services for Paid Subscribers
-              </span>
-              <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#0a2458]">
-                Advisory &amp; Statutory Filing Support
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Value-added business compliance assistance promoted through RAMART.{" "}
-                <strong className="text-[#0a2458]">Conditions Apply • Check with Customer Care ({cms.contactSettings.mobile}).</strong>
-              </p>
-            </div>
-            <Link
-              href="/subscriptions"
-              className="inline-flex items-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-5 py-2.5 text-sm font-bold shadow shrink-0"
-            >
-              <span>View Paid Plans</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <Reveal>
-            <BusinessSupportCards
-              items={cms.businessSupport}
-              mobile={cms.contactSettings.mobile}
-              whatsapp={cms.contactSettings.whatsapp}
-            />
-          </Reveal>
         </div>
       </section>
 
