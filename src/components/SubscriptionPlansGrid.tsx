@@ -11,6 +11,13 @@ interface SubscriptionPlansGridProps {
 
 export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
   const [activatingPlanId, setActivatingPlanId] = useState<number | null>(null);
+  const [filterType, setFilterType] = useState<"all" | "buyer" | "seller">("all");
+
+  const visiblePlans = plans.filter((p) => {
+    if (filterType === "buyer") return p.user_type === "buyer" || p.slug.startsWith("buyer-");
+    if (filterType === "seller") return p.user_type !== "buyer" && !p.slug.startsWith("buyer-");
+    return true;
+  });
 
   async function handleActivateFree(planId: number) {
     setActivatingPlanId(planId);
@@ -32,11 +39,33 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {plans.map((plan) => {
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {[
+          { id: "all", label: "All Plans" },
+          { id: "buyer", label: "Buyer Plans (1M / 3M / 6M / 12M)" },
+          { id: "seller", label: "Seller Plans (Listings + Buyer Access)" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilterType(tab.id as "all" | "buyer" | "seller")}
+            className={`rounded-full px-5 py-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              filterType === tab.id
+                ? "bg-[#0a2458] text-white shadow-md"
+                : "bg-white border border-slate-200 text-slate-700 hover:border-[#0a2458]"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {visiblePlans.map((plan) => {
         const isLaunch = plan.bonus_months > 0;
         const isFree = plan.price_inr === 0;
-        const isBuyerOnly = plan.user_type === "buyer" || plan.slug === "buyer-monthly-plan";
+        const isBuyerOnly = plan.user_type === "buyer" || plan.slug.startsWith("buyer-");
 
         let features: string[] = [];
         try {
@@ -152,6 +181,7 @@ export function SubscriptionPlansGrid({ plans }: SubscriptionPlansGridProps) {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

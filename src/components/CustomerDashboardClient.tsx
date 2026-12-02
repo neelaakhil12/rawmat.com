@@ -44,6 +44,7 @@ export function CustomerDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"overview" | "saved" | "requirements" | "enquiries" | "payments" | "refer">("overview");
   const [invoicePayment, setInvoicePayment] = useState<DashboardPayload["payments"][number] | null>(null);
+  const [notSellerModal, setNotSellerModal] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({ name: "", email: "", mobile: "", whatsapp: "" });
@@ -151,14 +152,19 @@ export function CustomerDashboardClient() {
             >
               {data.activeSubscription ? `Active: ${data.activeSubscription.plan_name}` : "Upgrade to Paid Plan"}
             </Link>
-            {data.vendor && (
-              <Link
-                href="/seller/dashboard"
-                className="mt-2 w-full inline-flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-4 py-2 text-xs font-bold text-white transition-all"
-              >
-                Switch to Seller Dashboard →
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (data.vendor) {
+                  router.push("/seller/dashboard");
+                } else {
+                  setNotSellerModal(true);
+                }
+              }}
+              className="mt-2 w-full inline-flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-4 py-2 text-xs font-bold text-white transition-all cursor-pointer"
+            >
+              Seller View →
+            </button>
           </div>
 
           {/* Sidebar Navigation */}
@@ -577,6 +583,45 @@ export function CustomerDashboardClient() {
             <button type="button" onClick={() => setInvoicePayment(null)} className="w-full rounded-xl border py-2 text-xs font-bold">
               Close
             </button>
+          </div>
+        </div>
+      )}
+
+      {notSellerModal && (
+        <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4" onClick={() => setNotSellerModal(false)}>
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setNotSellerModal(false)}
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-orange-100 flex items-center justify-center">
+              <ShieldCheck className="h-7 w-7 text-[#f97316]" />
+            </div>
+            <h3 className="text-xl font-black text-[#0a2458]">You Are Not a Seller Yet</h3>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Your account (<strong>{data.user.email}</strong>) is not registered as a Seller. Please sign up as a Seller to access the Seller Dashboard and list products.
+            </p>
+            <div className="flex flex-col gap-2 pt-1">
+              <Link
+                href="/seller/register"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white py-3 text-sm font-extrabold shadow"
+              >
+                <span>Sign Up as Seller</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setNotSellerModal(false)}
+                className="w-full rounded-full border border-slate-200 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

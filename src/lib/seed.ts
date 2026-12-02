@@ -535,6 +535,11 @@ function syncUpdatedMedia(db: ReturnType<typeof getDb>): void {
 }
 
 export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
+  const alreadySynced = db
+    .prepare(`SELECT value FROM site_content WHERE key = 'plans_v2_seeded'`)
+    .get() as { value: string } | undefined;
+  if (alreadySynced?.value === "1") return;
+
   const plans = [
     {
       name: "Free Plan",
@@ -554,13 +559,13 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
       sort_order: 1,
     },
     {
-      name: "Buyer Monthly Plan",
+      name: "Buyer 1 Month Plan",
       slug: "buyer-monthly-plan",
       duration_months: 1,
       bonus_months: 0,
       price_inr: 299,
       user_type: "buyer",
-      badge_text: "Buyer Monthly",
+      badge_text: "Buyer 1 Month",
       highlight_text: "1 Month Full Buyer Access • View Details & Contacts",
       features: JSON.stringify([
         "View Full Product & Specification Details",
@@ -570,6 +575,60 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
       ]),
       listing_allowance: 0,
       sort_order: 2,
+    },
+    {
+      name: "Buyer 3 Months Plan",
+      slug: "buyer-3-months",
+      duration_months: 3,
+      bonus_months: 0,
+      price_inr: 799,
+      user_type: "buyer",
+      badge_text: "Buyer 3 Months",
+      highlight_text: "3 Months Full Buyer Access • Save 11%",
+      features: JSON.stringify([
+        "3 Months Full Product & Specification Details",
+        "Unlock Verified Seller Contact Numbers & WhatsApp",
+        "View Nearby Sellers & Location Details",
+        "Post Unlimited Real-Time Buyer Requirements",
+      ]),
+      listing_allowance: 0,
+      sort_order: 3,
+    },
+    {
+      name: "Buyer 6 Months Plan",
+      slug: "buyer-6-months",
+      duration_months: 6,
+      bonus_months: 0,
+      price_inr: 1499,
+      user_type: "buyer",
+      badge_text: "Buyer 6 Months",
+      highlight_text: "6 Months Full Buyer Access • Save 16%",
+      features: JSON.stringify([
+        "6 Months Full Product & Specification Details",
+        "Unlock Verified Seller Contact Numbers & WhatsApp",
+        "View Nearby Sellers & Location Details",
+        "Priority Support & Unlimited Buyer Requirements",
+      ]),
+      listing_allowance: 0,
+      sort_order: 4,
+    },
+    {
+      name: "Buyer 12 Months Plan",
+      slug: "buyer-12-months",
+      duration_months: 12,
+      bonus_months: 0,
+      price_inr: 2699,
+      user_type: "buyer",
+      badge_text: "Buyer 12 Months",
+      highlight_text: "12 Months Full Buyer Access • Best Buyer Value",
+      features: JSON.stringify([
+        "12 Months Full Product & Specification Details",
+        "Unlock Verified Seller Contact Numbers & WhatsApp",
+        "View Nearby Sellers & Location Details",
+        "Priority Support & Unlimited Buyer Requirements",
+      ]),
+      listing_allowance: 0,
+      sort_order: 5,
     },
     {
       name: "3 Months Plan",
@@ -744,6 +803,11 @@ export function syncSubscriptionPlans(db: ReturnType<typeof getDb>): void {
       );
     }
   }
+
+  db.prepare(
+    `INSERT INTO site_content (key, value, updated_at) VALUES ('plans_v2_seeded', '1', datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value = '1', updated_at = datetime('now')`
+  ).run();
 }
 
 
