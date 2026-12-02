@@ -126,6 +126,14 @@ export function UnifiedSellerPageClient() {
   // Active dashboard tab for approved sellers
   const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "invoices" | "refer" | "profile">("overview");
   const [myPayments, setMyPayments] = useState<Array<InvoicePaymentInput & { id: number }>>([]);
+  const [activeSellerSub, setActiveSellerSub] = useState<{
+    plan_name: string;
+    price_inr: number;
+    listing_allowance: number;
+    starts_at: string;
+    ends_at: string;
+    status: string;
+  } | null>(null);
   const [invoicePayment, setInvoicePayment] = useState<(InvoicePaymentInput & { id: number }) | null>(null);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
   const [hasActiveSub, setHasActiveSub] = useState<boolean>(false);
@@ -281,6 +289,7 @@ export function UnifiedSellerPageClient() {
         const pd = await profRes.json();
         setMyEnquiries(pd.enquiries || []);
         setMyPayments(pd.payments || []);
+        setActiveSellerSub(pd.activeSubscription || null);
       }
     } catch {
       // Ignored
@@ -2620,7 +2629,78 @@ export function UnifiedSellerPageClient() {
       )}
 
       {activeTab === "invoices" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="space-y-6">
+          {/* Active Seller Subscription Card */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#0a2458]">Active Seller Subscription</h2>
+                <p className="text-xs text-slate-500">Your current seller plan status, validity &amp; listing allowance.</p>
+              </div>
+              <Link
+                href="/subscriptions"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors"
+              >
+                <span>Upgrade / Renew Plan</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {activeSellerSub ? (
+              <div className="rounded-2xl bg-gradient-to-r from-[#0a2458] to-[#123983] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Active Plan</span>
+                  </div>
+                  <h3 className="text-xl font-black text-white">{activeSellerSub.plan_name}</h3>
+                  <p className="text-xs text-blue-100">
+                    Valid until:{" "}
+                    <strong className="text-white">
+                      {new Date(activeSellerSub.ends_at).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </strong>
+                    {" • "}
+                    Listing Limit:{" "}
+                    <strong className="text-orange-300">
+                      {activeSellerSub.listing_allowance >= 9999
+                        ? "Unlimited Listings"
+                        : `${myListings.length} / ${activeSellerSub.listing_allowance} Listings Used`}
+                    </strong>
+                  </p>
+                </div>
+                <div className="sm:text-right shrink-0">
+                  <span className="text-[11px] text-blue-200 block">Plan Value</span>
+                  <span className="text-2xl font-black text-[#f97316]">
+                    {Number(activeSellerSub.price_inr || 0) === 0
+                      ? "Free"
+                      : `₹${Number(activeSellerSub.price_inr).toLocaleString("en-IN")}`}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-extrabold text-amber-900">No Active Seller Subscription</p>
+                  <p className="text-xs text-amber-700 mt-0.5">
+                    Activate a Seller Plan to publish listings and unlock direct buyer contacts.
+                  </p>
+                </div>
+                <Link
+                  href="/subscriptions"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] text-white px-4 py-2 text-xs font-bold shrink-0"
+                >
+                  <span>View Seller Plans</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-[#0a2458]">Seller Subscriptions & GST Invoices</h2>
@@ -2628,13 +2708,6 @@ export function UnifiedSellerPageClient() {
                 View your active seller subscription and download official RAMART GST Tax Invoices.
               </p>
             </div>
-            <Link
-              href="/subscriptions"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors"
-            >
-              <span>Upgrade / Renew Plan</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
 
           {myPayments.length === 0 ? (
@@ -2715,6 +2788,7 @@ export function UnifiedSellerPageClient() {
               </table>
             </div>
           )}
+          </div>
         </div>
       )}
 

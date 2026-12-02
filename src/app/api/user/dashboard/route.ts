@@ -59,10 +59,26 @@ export async function GET() {
     )
     .all(session.user.id);
 
+  const activeBuyerSub = db
+    .prepare(
+      `SELECT us.id, us.plan_id, sp.name as plan_name, sp.price_inr, sp.listing_allowance, sp.user_type,
+              us.starts_at, us.ends_at, us.status
+       FROM user_subscriptions us
+       JOIN subscription_plans sp ON sp.id = us.plan_id
+       WHERE us.user_id = ?
+         AND us.status = 'active'
+         AND datetime(us.ends_at) > datetime('now')
+         AND (sp.user_type = 'buyer' OR sp.slug LIKE 'buyer-%')
+       ORDER BY sp.price_inr DESC, us.id DESC LIMIT 1`
+    )
+    .get(session.user.id);
+
+  const resolvedUserSub = activeBuyerSub || (!session.vendor ? session.activeSubscription : null);
+
   return NextResponse.json({
     user: session.user,
     vendor: session.vendor,
-    activeSubscription: session.activeSubscription,
+    activeSubscription: resolvedUserSub,
     savedListings,
     requirements,
     enquiries,

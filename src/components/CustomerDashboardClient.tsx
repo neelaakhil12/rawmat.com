@@ -538,7 +538,46 @@ export function CustomerDashboardClient() {
           )}
 
           {tab === "payments" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-6 overflow-x-auto">
+            <div className="space-y-6">
+              {/* Active User Subscription Card */}
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-[#0a2458]">Active Subscription</h2>
+                    <p className="text-xs text-slate-500">Your current user/buyer subscription plan and validity.</p>
+                  </div>
+                  <Link
+                    href="/subscriptions"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors"
+                  >
+                    <span>{data.activeSubscription ? "Upgrade / Renew Plan" : "View Plans"}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                {data.activeSubscription ? (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-1">
+                      <p className="font-extrabold flex items-center gap-1.5">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <span>{data.activeSubscription.plan_name}</span>
+                        <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[10px] font-black uppercase">
+                          Active
+                        </span>
+                      </p>
+                      <p className="text-xs">
+                        Valid until: <strong>{new Date(data.activeSubscription.ends_at).toLocaleDateString("en-IN")}</strong>
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+                    <p className="font-bold">Free Tier Access</p>
+                    <p className="text-xs mt-0.5">No active paid user subscription. Upgrade to unlock full buyer benefits.</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 overflow-x-auto">
               {data.payments.length === 0 ? (
                 <p className="text-sm text-slate-600">No subscription payment records yet.</p>
               ) : (
@@ -598,6 +637,7 @@ export function CustomerDashboardClient() {
                   </tbody>
                 </table>
               )}
+              </div>
             </div>
           )}
 
