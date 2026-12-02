@@ -9,6 +9,7 @@ import {
   Bookmark,
   CheckCircle2,
   CreditCard,
+  Download,
   Edit3,
   FileText,
   Gift,
@@ -16,7 +17,6 @@ import {
   Mail,
   MessageSquare,
   Phone,
-  Printer,
   Save,
   Search,
   ShieldCheck,
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
 import { ReferAndWalletPanel } from "./ReferAndWalletPanel";
+import { downloadSubscriptionInvoicePdf } from "@/lib/invoicePdf";
 
 interface DashboardPayload {
   user: { id: number; name: string; email: string; mobile: string; whatsapp: string; role: string };
@@ -34,7 +35,20 @@ interface DashboardPayload {
   savedListings: Array<{ id: number; title: string; slug: string; category_slug: string; price_display: string; image_url: string; vendor_name: string }>;
   requirements: Array<{ id: number; title: string; category_slug: string; quantity: string; location: string; status: string; matched_vendors_count: number; created_at: string }>;
   enquiries: Array<{ id: number; listing_title: string; vendor_name: string; message: string; status: string; created_at: string }>;
-  payments: Array<{ id: number; order_id: string; plan_name: string; amount_inr: number; gst_amount_inr: number; status: string; invoice_number: string; created_at: string }>;
+  payments: Array<{
+    id: number;
+    order_id: string;
+    razorpay_payment_id?: string | null;
+    plan_name: string;
+    duration_months?: number | null;
+    bonus_months?: number | null;
+    amount_inr: number;
+    gst_amount_inr: number;
+    wallet_used_inr?: number | null;
+    status: string;
+    invoice_number: string;
+    created_at: string;
+  }>;
 }
 
 export function CustomerDashboardClient() {
@@ -44,7 +58,26 @@ export function CustomerDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"overview" | "saved" | "requirements" | "enquiries" | "payments" | "refer">("overview");
   const [invoicePayment, setInvoicePayment] = useState<DashboardPayload["payments"][number] | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
   const [notSellerModal, setNotSellerModal] = useState(false);
+
+  async function handleDownloadInvoice(p: DashboardPayload["payments"][number]) {
+    if (!data) return;
+    setDownloadingInvoiceId(p.id);
+    try {
+      await downloadSubscriptionInvoicePdf(p, {
+        name: data.user.name,
+        email: data.user.email,
+        mobile: data.user.mobile,
+        businessName: data.vendor?.business_name || null,
+      });
+      showToast("Invoice PDF downloaded!", "success");
+    } catch {
+      showToast("Could not generate invoice PDF. Please try again.", "error");
+    } finally {
+      setDownloadingInvoiceId(null);
+    }
+  }
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({ name: "", email: "", mobile: "", whatsapp: "" });
@@ -536,14 +569,25 @@ export function CustomerDashboardClient() {
                         </td>
                         <td className="py-3">
                           {p.invoice_number ? (
-                            <button
-                              type="button"
-                              onClick={() => setInvoicePayment(p)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#1652b8] hover:underline"
-                            >
-                              <Printer className="h-3.5 w-3.5" />
-                              {p.invoice_number}
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setInvoicePayment(p)}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#0a2458] hover:underline cursor-pointer"
+                              >
+                                <FileText className="h-3.5 w-3.5 text-[#f97316]" />
+                                {p.invoice_number}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadInvoice(p)}
+                                disabled={downloadingInvoiceId === p.id}
+                                className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[11px] font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                              >
+                                <Download className="h-3 w-3 text-[#f97316]" />
+                                {downloadingInvoiceId === p.id ? "..." : "Download"}
+                              </button>
+                            </div>
                           ) : (
                             "—"
                           )}
@@ -563,26 +607,116 @@ export function CustomerDashboardClient() {
 
       {invoicePayment && (
         <div className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-4" onClick={() => setInvoicePayment(null)}>
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center border-b pb-3">
-              <div>
-                <h3 className="font-extrabold text-[#0a2458]">RAMART GST Tax Invoice</h3>
-                <p className="text-xs text-slate-500">{invoicePayment.invoice_number}</p>
+          <div
+            className="bg-white rounded-3xl max-w-xl w-full p-2 shadow-2xl border-2 border-[#0a2458]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="rounded-2xl border border-[#f97316] overflow-hidden">
+              {/* Navy Header with RAMART Logo */}
+              <div className="bg-[#0a2458] px-5 py-4 flex items-center justify-between gap-3 border-b-2 border-[#f97316]">
+                <div className="flex items-center gap-3">
+                  <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-xs">
+                    <img src="/images/ramart-logo.png" alt="RAMART" className="h-7 w-auto object-contain" />
+                  </div>
+                  <div>
+                    <span className="inline-block rounded-full bg-[#f97316] text-white text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider">
+                      GST Tax Invoice
+                    </span>
+                    <p className="text-xs font-mono font-bold text-blue-100 mt-1">{invoicePayment.invoice_number}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadInvoice(invoicePayment)}
+                  disabled={downloadingInvoiceId === invoicePayment.id}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {downloadingInvoiceId === invoicePayment.id ? "Generating..." : "Download PDF"}
+                </button>
               </div>
-              <button type="button" onClick={() => window.print()} className="rounded-full bg-[#0a2458] text-white px-4 py-1.5 text-xs font-bold">
-                Print
-              </button>
+
+              {/* Invoice Body */}
+              <div className="p-5 space-y-4 bg-white">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-[#f97316]">Billed To</p>
+                    <p className="font-extrabold text-sm text-[#0a2458]">{data.user.name}</p>
+                    {data.vendor?.business_name && (
+                      <p className="text-slate-600 font-semibold">{data.vendor.business_name}</p>
+                    )}
+                    <p className="text-slate-600">Mobile: {data.user.mobile}</p>
+                    <p className="text-slate-600 truncate">Email: {data.user.email}</p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-[#f97316]">Invoice Details</p>
+                    <p className="text-slate-600">
+                      <span className="font-semibold text-slate-800">Date:</span>{" "}
+                      {new Date(invoicePayment.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                    </p>
+                    <p className="text-slate-600 font-mono text-[11px] truncate">
+                      <span className="font-sans font-semibold text-slate-800">Order:</span> {invoicePayment.order_id}
+                    </p>
+                    <p className="text-slate-600">
+                      <span className="font-semibold text-slate-800">Status:</span>{" "}
+                      <span className="inline-block rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black uppercase">
+                        {invoicePayment.status}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Subscription & Amount Breakdown */}
+                <div className="rounded-2xl border border-slate-200 overflow-hidden">
+                  <div className="bg-[#0a2458] text-white px-4 py-2 text-[11px] font-bold flex justify-between">
+                    <span>Subscription Plan</span>
+                    <span>Amount</span>
+                  </div>
+                  <div className="p-4 space-y-2 text-xs">
+                    <div className="flex justify-between items-start gap-2 pb-2 border-b border-slate-100">
+                      <div>
+                        <p className="font-extrabold text-[#0a2458] text-sm">{invoicePayment.plan_name}</p>
+                        <p className="text-slate-500 text-[11px]">
+                          Validity:{" "}
+                          {(Number(invoicePayment.duration_months) || 0) + (Number(invoicePayment.bonus_months) || 0) > 0
+                            ? `${(Number(invoicePayment.duration_months) || 0) + (Number(invoicePayment.bonus_months) || 0)} Month(s)`
+                            : "Active Term"}{" "}
+                          • RAMART Portal Access
+                        </p>
+                      </div>
+                      <span className="font-bold text-slate-900">
+                        ₹{Math.max(0, invoicePayment.amount_inr - invoicePayment.gst_amount_inr).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>GST (18% Included)</span>
+                      <span className="font-semibold text-slate-800">₹{invoicePayment.gst_amount_inr.toLocaleString("en-IN")}</span>
+                    </div>
+                    {Number(invoicePayment.wallet_used_inr || 0) > 0 && (
+                      <div className="flex justify-between text-emerald-700 font-semibold">
+                        <span>Wallet Credit Applied</span>
+                        <span>- ₹{Number(invoicePayment.wallet_used_inr).toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-black text-[#0a2458]">
+                      <span>Total Paid (Incl. 18% GST)</span>
+                      <span className="text-[#f97316]">₹{invoicePayment.amount_inr.toLocaleString("en-IN")}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <p className="text-[11px] text-slate-400">Sirrinidhi Enterprises • https://ramart.co.in</p>
+                  <button
+                    type="button"
+                    onClick={() => setInvoicePayment(null)}
+                    className="rounded-full border border-slate-200 px-5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             </div>
-            <div className="text-sm space-y-1.5">
-              <p><strong>Customer:</strong> {data.user.name} ({data.user.mobile})</p>
-              <p><strong>Plan:</strong> {invoicePayment.plan_name}</p>
-              <p><strong>Order ID:</strong> {invoicePayment.order_id}</p>
-              <p><strong>Total Paid (Incl. 18% GST):</strong> ₹{invoicePayment.amount_inr.toLocaleString("en-IN")}</p>
-              <p><strong>GST Component:</strong> ₹{invoicePayment.gst_amount_inr.toLocaleString("en-IN")}</p>
-            </div>
-            <button type="button" onClick={() => setInvoicePayment(null)} className="w-full rounded-xl border py-2 text-xs font-bold">
-              Close
-            </button>
           </div>
         </div>
       )}
