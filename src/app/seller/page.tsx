@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getCurrentSession } from "@/lib/data";
+import { syncDbFromS3 } from "@/lib/db";
 import { SellerLoginClient } from "@/components/SellerLoginClient";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +12,13 @@ export const metadata: Metadata = {
   description: "Sign in to your registered seller and vendor business account on RAMART.",
 };
 
-export default function SellerPage() {
+export default async function SellerPage() {
+  await syncDbFromS3(true);
+  const session = await getCurrentSession();
+  if (session?.vendor || session?.user?.role === "vendor") {
+    redirect("/seller/dashboard");
+  }
+
   return (
     <Suspense
       fallback={

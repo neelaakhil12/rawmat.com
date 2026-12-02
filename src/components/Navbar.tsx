@@ -259,21 +259,16 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 onToggle={(open) => setOpenDropdown(open ? "shop" : null)}
               />
 
-              <NavDropdown
-                label="Sell"
-                href="/seller"
-                active={pathname.startsWith("/vendor") || pathname.startsWith("/seller")}
-                items={
-                  session.user?.role === "vendor"
-                    ? [
-                        { label: "Seller Dashboard", href: "/seller/dashboard" },
-                        { label: "Seller Registration", href: "/seller/register" },
-                      ]
-                    : SELL_LINKS
-                }
-                isOpen={openDropdown === "sell"}
-                onToggle={(open) => setOpenDropdown(open ? "sell" : null)}
-              />
+              <Link
+                href={session.user?.role === "vendor" ? "/seller/dashboard" : "/seller"}
+                className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all ${
+                  pathname.startsWith("/vendor") || pathname.startsWith("/seller")
+                    ? "bg-[#0a2458] text-white"
+                    : "text-slate-700 hover:text-[#0a2458] hover:bg-slate-100"
+                }`}
+              >
+                Sell
+              </Link>
 
               <NavDropdown
                 label="Products"
@@ -429,7 +424,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 items={[
                   { label: "Home", href: "/" },
                   { label: "Shop (All Products, Industry, Services)", href: "/products" },
-                  { label: "Sell on RAMART", href: "/vendor/register" },
+                  { label: "Sell on RAMART", href: session.user?.role === "vendor" ? "/seller/dashboard" : "/seller" },
                   { label: "Real-Time Requirements", href: "/requirements" },
                   { label: "Subscription Plans & Offers", href: "/subscriptions" },
                   { label: "Gallery", href: "/gallery" },
