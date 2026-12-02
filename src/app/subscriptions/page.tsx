@@ -26,6 +26,7 @@ export default async function SubscriptionsPage({
 
   const session = await getCurrentSession();
   let hasUsedFreePlan = false;
+  const activePlansMap: Record<number, { endsAt: string }> = {};
   if (session?.user) {
     const db = getDb();
     const usedFreeRow = db
@@ -43,6 +44,25 @@ export default async function SubscriptionsPage({
         .get(session.vendor.id) as { cnt: number } | undefined;
       if ((cntRow?.cnt || 0) >= 2) {
         hasUsedFreePlan = true;
+      }
+    }
+
+    const activeRows = db
+      .prepare(
+        `SELECT us.plan_id, us.ends_at
+         FROM user_subscriptions us
+         JOIN subscription_plans sp ON sp.id = us.plan_id
+         WHERE us.user_id = ?
+           AND us.status = 'active'
+           AND datetime(us.ends_at) > datetime('now')
+           AND sp.price_inr > 0
+         ORDER BY us.id DESC`
+      )
+      .all(session.user.id) as Array<{ plan_id: number; ends_at: string }>;
+
+    for (const row of activeRows) {
+      if (!activePlansMap[row.plan_id]) {
+        activePlansMap[row.plan_id] = { endsAt: row.ends_at };
       }
     }
   }
@@ -92,7 +112,7 @@ export default async function SubscriptionsPage({
 
       {/* Plans Grid */}
       <section>
-        <SubscriptionPlansGrid plans={plans} hasUsedFreePlan={hasUsedFreePlan} />
+        <SubscriptionPlansGrid plans={plans} hasUsedFreePlan={hasUsedFreePlan} activePlansMap={activePlansMap} />
       </section>
 
       {/* Paid Business Support Conditions */}

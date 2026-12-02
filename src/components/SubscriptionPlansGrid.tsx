@@ -8,9 +8,14 @@ import type { SubscriptionPlanRecord } from "@/lib/types";
 interface SubscriptionPlansGridProps {
   plans: SubscriptionPlanRecord[];
   hasUsedFreePlan?: boolean;
+  activePlansMap?: Record<number, { endsAt: string }>;
 }
 
-export function SubscriptionPlansGrid({ plans, hasUsedFreePlan = false }: SubscriptionPlansGridProps) {
+export function SubscriptionPlansGrid({
+  plans,
+  hasUsedFreePlan = false,
+  activePlansMap = {},
+}: SubscriptionPlansGridProps) {
   const [activatingPlanId, setActivatingPlanId] = useState<number | null>(null);
   const [filterType, setFilterType] = useState<"all" | "buyer" | "seller">("all");
 
@@ -67,6 +72,7 @@ export function SubscriptionPlansGrid({ plans, hasUsedFreePlan = false }: Subscr
         const isLaunch = plan.bonus_months > 0;
         const isFree = plan.price_inr === 0;
         const isBuyerOnly = plan.user_type === "buyer" || plan.slug.startsWith("buyer-");
+        const activeInfo = activePlansMap[plan.id];
 
         let features: string[] = [];
         try {
@@ -176,6 +182,25 @@ export function SubscriptionPlansGrid({ plans, hasUsedFreePlan = false }: Subscr
                   )}
                 </button>
               )
+            ) : activeInfo ? (
+              <div className="mt-6 space-y-1.5">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 text-sm font-extrabold bg-emerald-600 text-white shadow cursor-default"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Active Now</span>
+                </button>
+                <p className={`text-[11px] text-center font-semibold ${isLaunch ? "text-emerald-300" : "text-emerald-700"}`}>
+                  Valid till{" "}
+                  {new Date(activeInfo.endsAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
             ) : (
               <Link
                 href={`/checkout?planId=${plan.id}`}
