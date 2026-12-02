@@ -12,10 +12,19 @@ import {
   Gift,
   MessageCircle,
   QrCode,
-  Share2,
   Store,
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
 
 export function PromoteClient({
   isAuthenticated,
@@ -28,6 +37,7 @@ export function PromoteClient({
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [sellerRegisterUrl, setSellerRegisterUrl] = useState("https://ramart.co.in/seller/register");
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadingPng, setDownloadingPng] = useState(false);
 
   useEffect(() => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://ramart.co.in";
@@ -37,7 +47,7 @@ export function PromoteClient({
     setSellerRegisterUrl(targetUrl);
 
     QRCode.toDataURL(targetUrl, {
-      width: 480,
+      width: 520,
       margin: 2,
       color: { dark: "#0a2458", light: "#ffffff" },
     })
@@ -45,84 +55,228 @@ export function PromoteClient({
       .catch(() => {});
   }, [userReferralCode]);
 
-  function handleDownloadPdf() {
+  async function handleDownloadPdf() {
     if (!qrDataUrl) return;
     setDownloadingPdf(true);
     try {
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-      // Navy Header Band
-      doc.setFillColor(10, 36, 88);
-      doc.rect(0, 0, 210, 42, "F");
+      // Outer Website Theme Double Border (Navy + Orange)
+      doc.setFillColor(248, 250, 252);
+      doc.rect(0, 0, 210, 297, "F");
 
+      doc.setDrawColor(10, 36, 88); // #0a2458 Deep Navy
+      doc.setLineWidth(2.4);
+      doc.roundedRect(8, 8, 194, 281, 6, 6, "S");
+
+      doc.setDrawColor(249, 115, 22); // #f97316 Vibrant Orange
+      doc.setLineWidth(0.9);
+      doc.roundedRect(11.5, 11.5, 187, 274, 4, 4, "S");
+
+      // Top Navy Header Band
+      doc.setFillColor(10, 36, 88);
+      doc.roundedRect(14, 14, 182, 48, 3, 3, "F");
+
+      // White Logo Card inside Header
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(60, 19, 90, 26, 4, 4, "F");
+
+      try {
+        const logoImg = await loadImage("/images/ramart-logo.png");
+        const canvas = document.createElement("canvas");
+        canvas.width = logoImg.naturalWidth || 400;
+        canvas.height = logoImg.naturalHeight || 120;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(logoImg, 0, 0);
+          const logoDataUrl = canvas.toDataURL("image/png");
+          const aspect = (logoImg.naturalWidth || 400) / (logoImg.naturalHeight || 120);
+          const drawH = 20;
+          const drawW = Math.min(80, drawH * aspect);
+          doc.addImage(logoDataUrl, "PNG", 105 - drawW / 2, 22, drawW, drawH);
+        }
+      } catch {
+        doc.setTextColor(10, 36, 88);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(22);
+        doc.text("RAMART", 105, 35, { align: "center" });
+      }
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(253, 186, 116);
+      doc.text("ONLINE REAL-TIME B2B, B2C, C2C & D2C INDUSTRIAL PORTAL", 105, 55, { align: "center" });
+
+      // Orange Pill Badge
+      doc.setFillColor(249, 115, 22);
+      doc.roundedRect(62, 70, 86, 9, 4.5, 4.5, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(26);
-      doc.text("RAMART", 105, 20, { align: "center" });
+      doc.setFontSize(9.5);
+      doc.text("OFFICIAL SELLER REGISTRATION", 105, 76, { align: "center" });
 
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      doc.setTextColor(253, 186, 116);
-      doc.text("Online Real-Time B2B, B2C, C2C & D2C Industrial Marketplace", 105, 30, { align: "center" });
-
-      // Title
+      // Headline & Subtitle
       doc.setTextColor(10, 36, 88);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(20);
-      doc.text("Scan QR Code to Register as a Seller", 105, 62, { align: "center" });
+      doc.setFontSize(21);
+      doc.text("Scan QR Code to Register as a Seller", 105, 92, { align: "center" });
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(11);
       doc.setTextColor(71, 85, 105);
       doc.text(
-        "List your industrial products, machinery, or services and connect directly with verified buyers.",
+        "List your products, machinery, or services and connect directly with verified buyers across India.",
         105,
-        72,
+        101,
         { align: "center" }
       );
 
-      // QR Frame
-      doc.setDrawColor(249, 115, 22);
-      doc.setLineWidth(1.2);
-      doc.roundedRect(50, 84, 110, 110, 6, 6, "S");
+      // Branded Double-Bordered QR Card
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(10, 36, 88);
+      doc.setLineWidth(1.6);
+      doc.roundedRect(46, 112, 118, 118, 8, 8, "FD");
 
-      doc.addImage(qrDataUrl, "PNG", 57, 91, 96, 96);
+      doc.setDrawColor(249, 115, 22);
+      doc.setLineWidth(1.0);
+      doc.roundedRect(50, 116, 110, 110, 6, 6, "S");
+
+      doc.addImage(qrDataUrl, "PNG", 55, 121, 100, 100);
 
       if (userReferralCode) {
+        doc.setFillColor(255, 247, 237);
+        doc.setDrawColor(249, 115, 22);
+        doc.setLineWidth(0.6);
+        doc.roundedRect(63, 237, 84, 11, 5.5, 5.5, "FD");
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(249, 115, 22);
-        doc.text(`Referral Code: ${userReferralCode}`, 105, 208, { align: "center" });
+        doc.setFontSize(11);
+        doc.setTextColor(234, 88, 12);
+        doc.text(`Referral Code: ${userReferralCode}`, 105, 244.2, { align: "center" });
       }
 
-      // Direct URL
+      // Direct Link
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(22, 82, 184);
-      doc.text(sellerRegisterUrl, 105, 222, { align: "center" });
+      doc.text(sellerRegisterUrl, 105, 257, { align: "center" });
 
-      // Footer
-      doc.setDrawColor(226, 232, 240);
-      doc.line(20, 258, 190, 258);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(100, 116, 139);
-      doc.text("Operated by Sirrinidhi Enterprises • https://ramart.co.in", 105, 268, { align: "center" });
+      // Bottom Navy Footer Strip
+      doc.setFillColor(10, 36, 88);
+      doc.roundedRect(14, 267, 182, 16, 3, 3, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Operated by Sirrinidhi Enterprises  •  https://ramart.co.in", 105, 277, { align: "center" });
 
       doc.save("RAMART-Seller-Registration-QR.pdf");
-      showToast("PDF downloaded! Share it with sellers to scan & register.", "success");
+      showToast("Branded PDF downloaded! Share it with sellers to scan & register.", "success");
     } finally {
       setDownloadingPdf(false);
     }
   }
 
-  function handleDownloadPng() {
+  async function handleDownloadPng() {
     if (!qrDataUrl) return;
-    const a = document.createElement("a");
-    a.href = qrDataUrl;
-    a.download = "RAMART-Seller-Registration-QR.png";
-    a.click();
-    showToast("QR image downloaded!", "success");
+    setDownloadingPng(true);
+    try {
+      const canvas = document.createElement("canvas");
+      const W = 800;
+      const H = 1040;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // Background
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Navy Border
+      ctx.strokeStyle = "#0a2458";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      // Inner Orange Border
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      // Top Navy Header
+      ctx.fillStyle = "#0a2458";
+      ctx.fillRect(42, 42, W - 84, 175);
+
+      // White Logo Box
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 170, 60, 340, 96, 16);
+      ctx.fill();
+
+      try {
+        const logoImg = await loadImage("/images/ramart-logo.png");
+        const aspect = (logoImg.naturalWidth || 400) / (logoImg.naturalHeight || 120);
+        const drawH = 74;
+        const drawW = Math.min(300, drawH * aspect);
+        ctx.drawImage(logoImg, W / 2 - drawW / 2, 71, drawW, drawH);
+      } catch {
+        ctx.fillStyle = "#0a2458";
+        ctx.font = "bold 44px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("RAMART", W / 2, 122);
+      }
+
+      ctx.fillStyle = "#fdba74";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ONLINE REAL-TIME B2B, B2C, C2C & D2C PORTAL", W / 2, 194);
+
+      // Title
+      ctx.fillStyle = "#0a2458";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("Scan QR to Register as a Seller", W / 2, 275);
+
+      // QR Outer Navy + Orange Box
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0a2458";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 230, 315, 460, 460, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 216, 329, 432, 432, 18);
+      ctx.stroke();
+
+      const qrImg = await loadImage(qrDataUrl);
+      ctx.drawImage(qrImg, W / 2 - 195, 350, 390, 390);
+
+      if (userReferralCode) {
+        ctx.fillStyle = "#ea580c";
+        ctx.font = "bold 24px monospace";
+        ctx.fillText(`Referral Code: ${userReferralCode}`, W / 2, 825);
+      }
+
+      ctx.fillStyle = "#1652b8";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(sellerRegisterUrl, W / 2, 875);
+
+      // Bottom Navy Bar
+      ctx.fillStyle = "#0a2458";
+      ctx.fillRect(42, 920, W - 84, 78);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("Operated by Sirrinidhi Enterprises • https://ramart.co.in", W / 2, 966);
+
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "RAMART-Seller-Registration-QR.png";
+      a.click();
+      showToast("Branded QR image downloaded!", "success");
+    } finally {
+      setDownloadingPng(false);
+    }
   }
 
   function handleCopyLink() {
@@ -137,19 +291,28 @@ export function PromoteClient({
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       {/* Main QR Flyer Card */}
-      <div className="rounded-3xl bg-white border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        {/* Left: QR Code Preview */}
-        <div className="md:col-span-5 bg-gradient-to-br from-[#0a2458] to-[#123983] p-8 text-white flex flex-col items-center justify-center text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider mb-4">
+      <div className="rounded-3xl bg-white border-2 border-[#0a2458]/20 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        {/* Left: Branded QR Code Preview */}
+        <div className="md:col-span-5 bg-gradient-to-br from-[#0a2458] to-[#123983] p-7 text-white flex flex-col items-center justify-center text-center border-b-4 md:border-b-0 md:border-r-4 border-[#f97316]">
+          {/* Official RAMART Logo Card */}
+          <div className="rounded-2xl bg-white px-5 py-2.5 shadow-lg border-2 border-[#f97316] mb-4">
+            <img
+              src="/images/ramart-logo.png"
+              alt="RAMART Logo"
+              className="h-10 w-auto object-contain mx-auto"
+            />
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider mb-3">
             <Store className="h-3.5 w-3.5" />
             Seller Onboarding QR
           </span>
 
-          <div className="rounded-2xl bg-white p-4 shadow-2xl border-4 border-orange-400/80">
+          <div className="rounded-2xl bg-white p-3.5 shadow-2xl border-4 border-[#f97316] ring-2 ring-white/40">
             {qrDataUrl ? (
-              <img src={qrDataUrl} alt="Seller Registration QR Code" className="w-52 h-52 object-contain" />
+              <img src={qrDataUrl} alt="Seller Registration QR Code" className="w-48 h-48 object-contain" />
             ) : (
-              <div className="w-52 h-52 flex items-center justify-center">
+              <div className="w-48 h-48 flex items-center justify-center">
                 <QrCode className="w-24 h-24 text-slate-300" />
               </div>
             )}
@@ -172,8 +335,9 @@ export function PromoteClient({
               Download &amp; Share Seller Registration QR
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Anyone visiting RAMART can download this Seller Registration QR Code as a ready-to-share{" "}
-              <strong>PDF</strong> or <strong>Image</strong>. Share it with manufacturers, suppliers, or service providers — when they scan it, they are taken straight to the Seller Registration page!
+              Anyone visiting RAMART can download this branded Seller Registration QR Code (with the{" "}
+              <strong>RAMART Logo</strong> and official website border) as a{" "}
+              <strong>PDF</strong> or <strong>PNG Image</strong>. Share it with manufacturers, suppliers, or service providers — when they scan it, they go straight to Seller Registration!
             </p>
 
             <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-2">
@@ -197,18 +361,18 @@ export function PromoteClient({
               className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-60 text-white py-3.5 px-6 text-sm font-extrabold shadow-lg transition-all cursor-pointer"
             >
               <FileDown className="h-5 w-5" />
-              <span>{downloadingPdf ? "Generating PDF..." : "Download QR Code as PDF"}</span>
+              <span>{downloadingPdf ? "Generating Branded PDF..." : "Download Branded QR as PDF"}</span>
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                disabled={!qrDataUrl}
+                disabled={!qrDataUrl || downloadingPng}
                 onClick={handleDownloadPng}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0a2458] py-2.5 px-4 text-xs font-extrabold transition-colors cursor-pointer"
               >
                 <Download className="h-4 w-4 text-[#1652b8]" />
-                <span>Download QR (PNG)</span>
+                <span>{downloadingPng ? "Generating..." : "Download QR (PNG)"}</span>
               </button>
               <a
                 href={shareWhatsAppHref}
