@@ -225,7 +225,6 @@ const NAV_ITEMS = [
   { id: "reports", label: "Reports & Exports", icon: Download, group: "Analytics" },
   { id: "audit_logs", label: "Audit Logs", icon: FileSpreadsheet, group: "Analytics" },
   { id: "gallery", label: "Gallery", icon: ImageIcon, group: "CMS" },
-  { id: "about", label: "About Us", icon: Info, group: "CMS" },
   { id: "content", label: "HOME PAGE SLIDES", icon: Globe, group: "CMS" },
   { id: "withdrawals", label: "Notifications & Withdrawals", icon: Bell, group: "Operations" },
   { id: "referrals", label: "Promote / Referrals", icon: BarChart3, group: "Operations" },
@@ -2992,15 +2991,6 @@ export function AdminDashboardClient() {
           {/* TAB 13: CMS PANELS */}
           {activeTab === "gallery" && (
             <AdminGalleryPanel gallery={data.gallery} onRefresh={loadOverview} />
-          )}
-
-          {activeTab === "about" && (
-            <AdminCmsEditor
-              title="About Us Content Management"
-              cmsKey="about_content"
-              initialValue={data.cms.aboutContent}
-              onSaved={loadOverview}
-            />
           )}
 
           {activeTab === "content" && (
