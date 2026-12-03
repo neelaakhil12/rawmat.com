@@ -226,7 +226,7 @@ const NAV_ITEMS = [
   { id: "audit_logs", label: "Audit Logs", icon: FileSpreadsheet, group: "Analytics" },
   { id: "gallery", label: "Gallery", icon: ImageIcon, group: "CMS" },
   { id: "about", label: "About Us", icon: Info, group: "CMS" },
-  { id: "content", label: "Website Content", icon: Globe, group: "CMS" },
+  { id: "content", label: "HOME PAGE SLIDES", icon: Globe, group: "CMS" },
   { id: "whatsapp", label: "WhatsApp Alerts", icon: MessageCircle, group: "Operations" },
   { id: "withdrawals", label: "Notifications & Withdrawals", icon: Bell, group: "Operations" },
   { id: "referrals", label: "Promote / Referrals", icon: BarChart3, group: "Operations" },
@@ -959,7 +959,7 @@ export function AdminDashboardClient() {
               { id: "machineries", label: "Industry" },
               { id: "services", label: "Services" },
               { id: "vendors", label: "Sellers", badge: data.kpi?.pendingVendors },
-              { id: "content", label: "Hero CMS" },
+              { id: "content", label: "HOME PAGE SLIDES" },
               { id: "gallery", label: "Gallery" },
               { id: "settings", label: "Settings" },
             ] as const
@@ -968,8 +968,8 @@ export function AdminDashboardClient() {
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 shadow-sm ${activeTab === item.id
-                  ? "bg-[#f97316] text-white shadow-orange-500/20"
-                  : "bg-white text-slate-700 border border-slate-200"
+                ? "bg-[#f97316] text-white shadow-orange-500/20"
+                : "bg-white text-slate-700 border border-slate-200"
                 }`}
             >
               <span>{item.label}</span>
@@ -999,8 +999,8 @@ export function AdminDashboardClient() {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-left transition-colors ${activeTab === item.id
-                    ? "bg-[#f97316] text-white shadow font-bold"
-                    : "text-blue-100 hover:bg-white/10"
+                  ? "bg-[#f97316] text-white shadow font-bold"
+                  : "text-blue-100 hover:bg-white/10"
                   }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -1033,33 +1033,33 @@ export function AdminDashboardClient() {
 
             {/* Date Range Filter Buttons: Shown ONLY on Subscription Payment tab */}
             {activeTab === "payments" && (
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-semibold overflow-x-auto max-w-full">
-              <span className="text-slate-400 pl-2 pr-1 flex items-center gap-1 text-[11px]">
-                <Calendar className="h-3.5 w-3.5" />
-                <span>Filter:</span>
-              </span>
-              {(
-                [
-                  { id: "all", label: "All Time" },
-                  { id: "today", label: "Today" },
-                  { id: "yesterday", label: "Yesterday" },
-                  { id: "7d", label: "7 Days" },
-                  { id: "30d", label: "30 Days" },
-                  { id: "month", label: "This Month" },
-                ] as const
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => setDateFilter(f.id)}
-                  className={`rounded-xl px-2.5 py-1 text-xs transition-colors whitespace-nowrap ${dateFilter === f.id
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-semibold overflow-x-auto max-w-full">
+                <span className="text-slate-400 pl-2 pr-1 flex items-center gap-1 text-[11px]">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Filter:</span>
+                </span>
+                {(
+                  [
+                    { id: "all", label: "All Time" },
+                    { id: "today", label: "Today" },
+                    { id: "yesterday", label: "Yesterday" },
+                    { id: "7d", label: "7 Days" },
+                    { id: "30d", label: "30 Days" },
+                    { id: "month", label: "This Month" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setDateFilter(f.id)}
+                    className={`rounded-xl px-2.5 py-1 text-xs transition-colors whitespace-nowrap ${dateFilter === f.id
                       ? "bg-[#0a2458] text-white shadow"
                       : "text-slate-600 hover:text-slate-900"
-                    }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+                      }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
@@ -1119,10 +1119,10 @@ export function AdminDashboardClient() {
                         <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${b.type === "product"
-                                ? "bg-[#0a2458]"
-                                : b.type === "machinery"
-                                  ? "bg-[#1652b8]"
-                                  : "bg-[#f97316]"
+                              ? "bg-[#0a2458]"
+                              : b.type === "machinery"
+                                ? "bg-[#1652b8]"
+                                : "bg-[#f97316]"
                               }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -1182,8 +1182,8 @@ export function AdminDashboardClient() {
                           key={st.id}
                           onClick={() => setSellerStatusFilter(st.id)}
                           className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${sellerStatusFilter === st.id
-                              ? "bg-[#0a2458] text-white shadow-sm"
-                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-[#0a2458] text-white shadow-sm"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                             }`}
                         >
                           {st.label}
@@ -1232,12 +1232,12 @@ export function AdminDashboardClient() {
                           </div>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase shrink-0 ${v.verification_status === "approved"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : v.verification_status === "rejected"
-                                  ? "bg-rose-100 text-rose-800"
-                                  : v.verification_status === "suspended"
-                                    ? "bg-slate-200 text-slate-700"
-                                    : "bg-amber-100 text-amber-800"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : v.verification_status === "rejected"
+                                ? "bg-rose-100 text-rose-800"
+                                : v.verification_status === "suspended"
+                                  ? "bg-slate-200 text-slate-700"
+                                  : "bg-amber-100 text-amber-800"
                               }`}
                           >
                             {v.verification_status === "suspended" ? "Deactivated" : v.verification_status}
@@ -1458,12 +1458,12 @@ export function AdminDashboardClient() {
                             <td className="p-3">
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${v.verification_status === "approved"
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : v.verification_status === "rejected"
-                                      ? "bg-rose-100 text-rose-800"
-                                      : v.verification_status === "suspended"
-                                        ? "bg-slate-200 text-slate-700"
-                                        : "bg-amber-100 text-amber-800"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : v.verification_status === "rejected"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : v.verification_status === "suspended"
+                                      ? "bg-slate-200 text-slate-700"
+                                      : "bg-amber-100 text-amber-800"
                                   }`}
                               >
                                 {v.verification_status === "suspended" ? "Deactivated" : v.verification_status}
@@ -1730,10 +1730,10 @@ export function AdminDashboardClient() {
                           value={newCatName}
                           onChange={(e) => setNewCatName(e.target.value)}
                           placeholder={`e.g. ${listingTypeFilter === "product"
-                              ? "Rubber Products, Plastic Materials"
-                              : listingTypeFilter === "machinery"
-                                ? "Rubber Industry, Turnkey Plants"
-                                : "Logistics Services, AMC Services"
+                            ? "Rubber Products, Plastic Materials"
+                            : listingTypeFilter === "machinery"
+                              ? "Rubber Industry, Turnkey Plants"
+                              : "Logistics Services, AMC Services"
                             }`}
                           className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:border-[#0a2458] focus:outline-none"
                         />
@@ -2198,10 +2198,10 @@ export function AdminDashboardClient() {
                         <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${l.status === "approved"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : l.status === "rejected"
-                                  ? "bg-rose-100 text-rose-800"
-                                  : "bg-amber-100 text-amber-800"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : l.status === "rejected"
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-amber-100 text-amber-800"
                               }`}
                           >
                             {l.status}
@@ -2209,8 +2209,8 @@ export function AdminDashboardClient() {
                           <button
                             onClick={() => updateListing(l.id, { is_published: !l.is_published })}
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${l.is_published
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
-                                : "bg-slate-100 text-slate-500"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
+                              : "bg-slate-100 text-slate-500"
                               }`}
                           >
                             {l.is_published ? "Published" : "Draft"}
@@ -2300,10 +2300,10 @@ export function AdminDashboardClient() {
                             <td className="p-3">
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${l.status === "approved"
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : l.status === "rejected"
-                                      ? "bg-rose-100 text-rose-800"
-                                      : "bg-amber-100 text-amber-800"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : l.status === "rejected"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-amber-100 text-amber-800"
                                   }`}
                               >
                                 {l.status}
@@ -2313,8 +2313,8 @@ export function AdminDashboardClient() {
                               <button
                                 onClick={() => updateListing(l.id, { is_published: !l.is_published })}
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase transition-colors ${l.is_published
-                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
-                                    : "bg-slate-100 text-slate-500 border border-slate-300"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
+                                  : "bg-slate-100 text-slate-500 border border-slate-300"
                                   }`}
                               >
                                 {l.is_published ? "Published" : "Draft"}
@@ -2501,10 +2501,10 @@ export function AdminDashboardClient() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span
                           className={`rounded-full text-[10px] font-extrabold uppercase px-2.5 py-0.5 ${r.status === "open"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : r.status === "matched"
-                                ? "bg-blue-100 text-blue-800"
-                                : "bg-slate-200 text-slate-700"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : r.status === "matched"
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-slate-200 text-slate-700"
                             }`}
                         >
                           {r.status}
@@ -2580,10 +2580,10 @@ export function AdminDashboardClient() {
                           )}
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${e.status === "new"
-                                ? "bg-amber-100 text-amber-800"
-                                : e.status === "contacted"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-emerald-100 text-emerald-800"
+                              ? "bg-amber-100 text-amber-800"
+                              : e.status === "contacted"
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-emerald-100 text-emerald-800"
                               }`}
                           >
                             {e.status || "new"}
@@ -2678,66 +2678,65 @@ export function AdminDashboardClient() {
               matchesDateFilter(p.created_at, dateFilter)
             );
             return (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
-              <table className="w-full text-xs text-left min-w-[600px]">
-                <thead className="bg-slate-50 uppercase font-bold border-b">
-                  <tr>
-                    <th className="p-3">User</th>
-                    <th className="p-3">Plan</th>
-                    <th className="p-3">Amount (Incl. GST)</th>
-                    <th className="p-3">Order ID</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Invoice</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPayments.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
+                <table className="w-full text-xs text-left min-w-[600px]">
+                  <thead className="bg-slate-50 uppercase font-bold border-b">
                     <tr>
-                      <td colSpan={6} className="p-8 text-center text-slate-500">
-                        No subscription payments found for the selected date filter.
-                      </td>
+                      <th className="p-3">User</th>
+                      <th className="p-3">Plan</th>
+                      <th className="p-3">Amount (Incl. GST)</th>
+                      <th className="p-3">Order ID</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3">Invoice</th>
                     </tr>
-                  ) : (
-                    filteredPayments.map((p) => (
-                    <tr key={p.id} className="border-b hover:bg-slate-50">
-                      <td className="p-3 font-semibold text-[#0a2458]">{p.user_name}</td>
-                      <td className="p-3">{p.plan_name}</td>
-                      <td className="p-3 font-bold text-emerald-700">₹{p.amount_inr.toLocaleString("en-IN")}</td>
-                      <td className="p-3 font-mono text-slate-500">{p.order_id}</td>
-                      <td className="p-3">
-                        <span
-                          className={`rounded-full text-[10px] font-extrabold uppercase px-2 py-0.5 ${
-                            p.status === "paid"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : p.status === "cancelled" || p.status === "failed"
-                              ? "bg-rose-100 text-rose-800"
-                              : "bg-amber-100 text-amber-800"
-                          }`}
-                        >
-                          {p.status}
-                        </span>
-                      </td>
-                      <td className="p-3">
-                        {p.invoice_number ? (
-                          <button
-                            type="button"
-                            onClick={() => setViewingInvoice(p)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer"
-                            title={`View Invoice ${p.invoice_number}`}
-                          >
-                            <Eye className="h-3.5 w-3.5 text-[#f97316]" />
-                            <span>Invoice</span>
-                          </button>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </td>
-                    </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {filteredPayments.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-slate-500">
+                          No subscription payments found for the selected date filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredPayments.map((p) => (
+                        <tr key={p.id} className="border-b hover:bg-slate-50">
+                          <td className="p-3 font-semibold text-[#0a2458]">{p.user_name}</td>
+                          <td className="p-3">{p.plan_name}</td>
+                          <td className="p-3 font-bold text-emerald-700">₹{p.amount_inr.toLocaleString("en-IN")}</td>
+                          <td className="p-3 font-mono text-slate-500">{p.order_id}</td>
+                          <td className="p-3">
+                            <span
+                              className={`rounded-full text-[10px] font-extrabold uppercase px-2 py-0.5 ${p.status === "paid"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : p.status === "cancelled" || p.status === "failed"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-amber-100 text-amber-800"
+                                }`}
+                            >
+                              {p.status}
+                            </span>
+                          </td>
+                          <td className="p-3">
+                            {p.invoice_number ? (
+                              <button
+                                type="button"
+                                onClick={() => setViewingInvoice(p)}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer"
+                                title={`View Invoice ${p.invoice_number}`}
+                              >
+                                <Eye className="h-3.5 w-3.5 text-[#f97316]" />
+                                <span>Invoice</span>
+                              </button>
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             );
           })()}
 
@@ -3007,7 +3006,7 @@ export function AdminDashboardClient() {
 
           {activeTab === "content" && (
             <AdminCmsEditor
-              title="Homepage Hero Slides CMS"
+              title="HOME PAGE SLIDES"
               cmsKey="hero_slides"
               initialValue={data.cms.heroSlides}
               onSaved={loadOverview}
@@ -3066,10 +3065,10 @@ export function AdminDashboardClient() {
                             </span>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${w.status === "paid"
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : w.status === "rejected"
-                                    ? "bg-rose-100 text-rose-800"
-                                    : "bg-amber-100 text-amber-800"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : w.status === "rejected"
+                                  ? "bg-rose-100 text-rose-800"
+                                  : "bg-amber-100 text-amber-800"
                                 }`}
                             >
                               {w.status}
@@ -3270,11 +3269,10 @@ export function AdminDashboardClient() {
                           </td>
                           <td className="p-3">
                             <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
-                                item.referred_role === "vendor"
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${item.referred_role === "vendor"
                                   ? "bg-orange-100 text-orange-800"
                                   : "bg-blue-100 text-blue-800"
-                              }`}
+                                }`}
                             >
                               {item.referred_role === "vendor"
                                 ? `Seller (${item.seller_status || "active"})`
@@ -3289,14 +3287,14 @@ export function AdminDashboardClient() {
                           <td className="p-3 text-slate-500 whitespace-nowrap">
                             {item.referred_at
                               ? new Date(
-                                  item.referred_at.includes("T")
-                                    ? item.referred_at
-                                    : item.referred_at.replace(" ", "T") + "Z"
-                                ).toLocaleDateString("en-IN", {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                })
+                                item.referred_at.includes("T")
+                                  ? item.referred_at
+                                  : item.referred_at.replace(" ", "T") + "Z"
+                              ).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })
                               : "—"}
                           </td>
                         </tr>
@@ -3360,8 +3358,8 @@ export function AdminDashboardClient() {
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
                           className={`w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-bold transition-all text-left ${isSelected
-                              ? "bg-[#f97316] text-white shadow-lg shadow-orange-500/20"
-                              : "bg-white/5 hover:bg-white/10 text-blue-100"
+                            ? "bg-[#f97316] text-white shadow-lg shadow-orange-500/20"
+                            : "bg-white/5 hover:bg-white/10 text-blue-100"
                             }`}
                         >
                           <div className="flex items-center gap-2.5">
@@ -3747,12 +3745,12 @@ export function AdminDashboardClient() {
                   setConfirmVendorAction(null);
                 }}
                 className={`rounded-full text-white px-5 py-2 text-xs font-bold shadow ${confirmVendorAction.action === "approved"
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : confirmVendorAction.action === "suspended"
-                      ? "bg-amber-600 hover:bg-amber-700"
-                      : confirmVendorAction.action === "delete"
-                        ? "bg-rose-600 hover:bg-rose-700"
-                        : "bg-indigo-600 hover:bg-indigo-700"
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : confirmVendorAction.action === "suspended"
+                    ? "bg-amber-600 hover:bg-amber-700"
+                    : confirmVendorAction.action === "delete"
+                      ? "bg-rose-600 hover:bg-rose-700"
+                      : "bg-indigo-600 hover:bg-indigo-700"
                   }`}
               >
                 {confirmVendorAction.action === "delete" ? "Delete Permanently" : "Confirm"}
@@ -4030,13 +4028,13 @@ export function AdminDashboardClient() {
         payment={
           viewingInvoice
             ? {
-                ...viewingInvoice,
-                gst_amount_inr:
-                  typeof viewingInvoice.gst_amount_inr === "number"
-                    ? viewingInvoice.gst_amount_inr
-                    : Math.round(viewingInvoice.amount_inr - viewingInvoice.amount_inr / 1.18),
-                created_at: viewingInvoice.created_at || new Date().toISOString(),
-              }
+              ...viewingInvoice,
+              gst_amount_inr:
+                typeof viewingInvoice.gst_amount_inr === "number"
+                  ? viewingInvoice.gst_amount_inr
+                  : Math.round(viewingInvoice.amount_inr - viewingInvoice.amount_inr / 1.18),
+              created_at: viewingInvoice.created_at || new Date().toISOString(),
+            }
             : null
         }
         customer={{

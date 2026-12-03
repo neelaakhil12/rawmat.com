@@ -1343,40 +1343,152 @@ export function AdminCmsEditor({
   }
 
   // Hero slides banner manager
-  const slides = data as HeroSlide[];
+  const slides = (Array.isArray(data) ? data : []) as HeroSlide[];
+  function updateSlide(idx: number, patch: Partial<HeroSlide>) {
+    const next = [...slides];
+    next[idx] = { ...next[idx], ...patch };
+    setData(next);
+  }
+  function addNewSlide() {
+    const newSlide: HeroSlide = {
+      id: `slide-${Date.now()}`,
+      eyebrow: "Online Real-time B2B, B2C, C2C, D2C Portal",
+      headlinePrefix: "Your Trusted Platform for\nIndustrial Business",
+      headlineHighlight: "Solutions",
+      subcategoriesLine: "Products  |  Industry  |  Services",
+      desktopImage: "/images/hero-desktop-1.png",
+      mobileImage: "/images/hero-mobile-1.png",
+      ctaLabel: "Explore",
+      ctaHref: "/products",
+    };
+    setData([...slides, newSlide]);
+    showToast("New slide added! Edit details and click Save Home Page Slides.", "success");
+  }
+  function deleteSlide(idx: number) {
+    if (slides.length <= 1) {
+      showToast("At least one slide is required on the homepage.", "error");
+      return;
+    }
+    const next = slides.filter((_, i) => i !== idx);
+    setData(next);
+    showToast("Slide removed. Click Save Home Page Slides to publish.", "info");
+  }
+
   return (
-    <div className="space-y-4 max-w-3xl">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-extrabold text-[#0a2458]">{title}</h3>
-        <span className="text-xs text-slate-500 font-bold">Homepage Dynamic Carousel</span>
+    <div className="space-y-5 max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-extrabold text-[#0a2458]">{title}</h3>
+          <p className="text-xs text-slate-500">
+            Upload desktop &amp; mobile banner images, edit headlines, CTA links, add new slides, or delete slides.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={addNewSlide}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add New Slide</span>
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving || uploading}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-5 py-2 text-xs font-bold shadow transition-all disabled:opacity-60 cursor-pointer"
+          >
+            <Save className="h-4 w-4" />
+            <span>{saving ? "Saving..." : "Save Home Page Slides"}</span>
+          </button>
+        </div>
       </div>
+
       {slides.map((s, idx) => (
-        <div key={s.id} className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 shadow-sm">
-          <p className="text-xs font-black uppercase text-[#f97316]">Slide #{idx + 1}</p>
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Prefix</label>
-            <input
-              type="text"
-              value={s.headlinePrefix}
-              onChange={(e) => {
-                const next = [...slides];
-                next[idx] = { ...s, headlinePrefix: e.target.value };
-                setData(next);
-              }}
-              className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
-            />
+        <div key={s.id} className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="text-xs font-black uppercase tracking-wider text-[#f97316]">
+              Slide #{idx + 1}
+            </span>
+            <button
+              type="button"
+              onClick={() => deleteSlide(idx)}
+              className="inline-flex items-center gap-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete Slide</span>
+            </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Highlight</label>
+
+          {/* Desktop & Mobile Banner Images */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-extrabold text-[#0a2458]">Desktop Banner Image</label>
+                <label className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[10px] font-bold cursor-pointer">
+                  <FileUp className="h-3 w-3 text-[#f97316]" />
+                  <span>{uploading ? "Uploading..." : "Upload"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => handleS3Upload(e, (url) => updateSlide(idx, { desktopImage: url }))}
+                  />
+                </label>
+              </div>
+              {s.desktopImage && (
+                <div className="h-24 w-full rounded-lg overflow-hidden border border-slate-200 bg-white">
+                  <img src={s.desktopImage} alt={`Slide ${idx + 1} Desktop`} className="h-full w-full object-cover" />
+                </div>
+              )}
               <input
                 type="text"
-                value={s.headlineHighlight}
-                onChange={(e) => {
-                  const next = [...slides];
-                  next[idx] = { ...s, headlineHighlight: e.target.value };
-                  setData(next);
-                }}
+                placeholder="/images/hero-desktop-1.png or S3 URL"
+                value={s.desktopImage || ""}
+                onChange={(e) => updateSlide(idx, { desktopImage: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono"
+              />
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-extrabold text-[#0a2458]">Mobile Banner Image</label>
+                <label className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[10px] font-bold cursor-pointer">
+                  <FileUp className="h-3 w-3 text-[#f97316]" />
+                  <span>{uploading ? "Uploading..." : "Upload"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={(e) => handleS3Upload(e, (url) => updateSlide(idx, { mobileImage: url }))}
+                  />
+                </label>
+              </div>
+              {s.mobileImage && (
+                <div className="h-24 w-full rounded-lg overflow-hidden border border-slate-200 bg-white">
+                  <img src={s.mobileImage} alt={`Slide ${idx + 1} Mobile`} className="h-full w-full object-cover" />
+                </div>
+              )}
+              <input
+                type="text"
+                placeholder="/images/hero-mobile-1.png or S3 URL"
+                value={s.mobileImage || ""}
+                onChange={(e) => updateSlide(idx, { mobileImage: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono"
+              />
+            </div>
+          </div>
+
+          {/* Slide Text Content */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Top Badge / Eyebrow Text</label>
+              <input
+                type="text"
+                value={s.eyebrow || ""}
+                onChange={(e) => updateSlide(idx, { eyebrow: e.target.value })}
                 className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
               />
             </div>
@@ -1384,27 +1496,76 @@ export function AdminCmsEditor({
               <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Subcategories Ticker Line</label>
               <input
                 type="text"
-                value={s.subcategoriesLine}
-                onChange={(e) => {
-                  const next = [...slides];
-                  next[idx] = { ...s, subcategoriesLine: e.target.value };
-                  setData(next);
-                }}
+                value={s.subcategoriesLine || ""}
+                onChange={(e) => updateSlide(idx, { subcategoriesLine: e.target.value })}
                 className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Prefix</label>
+              <textarea
+                rows={2}
+                value={s.headlinePrefix || ""}
+                onChange={(e) => updateSlide(idx, { headlinePrefix: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Highlight</label>
+              <input
+                type="text"
+                value={s.headlineHighlight || ""}
+                onChange={(e) => updateSlide(idx, { headlineHighlight: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">CTA Button Label</label>
+              <input
+                type="text"
+                value={s.ctaLabel || ""}
+                onChange={(e) => updateSlide(idx, { ctaLabel: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-0.5">CTA Button Link</label>
+              <input
+                type="text"
+                value={s.ctaHref || ""}
+                onChange={(e) => updateSlide(idx, { ctaHref: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono"
               />
             </div>
           </div>
         </div>
       ))}
-      <button
-        type="button"
-        onClick={save}
-        disabled={saving}
-        className="rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-6 py-2.5 text-xs font-bold shadow transition-all flex items-center gap-1.5"
-      >
-        <Save className="h-4 w-4" />
-        <span>{saving ? "Saving Hero Slides..." : "Save Hero Banners"}</span>
-      </button>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={addNewSlide}
+          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f97316] text-[#f97316] hover:bg-orange-50 px-5 py-2 text-xs font-extrabold transition-colors cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Add Another Slide</span>
+        </button>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving || uploading}
+          className="rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white px-6 py-2.5 text-xs font-bold shadow transition-all flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+        >
+          <Save className="h-4 w-4" />
+          <span>{saving ? "Saving Home Page Slides..." : "Save Home Page Slides"}</span>
+        </button>
+      </div>
     </div>
   );
 }
