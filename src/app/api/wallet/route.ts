@@ -63,14 +63,14 @@ export async function GET() {
 
   const { contactSettings } = getCmsMap();
   const minWithdrawAmount = Number(contactSettings.minWithdrawAmount ?? 100);
-  const referralRewardPercent = Number(contactSettings.referralRewardPercent ?? 10);
+  const referralRewardAmount = Number(contactSettings.referralRewardAmount ?? 50);
 
   return NextResponse.json({
     referralCode,
     walletBalance,
     pendingWithdrawalAmount: Number(pendingWithdrawalsSumRow?.total || 0),
     minWithdrawAmount,
-    referralRewardPercent,
+    referralRewardAmount,
     referralRewardRule: contactSettings.referralRewardRule,
     transactions,
     withdrawals,

@@ -25,15 +25,17 @@ import {
 import {
   getCategories,
   getCmsMap,
+  getCurrentSession,
   getRequirements,
   getSubscriptionPlans,
   queryListings,
 } from "@/lib/data";
-import { syncDbFromS3 } from "@/lib/db";
+import { getDb, syncDbFromS3 } from "@/lib/db";
 import { HeroSection } from "@/components/HeroSection";
 import { Reveal } from "@/components/Reveal";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { ListingCard } from "@/components/ListingCard";
+import { SubscriptionPlansGrid } from "@/components/SubscriptionPlansGrid";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -47,6 +49,49 @@ export default async function HomePage() {
   const serviceCategories = getCategories("service");
   const plans = getSubscriptionPlans();
   const requirements = getRequirements({ limit: 4 });
+
+  const session = await getCurrentSession();
+  let hasUsedFreePlan = false;
+  const activePlansMap: Record<number, { endsAt: string }> = {};
+  if (session?.user) {
+    const db = getDb();
+    const usedFreeRow = db
+      .prepare(
+        `SELECT us.id FROM user_subscriptions us
+         JOIN subscription_plans sp ON sp.id = us.plan_id
+         WHERE us.user_id = ? AND sp.price_inr = 0 LIMIT 1`
+      )
+      .get(session.user.id);
+    if (usedFreeRow) {
+      hasUsedFreePlan = true;
+    } else if (session.vendor) {
+      const cntRow = db
+        .prepare(`SELECT COUNT(*) as cnt FROM listings WHERE vendor_id = ?`)
+        .get(session.vendor.id) as { cnt: number } | undefined;
+      if ((cntRow?.cnt || 0) >= 2) {
+        hasUsedFreePlan = true;
+      }
+    }
+
+    const activeRows = db
+      .prepare(
+        `SELECT us.plan_id, us.ends_at
+         FROM user_subscriptions us
+         JOIN subscription_plans sp ON sp.id = us.plan_id
+         WHERE us.user_id = ?
+           AND us.status = 'active'
+           AND datetime(us.ends_at) > datetime('now')
+           AND sp.price_inr > 0
+         ORDER BY us.id DESC`
+      )
+      .all(session.user.id) as Array<{ plan_id: number; ends_at: string }>;
+
+    for (const row of activeRows) {
+      if (!activePlansMap[row.plan_id]) {
+        activePlansMap[row.plan_id] = { endsAt: row.ends_at };
+      }
+    }
+  }
 
   const mainPillars = [
     {
@@ -459,77 +504,11 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {plans.map((plan, idx) => {
-            const isLaunch = plan.bonus_months > 0;
-            let features: string[] = [];
-            try {
-              features = JSON.parse(plan.features || "[]");
-            } catch {
-              features = [];
-            }
-
-            return (
-              <Reveal key={plan.id} delayMs={idx * 65}>
-                <div
-                  className={`h-full rounded-2xl p-6 flex flex-col justify-between transition-all ${
-                    isLaunch
-                      ? "bg-gradient-to-b from-[#0a2458] to-[#06183d] text-white border-2 border-[#f97316] shadow-xl relative"
-                      : "bg-white border border-slate-200 shadow-sm hover:shadow-lg"
-                  }`}
-                >
-                <div>
-                  <span
-                    className={`inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ${
-                      isLaunch
-                        ? "bg-[#f97316] text-white"
-                        : "bg-blue-50 text-[#1652b8]"
-                    }`}
-                  >
-                    {plan.badge_text}
-                  </span>
-                  <h3 className={`mt-3 text-lg font-extrabold ${isLaunch ? "text-white" : "text-[#0a2458]"}`}>
-                    {plan.name}
-                  </h3>
-                  <div className="mt-3 flex items-baseline gap-1.5">
-                    <span className={`text-3xl font-extrabold ${isLaunch ? "text-white" : "text-[#0a2458]"}`}>
-                      ₹{plan.price_inr.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-                  <p className={`text-xs mt-1 font-medium ${isLaunch ? "text-orange-300" : "text-slate-500"}`}>
-                    Including 18% GST • {plan.duration_months + plan.bonus_months} Months Validity
-                  </p>
-
-                  <ul className="mt-4 space-y-2 text-xs">
-                    {features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className={`h-4 w-4 shrink-0 mt-0.5 ${
-                            isLaunch ? "text-orange-400" : "text-emerald-600"
-                          }`}
-                        />
-                        <span className={isLaunch ? "text-blue-100" : "text-slate-600"}>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                  <Link
-                    href={`/checkout?planId=${plan.id}`}
-                    className={`mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 text-sm font-bold transition-all ${
-                      isLaunch
-                        ? "bg-[#f97316] hover:bg-[#ea580c] text-white shadow"
-                        : "bg-[#0a2458] hover:bg-[#06183d] text-white"
-                    }`}
-                  >
-                    <span>Subscribe Now</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
+        <SubscriptionPlansGrid
+          plans={plans}
+          hasUsedFreePlan={hasUsedFreePlan}
+          activePlansMap={activePlansMap}
+        />
       </section>
     </div>
   );

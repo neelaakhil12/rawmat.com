@@ -216,7 +216,14 @@ export async function GET() {
         ref.referral_code as referrer_code,
         rv.business_name as referrer_business_name,
         COALESCE(
-          (SELECT SUM(wt.amount) FROM wallet_transactions wt WHERE wt.user_id = ref.id AND wt.source = 'referral_reward' AND wt.reference_id = u.id),
+          (SELECT SUM(wt.amount)
+           FROM wallet_transactions wt
+           WHERE wt.user_id = ref.id
+             AND wt.source = 'referral_reward'
+             AND (
+               wt.reference_id = u.id
+               OR wt.reference_id IN (SELECT p.id FROM payments p WHERE p.user_id = u.id)
+             )),
           0
         ) as reward_earned
       FROM users u

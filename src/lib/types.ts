@@ -254,6 +254,7 @@ export interface ContactSettings {
   gstNumber: string;
   referralRewardRule: string;
   referralRewardPercent?: number;
+  referralRewardAmount?: number;
   minWithdrawAmount?: number;
   maxWalletUsePerOrder?: number;
   conditionsApplyNote: string;

@@ -236,7 +236,6 @@ const NAV_ITEMS = [
   { id: "machineries", label: "Industry", icon: Cog, group: "Catalog" },
   { id: "services", label: "Services", icon: Wrench, group: "Catalog" },
   { id: "requirements", label: "Requirements", icon: FileText, group: "Operations" },
-  { id: "enquiries", label: "Enquiries", icon: MessageSquare, group: "Operations" },
   { id: "subscriptions", label: "Subscriptions", icon: Tag, group: "Operations" },
   { id: "payments", label: "Subscription Payment", icon: CreditCard, group: "Operations" },
   { id: "gallery", label: "Gallery", icon: ImageIcon, group: "CMS" },
@@ -503,8 +502,7 @@ export function AdminDashboardClient() {
   useEffect(() => {
     if (
       activeTab === "vendors" ||
-      activeTab === "requirements" ||
-      activeTab === "enquiries"
+      activeTab === "requirements"
     ) {
       loadOverview(true);
       const timer = setInterval(() => loadOverview(true), 15000);
@@ -2595,94 +2593,6 @@ export function AdminDashboardClient() {
                       >
                         Delete
                       </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* TAB 8: ENQUIRIES */}
-          {activeTab === "enquiries" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h3 className="font-extrabold text-[#0a2458] text-base">
-                  Direct Customer Inquiries ({data.enquiries.length})
-                </h3>
-                <span className="text-[11px] text-slate-500">
-                  Synced with AWS S3 • All website listing enquiries appear here
-                </span>
-              </div>
-              {data.enquiries.length === 0 ? (
-                <div className="rounded-xl border border-slate-100 p-6 text-center text-xs text-slate-500 bg-slate-50">
-                  No customer enquiries received yet.
-                </div>
-              ) : (
-                data.enquiries.map((e) => (
-                  <div key={e.id} className="rounded-xl border border-slate-200 p-3.5 sm:p-4 bg-slate-50 text-xs space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-sm text-[#0a2458]">{e.name}</span>
-                          {e.business_name && (
-                            <span className="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                              {e.business_name}
-                            </span>
-                          )}
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${e.status === "new"
-                              ? "bg-amber-100 text-amber-800"
-                              : e.status === "contacted"
-                                ? "bg-blue-100 text-blue-800"
-                                : "bg-emerald-100 text-emerald-800"
-                              }`}
-                          >
-                            {e.status || "new"}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
-                          <a href={`tel:${e.mobile}`} className="font-bold text-[#1652b8] hover:underline">
-                            Mob: {e.mobile}
-                          </a>
-                          {e.email && (
-                            <a href={`mailto:${e.email}`} className="text-slate-600 hover:underline break-all">
-                              Email: {e.email}
-                            </a>
-                          )}
-                          {e.created_at && <span className="text-slate-400">Received: {e.created_at}</span>}
-                        </div>
-                      </div>
-                      <div className="text-[11px] text-slate-600 sm:text-right space-y-0.5">
-                        <div>
-                          <span className="font-bold text-slate-700">Listing:</span>{" "}
-                          {e.listing_title || "General Platform Enquiry"}
-                        </div>
-                        <div>
-                          <span className="font-bold text-slate-700">Seller:</span>{" "}
-                          {e.vendor_name || "Platform / RAMART Desk"}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-slate-800 bg-white border border-slate-100 rounded-lg p-2.5 break-words">
-                      {e.message}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {e.status !== "contacted" && (
-                        <button
-                          onClick={() => runAction({ action: "enquiry_status", id: e.id, status: "contacted" })}
-                          className="rounded-lg bg-blue-100 hover:bg-blue-200 text-[#1652b8] px-2.5 py-1 text-[11px] font-bold"
-                        >
-                          Mark Contacted
-                        </button>
-                      )}
-                      {e.status !== "closed" && (
-                        <button
-                          onClick={() => runAction({ action: "enquiry_status", id: e.id, status: "closed" })}
-                          className="rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2.5 py-1 text-[11px] font-bold"
-                        >
-                          Mark Closed
-                        </button>
-                      )}
                     </div>
                   </div>
                 ))

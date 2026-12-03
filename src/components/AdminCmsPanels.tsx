@@ -1061,6 +1061,17 @@ export function AdminCmsEditor({
   const [data, setData] = useState(initialValue);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [addSlideModalOpen, setAddSlideModalOpen] = useState(false);
+  const [newSlideForm, setNewSlideForm] = useState<Omit<HeroSlide, "id">>({
+    eyebrow: "",
+    headlinePrefix: "",
+    headlineHighlight: "",
+    subcategoriesLine: "",
+    desktopImage: "",
+    mobileImage: "",
+    ctaLabel: "Explore",
+    ctaHref: "/products",
+  });
 
   async function handleS3Upload(
     e: React.ChangeEvent<HTMLInputElement>,
@@ -1296,14 +1307,13 @@ export function AdminCmsEditor({
           </div>
           <div>
             <label className="block text-xs font-extrabold text-[#0a2458] mb-1">
-              Referral Reward Percentage (%)
+              Referral Reward Amount (₹)
             </label>
             <input
               type="number"
-              min={1}
-              max={100}
-              value={val.referralRewardPercent ?? 10}
-              onChange={(e) => setData({ ...val, referralRewardPercent: Number(e.target.value || 10) })}
+              min={0}
+              value={val.referralRewardAmount ?? 50}
+              onChange={(e) => setData({ ...val, referralRewardAmount: Number(e.target.value || 0) })}
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0a2458]"
             />
           </div>
@@ -1349,20 +1359,61 @@ export function AdminCmsEditor({
     next[idx] = { ...next[idx], ...patch };
     setData(next);
   }
-  function addNewSlide() {
-    const newSlide: HeroSlide = {
-      id: `slide-${Date.now()}`,
-      eyebrow: "Online Real-time B2B, B2C, C2C, D2C Portal",
-      headlinePrefix: "Your Trusted Platform for\nIndustrial Business",
-      headlineHighlight: "Solutions",
-      subcategoriesLine: "Products  |  Industry  |  Services",
-      desktopImage: "/images/hero-desktop-1.png",
-      mobileImage: "/images/hero-mobile-1.png",
+  function openAddSlideModal() {
+    setNewSlideForm({
+      eyebrow: "",
+      headlinePrefix: "",
+      headlineHighlight: "",
+      subcategoriesLine: "",
+      desktopImage: "",
+      mobileImage: "",
       ctaLabel: "Explore",
       ctaHref: "/products",
+    });
+    setAddSlideModalOpen(true);
+  }
+  async function handleCreateNewSlide(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newSlideForm.desktopImage.trim()) {
+      showToast("Please upload or enter a Desktop Banner Image.", "error");
+      return;
+    }
+    if (!newSlideForm.headlinePrefix.trim() && !newSlideForm.headlineHighlight.trim()) {
+      showToast("Please enter a Headline Prefix or Headline Highlight.", "error");
+      return;
+    }
+    const created: HeroSlide = {
+      id: `slide-${Date.now()}`,
+      eyebrow: newSlideForm.eyebrow.trim() || "Online Real-time B2B, B2C, C2C, D2C Portal",
+      headlinePrefix: newSlideForm.headlinePrefix.trim(),
+      headlineHighlight: newSlideForm.headlineHighlight.trim(),
+      subcategoriesLine: newSlideForm.subcategoriesLine.trim(),
+      desktopImage: newSlideForm.desktopImage.trim(),
+      mobileImage: newSlideForm.mobileImage.trim() || newSlideForm.desktopImage.trim(),
+      ctaLabel: newSlideForm.ctaLabel.trim() || "Explore",
+      ctaHref: newSlideForm.ctaHref.trim() || "/products",
     };
-    setData([...slides, newSlide]);
-    showToast("New slide added! Edit details and click Save Home Page Slides.", "success");
+    const nextSlides = [...slides, created];
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: cmsKey, value: nextSlides }),
+      });
+      if (res.ok) {
+        setData(nextSlides);
+        setAddSlideModalOpen(false);
+        showToast("New slide added and published live!", "success");
+        onSaved();
+      } else {
+        showToast("Failed to save new slide.", "error");
+      }
+    } catch {
+      showToast("Error saving new slide.", "error");
+    } finally {
+      setSaving(false);
+    }
   }
   function deleteSlide(idx: number) {
     if (slides.length <= 1) {
@@ -1386,7 +1437,7 @@ export function AdminCmsEditor({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={addNewSlide}
+            onClick={openAddSlideModal}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
@@ -1550,7 +1601,7 @@ export function AdminCmsEditor({
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={addNewSlide}
+          onClick={openAddSlideModal}
           className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#f97316] text-[#f97316] hover:bg-orange-50 px-5 py-2 text-xs font-extrabold transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
@@ -1566,6 +1617,186 @@ export function AdminCmsEditor({
           <span>{saving ? "Saving Home Page Slides..." : "Save Home Page Slides"}</span>
         </button>
       </div>
+
+      {/* Add New Slide Modal Form */}
+      {addSlideModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => setAddSlideModalOpen(false)}
+        >
+          <form
+            onSubmit={handleCreateNewSlide}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h4 className="font-extrabold text-lg text-[#0a2458]">Add New Home Page Slide</h4>
+                <p className="text-xs text-slate-500">
+                  Upload banner images and enter slide content to publish on the homepage carousel.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddSlideModalOpen(false)}
+                className="rounded-full p-1.5 hover:bg-slate-100 text-slate-500 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-extrabold text-[#0a2458]">Desktop Banner Image *</label>
+                  <label className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[10px] font-bold cursor-pointer">
+                    <FileUp className="h-3 w-3 text-[#f97316]" />
+                    <span>{uploading ? "Uploading..." : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) =>
+                        handleS3Upload(e, (url) => setNewSlideForm((prev) => ({ ...prev, desktopImage: url })))
+                      }
+                    />
+                  </label>
+                </div>
+                {newSlideForm.desktopImage && (
+                  <div className="h-24 w-full rounded-lg overflow-hidden border border-slate-200 bg-white">
+                    <img src={newSlideForm.desktopImage} alt="New Slide Desktop" className="h-full w-full object-cover" />
+                  </div>
+                )}
+                <input
+                  type="text"
+                  required
+                  placeholder="Upload or paste Desktop Image URL"
+                  value={newSlideForm.desktopImage}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, desktopImage: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono"
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-extrabold text-[#0a2458]">Mobile Banner Image</label>
+                  <label className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#123983] text-white px-2.5 py-1 text-[10px] font-bold cursor-pointer">
+                    <FileUp className="h-3 w-3 text-[#f97316]" />
+                    <span>{uploading ? "Uploading..." : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) =>
+                        handleS3Upload(e, (url) => setNewSlideForm((prev) => ({ ...prev, mobileImage: url })))
+                      }
+                    />
+                  </label>
+                </div>
+                {newSlideForm.mobileImage && (
+                  <div className="h-24 w-full rounded-lg overflow-hidden border border-slate-200 bg-white">
+                    <img src={newSlideForm.mobileImage} alt="New Slide Mobile" className="h-full w-full object-cover" />
+                  </div>
+                )}
+                <input
+                  type="text"
+                  placeholder="Optional (uses Desktop Image if empty)"
+                  value={newSlideForm.mobileImage}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, mobileImage: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Top Badge / Eyebrow Text</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Online Real-time B2B Portal"
+                  value={newSlideForm.eyebrow}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, eyebrow: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Subcategories Ticker Line</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Products  |  Industry  |  Services"
+                  value={newSlideForm.subcategoriesLine}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, subcategoriesLine: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Prefix *</label>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder="e.g. Your Trusted Platform for Industrial Business"
+                  value={newSlideForm.headlinePrefix}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, headlinePrefix: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Headline Highlight</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Solutions"
+                  value={newSlideForm.headlineHighlight}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, headlineHighlight: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">CTA Button Label</label>
+                <input
+                  type="text"
+                  value={newSlideForm.ctaLabel}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, ctaLabel: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-0.5">CTA Button Link</label>
+                <input
+                  type="text"
+                  value={newSlideForm.ctaHref}
+                  onChange={(e) => setNewSlideForm((prev) => ({ ...prev, ctaHref: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setAddSlideModalOpen(false)}
+                className="rounded-full bg-slate-100 text-slate-700 px-5 py-2 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving || uploading}
+                className="rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-6 py-2 text-xs font-extrabold shadow disabled:opacity-60 cursor-pointer"
+              >
+                {saving ? "Saving Slide..." : "Save & Add Slide"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

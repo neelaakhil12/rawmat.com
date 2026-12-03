@@ -170,6 +170,7 @@ export function getCmsMap(): {
       gstNumber: "",
       referralRewardRule: "",
       referralRewardPercent: 10,
+      referralRewardAmount: 50,
       minWithdrawAmount: 100,
       maxWalletUsePerOrder: 500,
       conditionsApplyNote: "Conditions Apply • Check with Customer Care",

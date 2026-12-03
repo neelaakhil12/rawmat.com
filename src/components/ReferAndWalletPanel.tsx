@@ -64,7 +64,8 @@ interface WalletData {
   walletBalance: number;
   pendingWithdrawalAmount: number;
   minWithdrawAmount: number;
-  referralRewardPercent: number;
+  referralRewardAmount?: number;
+  referralRewardPercent?: number;
   transactions: WalletTransaction[];
   withdrawals: WithdrawalRequest[];
   referredSellers: ReferredSeller[];
@@ -219,14 +220,14 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f97316] px-3 py-1 text-xs font-extrabold uppercase tracking-wide">
               <Gift className="h-3.5 w-3.5" />
-              Refer, Promote &amp; Earn ({data.referralRewardPercent}% Reward)
+              Refer, Promote &amp; Earn (₹{data.referralRewardAmount ?? 50} Reward)
             </span>
             <h2 className="mt-3 text-xl sm:text-2xl font-black">
               Refer a Seller &amp; Earn Wallet Rewards
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">
               Share your unique Referral Code or QR Code with manufacturers and suppliers. When they register via your link/QR and activate a paid subscription,{" "}
-              <strong className="text-orange-300">{data.referralRewardPercent}% of the subscription amount</strong> is credited directly to your Wallet!
+              <strong className="text-orange-300">₹{data.referralRewardAmount ?? 50}</strong> is credited directly to your Wallet!
             </p>
           </div>
 

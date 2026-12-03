@@ -181,8 +181,7 @@ export async function POST(req: Request) {
 
           if (!alreadyRewarded) {
             const { contactSettings } = getCmsMap();
-            const rewardPercent = Number(contactSettings.referralRewardPercent ?? 10);
-            const rewardAmount = Math.round((payment.amount_inr * rewardPercent) / 100);
+            const rewardAmount = Math.round(Number(contactSettings.referralRewardAmount ?? 50));
             if (rewardAmount > 0) {
               db.prepare(`UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?`).run(
                 rewardAmount,
@@ -194,7 +193,7 @@ export async function POST(req: Request) {
               ).run(
                 subUser.referred_by_user_id,
                 rewardAmount,
-                `Referral reward (${rewardPercent}%) from ${session.user.name} (${plan.name})`,
+                `Referral reward (₹${rewardAmount}) from ${session.user.name} (${plan.name})`,
                 payment.id
               );
             }
