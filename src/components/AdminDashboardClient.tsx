@@ -185,7 +185,6 @@ interface AdminOverviewData {
 
 const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Core" },
-  { id: "subscription_forms", label: "Subscription Forms", icon: ClipboardList, group: "Core" },
   { id: "vendors", label: "Sellers", icon: Store, group: "Core" },
   { id: "users", label: "Buyers", icon: Users, group: "Core" },
   { id: "products", label: "Products", icon: Package, group: "Catalog" },
@@ -921,7 +920,6 @@ export function AdminDashboardClient() {
           {(
             [
               { id: "dashboard", label: "Dashboard" },
-              { id: "subscription_forms", label: "Forms", badge: data.kpi?.pendingFormsCount },
               { id: "products", label: "Products" },
               { id: "machineries", label: "Industry" },
               { id: "services", label: "Services" },
@@ -961,8 +959,6 @@ export function AdminDashboardClient() {
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isForms = item.id === "subscription_forms";
-            const formsBadge = isForms && (data.kpi?.pendingFormsCount || 0) > 0;
             const pendingWithdrawalsCount = (data.withdrawalRequests || []).filter((w) => w.status === "pending").length;
             const withdrawalsBadge = item.id === "withdrawals" && pendingWithdrawalsCount > 0;
             return (
@@ -979,11 +975,6 @@ export function AdminDashboardClient() {
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
                 </div>
-                {formsBadge && (
-                  <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
-                    {data.kpi?.pendingFormsCount}
-                  </span>
-                )}
                 {withdrawalsBadge && (
                   <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
                     {pendingWithdrawalsCount}
@@ -1108,124 +1099,6 @@ export function AdminDashboardClient() {
                     );
                   })}
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: SUBSCRIPTION FORMS */}
-          {activeTab === "subscription_forms" && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-bold text-slate-500">Status:</span>
-                  {(["all", "pending", "approved", "rejected", "converted"] as const).map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setFormStatusFilter(s)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold uppercase transition-colors ${
-                        formStatusFilter === s
-                          ? "bg-[#0a2458] text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-                <span className="text-xs text-slate-500 font-medium">
-                  Total Forms: {filteredForms.length}
-                </span>
-              </div>
-
-              <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
-                <table className="w-full text-xs text-left min-w-[650px]">
-                  <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b">
-                    <tr>
-                      <th className="p-3">ID / Date</th>
-                      <th className="p-3">Applicant Name</th>
-                      <th className="p-3">Business</th>
-                      <th className="p-3">Contact</th>
-                      <th className="p-3">Role</th>
-                      <th className="p-3">Plan / Fee</th>
-                      <th className="p-3">Status</th>
-                      <th className="p-3">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredForms.map((f) => (
-                      <tr key={f.id} className="hover:bg-slate-50">
-                        <td className="p-3 font-mono font-bold text-slate-600">
-                          #{f.id}
-                          <div className="text-[10px] text-slate-400 font-normal">
-                            {f.created_at?.slice(0, 10)}
-                          </div>
-                        </td>
-                        <td className="p-3 font-bold text-[#0a2458]">{f.name}</td>
-                        <td className="p-3 text-slate-700">{f.business_name || "—"}</td>
-                        <td className="p-3 font-mono">
-                          <div>{f.mobile}</div>
-                          {f.email && <div className="text-[11px] text-slate-500">{f.email}</div>}
-                        </td>
-                        <td className="p-3 uppercase font-bold text-[10px] text-slate-500">
-                          {f.user_type}
-                        </td>
-                        <td className="p-3 font-bold text-emerald-700">
-                          ₹{f.amount_inr?.toLocaleString("en-IN")}
-                          <div className="text-[10px] text-slate-500 font-normal">{f.plan_name}</div>
-                        </td>
-                        <td className="p-3">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
-                              f.status === "approved"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : f.status === "converted"
-                                ? "bg-blue-100 text-blue-800"
-                                : f.status === "rejected"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {f.status}
-                          </span>
-                        </td>
-                        <td className="p-3 space-x-1 whitespace-nowrap">
-                          {f.status !== "approved" && f.status !== "converted" && (
-                            <button
-                              onClick={() => updateSubscriptionForm(f.id, "approved")}
-                              className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 text-[11px] font-bold"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          {f.status !== "converted" && (
-                            <button
-                              onClick={() => updateSubscriptionForm(f.id, "converted")}
-                              className="rounded-lg bg-[#0a2458] hover:bg-[#06183d] text-white px-2 py-1 text-[11px] font-bold"
-                              title="Convert into active user subscription"
-                            >
-                              Convert
-                            </button>
-                          )}
-                          {f.status !== "rejected" && (
-                            <button
-                              onClick={() => updateSubscriptionForm(f.id, "rejected")}
-                              className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 text-[11px] font-bold"
-                            >
-                              Reject
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {filteredForms.length === 0 && (
-                      <tr>
-                        <td colSpan={8} className="p-6 text-center text-slate-500">
-                          No subscription forms match this status filter.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
               </div>
             </div>
           )}
@@ -3371,8 +3244,6 @@ export function AdminDashboardClient() {
                     {items.map((item) => {
                       const Icon = item.icon;
                       const isSelected = activeTab === item.id;
-                      const isForms = item.id === "subscription_forms";
-                      const formsBadge = isForms && (data.kpi?.pendingFormsCount || 0) > 0;
                       return (
                         <button
                           key={item.id}
@@ -3392,11 +3263,6 @@ export function AdminDashboardClient() {
                             <span>{item.label}</span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            {formsBadge && (
-                              <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
-                                {data.kpi?.pendingFormsCount}
-                              </span>
-                            )}
                             <ChevronRight className="h-3.5 w-3.5 text-white/40" />
                           </div>
                         </button>
@@ -3827,8 +3693,8 @@ export function AdminDashboardClient() {
         </div>
       )}
       {viewingVendor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="font-extrabold text-lg text-[#0a2458]">{viewingVendor.business_name}</h3>
@@ -3975,8 +3841,8 @@ export function AdminDashboardClient() {
 
       {/* Edit Seller Details Modal */}
       {editingVendor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto">
-          <form onSubmit={saveEditedVendor} className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-8 space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <form onSubmit={saveEditedVendor} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-extrabold text-base text-[#0a2458]">Edit Seller Application #{editingVendor.id}</h3>
               <button type="button" onClick={() => setEditingVendor(null)} className="rounded-full p-1 hover:bg-slate-100">
