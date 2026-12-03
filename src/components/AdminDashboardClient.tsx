@@ -851,9 +851,9 @@ export function AdminDashboardClient() {
   };
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <div className="mx-auto max-w-[1600px] px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-6 lg:h-screen lg:overflow-hidden">
       {/* Top Header */}
-      <header className="rounded-3xl bg-[#06183d] text-white p-4 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl border border-blue-900/60">
+      <header className="shrink-0 rounded-3xl bg-[#06183d] text-white p-4 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl border border-blue-900/60">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-[#f97316] flex items-center justify-center shadow-lg shrink-0">
             <ShieldCheck className="h-6 w-6 text-white" />
@@ -953,9 +953,9 @@ export function AdminDashboardClient() {
       </div>
 
       {/* Main Grid: Desktop Sidebar + Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:flex-1 lg:min-h-0">
         {/* Navigation Sidebar: HIDDEN on mobile, SHOWN on desktop (lg:block) */}
-        <aside className="hidden lg:block lg:col-span-1 rounded-3xl bg-[#0a2458] p-4 text-white space-y-1 shadow-lg h-fit max-h-[85vh] overflow-y-auto sticky top-20">
+        <aside className="hidden lg:block lg:col-span-1 rounded-3xl bg-[#0a2458] p-4 text-white space-y-1 shadow-lg lg:h-full overflow-y-auto overscroll-contain">
           <p className="text-[10px] font-black uppercase text-blue-300 px-3 py-1 tracking-wider">
             Control Center
           </p>
@@ -995,7 +995,7 @@ export function AdminDashboardClient() {
         </aside>
 
         {/* Content View: Always full width on mobile! */}
-        <main className="lg:col-span-4 space-y-4 sm:space-y-6">
+        <main className="lg:col-span-4 space-y-4 sm:space-y-6 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {/* Action / Title Bar with Date Filters */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
