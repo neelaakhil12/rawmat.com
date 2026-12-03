@@ -183,7 +183,8 @@ export async function GET() {
     .all();
   const payments = db
     .prepare(
-      `SELECT p.*, u.name as user_name, u.email as user_email, sp.name as plan_name
+      `SELECT p.*, u.name as user_name, u.email as user_email, u.mobile as user_mobile,
+              sp.name as plan_name, sp.duration_months, sp.bonus_months
        FROM payments p
        JOIN users u ON u.id = p.user_id
        JOIN subscription_plans sp ON sp.id = p.plan_id
