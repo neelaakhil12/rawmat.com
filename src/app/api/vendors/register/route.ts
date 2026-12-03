@@ -48,6 +48,7 @@ export async function POST(req: Request) {
       selectedSubcategories?: string[];
       otherBusinessType?: string;
       otherCategories?: string[];
+      otherCategoryType?: "product" | "machinery" | "service";
       otherSubcategories?: string[];
       otherSubcategoryItems?: Array<{ categorySlug: string; name: string }>;
       referralCode?: string;
@@ -411,13 +412,19 @@ export async function POST(req: Request) {
       return "product";
     };
     const defaultCatType = inferCatType(primaryCategory);
+    const customCatType: "product" | "machinery" | "service" =
+      body.otherCategoryType === "product" ||
+      body.otherCategoryType === "machinery" ||
+      body.otherCategoryType === "service"
+        ? body.otherCategoryType
+        : defaultCatType;
     const insReq = db.prepare(
       `INSERT INTO custom_category_requests (
          vendor_id, user_id, request_kind, category_type, parent_category_slug, requested_name, status
        ) VALUES (?, ?, ?, ?, ?, ?, 'pending')`
     );
     for (const oc of otherCategories) {
-      insReq.run(vendorId, userId, "category", defaultCatType, "", oc);
+      insReq.run(vendorId, userId, "category", customCatType, "", oc);
     }
     if (otherSubcategoryItems.length > 0) {
       for (const item of otherSubcategoryItems) {

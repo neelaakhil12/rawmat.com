@@ -173,6 +173,7 @@ export function UnifiedSellerPageClient() {
   const [regSelectedSubcategories, setRegSelectedSubcategories] = useState<string[]>([]);
   const [regOtherBusinessType, setRegOtherBusinessType] = useState("");
   const [regOtherCategoryEnabled, setRegOtherCategoryEnabled] = useState(false);
+  const [regOtherCategoryType, setRegOtherCategoryType] = useState<"product" | "machinery" | "service">("product");
   const [regOtherCategoryName, setRegOtherCategoryName] = useState("");
   const [regOtherSubcatByCat, setRegOtherSubcatByCat] = useState<Record<string, { enabled: boolean; text: string }>>({});
   const [regBusinessType, setRegBusinessType] = useState("Manufacturer");
@@ -633,6 +634,7 @@ export function UnifiedSellerPageClient() {
             regOtherCategoryEnabled && regOtherCategoryName.trim()
               ? regOtherCategoryName.split(",").map((s) => s.trim()).filter(Boolean)
               : [],
+          otherCategoryType: regOtherCategoryType,
           otherSubcategories: Object.values(regOtherSubcatByCat)
             .filter((v) => v.enabled && v.text.trim())
             .map((v) => v.text.trim()),
@@ -1117,17 +1119,35 @@ export function UnifiedSellerPageClient() {
                   </div>
 
                   {regOtherCategoryEnabled && (
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Enter your product / service / category name *
-                      </label>
-                      <input
-                        type="text"
-                        value={regOtherCategoryName}
-                        onChange={(e) => setRegOtherCategoryName(e.target.value)}
-                        placeholder="e.g. Custom Industrial Conveyor System"
-                        className="w-full rounded-xl border border-orange-200 bg-white px-3.5 py-2 text-sm focus:border-[#0a2458] focus:outline-none"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-orange-200 bg-orange-50/40 p-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Add Custom Category Under *
+                        </label>
+                        <select
+                          value={regOtherCategoryType}
+                          onChange={(e) =>
+                            setRegOtherCategoryType(e.target.value as "product" | "machinery" | "service")
+                          }
+                          className="w-full rounded-xl border border-orange-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0a2458] focus:border-[#0a2458] focus:outline-none"
+                        >
+                          <option value="product">Products</option>
+                          <option value="machinery">Industry</option>
+                          <option value="service">Services</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Enter your custom category name *
+                        </label>
+                        <input
+                          type="text"
+                          value={regOtherCategoryName}
+                          onChange={(e) => setRegOtherCategoryName(e.target.value)}
+                          placeholder="e.g. Custom Industrial Conveyor System"
+                          className="w-full rounded-xl border border-orange-200 bg-white px-3.5 py-2 text-sm focus:border-[#0a2458] focus:outline-none"
+                        />
+                      </div>
                     </div>
                   )}
 
