@@ -73,7 +73,11 @@ export async function GET() {
     )
     .get(session.user.id);
 
-  const resolvedUserSub = activeBuyerSub || (!session.vendor ? session.activeSubscription : null);
+  const paidSellerSub =
+    session.activeSubscription && Number(session.activeSubscription.price_inr || 0) > 0
+      ? session.activeSubscription
+      : null;
+  const resolvedUserSub = activeBuyerSub || paidSellerSub;
 
   return NextResponse.json({
     user: session.user,

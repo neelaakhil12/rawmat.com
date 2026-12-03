@@ -180,12 +180,19 @@ export function CustomerDashboardClient() {
             <p className="text-xs text-blue-100 mt-1 break-all">
               {data.user.mobile} • {data.user.email}
             </p>
-            <Link
-              href="/subscriptions"
-              className="mt-4 w-full inline-flex items-center justify-center rounded-full bg-[#f97316] hover:bg-[#ea580c] px-4 py-2 text-xs font-bold text-white shadow transition-all"
-            >
-              {data.activeSubscription ? `Active: ${data.activeSubscription.plan_name}` : "Upgrade to Paid Plan"}
-            </Link>
+            {data.activeSubscription ? (
+              <div className="mt-4 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-4 py-2 text-xs font-extrabold text-emerald-200 shadow-xs">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+                <span className="truncate">Active: {data.activeSubscription.plan_name}</span>
+              </div>
+            ) : (
+              <Link
+                href="/subscriptions"
+                className="mt-4 w-full inline-flex items-center justify-center rounded-full bg-[#f97316] hover:bg-[#ea580c] px-4 py-2 text-xs font-bold text-white shadow transition-all"
+              >
+                Upgrade to Paid Plan
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => {
