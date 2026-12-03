@@ -1566,7 +1566,7 @@ export function AdminDashboardClient() {
 
           {/* TAB 4: BUYERS MANAGEMENT */}
           {activeTab === "users" && (() => {
-            const buyersList = data.users.filter((u) => u.role === "customer");
+            const buyersList = data.users.filter((u) => u.role === "customer" || u.role === "vendor");
             return (
               <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
                 <table className="w-full text-xs text-left min-w-[550px]">
@@ -1593,7 +1593,17 @@ export function AdminDashboardClient() {
                           <td className="p-3 font-bold text-[#0a2458]">{u.name}</td>
                           <td className="p-3 font-mono">{u.email}</td>
                           <td className="p-3 font-mono">{u.mobile}</td>
-                          <td className="p-3 font-bold uppercase text-[10px] text-blue-700">BUYER</td>
+                          <td className="p-3">
+                            {u.role === "vendor" || data.vendors.some((v) => v.user_id === u.id) ? (
+                              <span className="rounded-full bg-orange-100 text-[#c2410c] px-2.5 py-0.5 text-[10px] font-extrabold uppercase whitespace-nowrap">
+                                BUYER / SELLER
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-blue-100 text-[#1d4ed8] px-2.5 py-0.5 text-[10px] font-extrabold uppercase whitespace-nowrap">
+                                BUYER
+                              </span>
+                            )}
+                          </td>
                           <td className="p-3">
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-800"
