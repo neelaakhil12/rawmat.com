@@ -196,6 +196,39 @@ export async function GET() {
     .prepare(`SELECT * FROM whatsapp_notifications ORDER BY id DESC LIMIT 100`)
     .all();
   const referrals = db.prepare(`SELECT * FROM referrals ORDER BY id DESC`).all();
+  const referralChain = db
+    .prepare(
+      `SELECT
+        u.id as referred_user_id,
+        u.name as referred_name,
+        u.email as referred_email,
+        u.mobile as referred_mobile,
+        u.role as referred_role,
+        u.created_at as referred_at,
+        u.referred_by_code as used_code,
+        v.business_name as referred_business_name,
+        v.verification_status as seller_status,
+        ref.id as referrer_user_id,
+        ref.name as referrer_name,
+        ref.email as referrer_email,
+        ref.mobile as referrer_mobile,
+        ref.role as referrer_role,
+        ref.referral_code as referrer_code,
+        rv.business_name as referrer_business_name,
+        COALESCE(
+          (SELECT SUM(wt.amount) FROM wallet_transactions wt WHERE wt.user_id = ref.id AND wt.source = 'referral_reward' AND wt.reference_id = u.id),
+          0
+        ) as reward_earned
+      FROM users u
+      LEFT JOIN vendors v ON v.user_id = u.id
+      LEFT JOIN users ref ON ref.id = u.referred_by_user_id
+        OR (u.referred_by_user_id IS NULL AND u.referred_by_code != '' AND ref.referral_code = u.referred_by_code)
+      LEFT JOIN vendors rv ON rv.user_id = ref.id
+      WHERE u.referred_by_user_id IS NOT NULL
+         OR (u.referred_by_code IS NOT NULL AND u.referred_by_code != '')
+      ORDER BY u.id DESC`
+    )
+    .all();
   const withdrawalRequests = db
     .prepare(
       `SELECT wr.*, u.name as user_name, u.email as user_email, u.mobile as user_mobile, u.wallet_balance
@@ -227,6 +260,7 @@ export async function GET() {
         gallery,
         whatsappNotifications,
         referrals,
+        referralChain,
         withdrawalRequests,
         subscriptionForms,
         auditLogs,

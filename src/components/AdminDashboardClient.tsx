@@ -161,6 +161,25 @@ interface AdminOverviewData {
     status: string;
     reward_note: string;
   }>;
+  referralChain?: Array<{
+    referred_user_id: number;
+    referred_name: string;
+    referred_email: string;
+    referred_mobile: string;
+    referred_role: string;
+    referred_at: string;
+    used_code: string;
+    referred_business_name?: string | null;
+    seller_status?: string | null;
+    referrer_user_id?: number | null;
+    referrer_name?: string | null;
+    referrer_email?: string | null;
+    referrer_mobile?: string | null;
+    referrer_role?: string | null;
+    referrer_code?: string | null;
+    referrer_business_name?: string | null;
+    reward_earned?: number | null;
+  }>;
   withdrawalRequests?: Array<{
     id: number;
     user_id: number;
@@ -218,7 +237,13 @@ type DateFilter = "all" | "today" | "yesterday" | "7d" | "30d" | "month";
 
 function matchesDateFilter(dateStr: string | undefined, filter: DateFilter): boolean {
   if (filter === "all" || !dateStr) return true;
-  const parsed = new Date(dateStr.includes("T") ? dateStr : dateStr.replace(" ", "T") + "Z");
+  let normalized = dateStr.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+    normalized = normalized + "T00:00:00";
+  } else if (!normalized.includes("T")) {
+    normalized = normalized.replace(" ", "T") + "Z";
+  }
+  const parsed = new Date(normalized);
   if (Number.isNaN(parsed.getTime())) return true;
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1006,7 +1031,8 @@ export function AdminDashboardClient() {
               </span>
             </div>
 
-            {/* Date Range Filter Buttons */}
+            {/* Date Range Filter Buttons: Shown ONLY on Subscription Payment tab */}
+            {activeTab === "payments" && (
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-semibold overflow-x-auto max-w-full">
               <span className="text-slate-400 pl-2 pr-1 flex items-center gap-1 text-[11px]">
                 <Calendar className="h-3.5 w-3.5" />
@@ -1034,6 +1060,7 @@ export function AdminDashboardClient() {
                 </button>
               ))}
             </div>
+            )}
           </div>
 
           {/* TAB 1: DASHBOARD OVERVIEW */}
@@ -1127,7 +1154,7 @@ export function AdminDashboardClient() {
                 (v.country || "").toLowerCase().includes(q) ||
                 (v.state || "").toLowerCase().includes(q);
               const matchesDate = matchesDateFilter(v.created_at, dateFilter);
-              return matchesStatus && matchesSearch && matchesDate;
+              return matchesStatus && matchesSearch;
             });
 
             return (
@@ -2646,7 +2673,11 @@ export function AdminDashboardClient() {
           )}
 
           {/* TAB 10: SUBSCRIPTION PAYMENT */}
-          {activeTab === "payments" && (
+          {activeTab === "payments" && (() => {
+            const filteredPayments = data.payments.filter((p) =>
+              matchesDateFilter(p.created_at, dateFilter)
+            );
+            return (
             <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
               <table className="w-full text-xs text-left min-w-[600px]">
                 <thead className="bg-slate-50 uppercase font-bold border-b">
@@ -2660,7 +2691,14 @@ export function AdminDashboardClient() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.payments.map((p) => (
+                  {filteredPayments.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-slate-500">
+                        No subscription payments found for the selected date filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredPayments.map((p) => (
                     <tr key={p.id} className="border-b hover:bg-slate-50">
                       <td className="p-3 font-semibold text-[#0a2458]">{p.user_name}</td>
                       <td className="p-3">{p.plan_name}</td>
@@ -2695,11 +2733,13 @@ export function AdminDashboardClient() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
-          )}
+            );
+          })()}
 
           {/* TAB 11: REPORTS & EXPORTS */}
           {activeTab === "reports" && (
@@ -3165,45 +3205,108 @@ export function AdminDashboardClient() {
             </div>
           )}
 
-          {activeTab === "referrals" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 shadow-sm">
-              <h3 className="font-extrabold text-[#0a2458]">
-                Promote Us • Grow With Us Submissions
-              </h3>
-              <div className="space-y-3">
-                {data.referrals.map((r) => (
-                  <div key={r.id} className="rounded-xl border border-slate-200 p-4 space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-[#0a2458]">
-                        {r.name} ({r.mobile}) • Code: {r.referral_code}
-                      </span>
-                      <span className="rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold uppercase px-2 py-0.5">
-                        {r.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg">
-                      {r.reference_details}
+          {activeTab === "referrals" && (() => {
+            const chain = data.referralChain || [];
+            return (
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm overflow-x-auto">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold text-[#0a2458] text-base">
+                      Referral Network — Who Referred Whom
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Track every referrer, their referral code, who joined using it, and wallet rewards credited.
                     </p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={() =>
-                          runAction({
-                            action: "referral_update",
-                            id: r.id,
-                            status: "approved",
-                            rewardNote: "Eligible for 5% referral payout on customer subscription",
-                          })
-                        }
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1"
-                      >
-                        Approve Referral
-                      </button>
-                    </div>
                   </div>
-                ))}
+                  <span className="rounded-full bg-blue-50 text-[#0a2458] border border-blue-200 px-3 py-1 text-xs font-extrabold">
+                    Total Referrals: {chain.length}
+                  </span>
+                </div>
+
+                {chain.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-8 text-center">
+                    No referrals recorded yet. When a user or seller registers using a referral code, it will appear here.
+                  </p>
+                ) : (
+                  <table className="w-full text-xs text-left min-w-[750px]">
+                    <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b">
+                      <tr>
+                        <th className="p-3">Referred By (Referrer)</th>
+                        <th className="p-3">Referral Code</th>
+                        <th className="p-3">Referred Person (Joined)</th>
+                        <th className="p-3">Account Type</th>
+                        <th className="p-3">Reward Earned</th>
+                        <th className="p-3">Joined Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {chain.map((item) => (
+                        <tr key={item.referred_user_id} className="hover:bg-slate-50">
+                          <td className="p-3">
+                            {item.referrer_name ? (
+                              <div>
+                                <p className="font-bold text-[#0a2458]">
+                                  {item.referrer_business_name || item.referrer_name}
+                                </p>
+                                <p className="text-[11px] text-slate-500 font-mono">
+                                  {item.referrer_mobile || item.referrer_email}
+                                  {item.referrer_role === "vendor" ? " • Seller" : " • Buyer"}
+                                </p>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400">Code: {item.used_code}</span>
+                            )}
+                          </td>
+                          <td className="p-3 font-mono font-bold text-[#f97316]">
+                            {item.referrer_code || item.used_code || "—"}
+                          </td>
+                          <td className="p-3">
+                            <p className="font-bold text-slate-800">
+                              {item.referred_business_name || item.referred_name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 font-mono">
+                              {item.referred_mobile || item.referred_email}
+                            </p>
+                          </td>
+                          <td className="p-3">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                                item.referred_role === "vendor"
+                                  ? "bg-orange-100 text-orange-800"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {item.referred_role === "vendor"
+                                ? `Seller (${item.seller_status || "active"})`
+                                : "Buyer"}
+                            </span>
+                          </td>
+                          <td className="p-3 font-extrabold text-emerald-700">
+                            {Number(item.reward_earned || 0) > 0
+                              ? `₹${Number(item.reward_earned).toLocaleString("en-IN")}`
+                              : "₹0"}
+                          </td>
+                          <td className="p-3 text-slate-500 whitespace-nowrap">
+                            {item.referred_at
+                              ? new Date(
+                                  item.referred_at.includes("T")
+                                    ? item.referred_at
+                                    : item.referred_at.replace(" ", "T") + "Z"
+                                ).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {activeTab === "settings" && (
             <AdminCmsEditor
