@@ -25,7 +25,7 @@ export async function GET() {
     )
     .all(session.vendor.id);
 
-  // Check active subscription quota
+  // Check active subscription quota (ordered by paid/highest allowance first, then newest)
   const sub = db
     .prepare(
       `SELECT us.*, sp.name as plan_name, sp.listing_allowance
@@ -35,16 +35,27 @@ export async function GET() {
        ORDER BY sp.listing_allowance DESC, us.id DESC
        LIMIT 1`
     )
-    .get(session.user.id) as { plan_name: string; listing_allowance: number } | undefined;
+    .get(session.user.id) as { plan_name: string; listing_allowance: number; starts_at: string } | undefined;
 
   const allowance = sub ? (sub.listing_allowance || 100) : 100;
   const planName = sub ? sub.plan_name : "Standard Plan";
+
+  let planUsed = listings.length;
+  if (sub?.starts_at) {
+    const planUsedRow = db
+      .prepare(
+        `SELECT COUNT(*) as count FROM listings
+         WHERE vendor_id = ? AND datetime(created_at) >= datetime(?)`
+      )
+      .get(session.vendor.id, sub.starts_at) as { count: number } | undefined;
+    planUsed = planUsedRow?.count || 0;
+  }
 
   return NextResponse.json({
     listings,
     vendor: session.vendor,
     quota: {
-      used: listings.length,
+      used: planUsed,
       allowance,
       planName,
       hasActiveSubscription: Boolean(sub),
@@ -79,7 +90,7 @@ export async function POST(req: Request) {
        WHERE us.user_id = ? AND us.status = 'active' AND datetime(us.ends_at) > datetime('now')
        ORDER BY us.id DESC LIMIT 1`
     )
-    .get(session.user.id) as { plan_name: string; listing_allowance: number } | undefined;
+    .get(session.user.id) as { plan_name: string; listing_allowance: number; starts_at: string } | undefined;
 
   if (!activeSub) {
     return NextResponse.json(
@@ -91,10 +102,13 @@ export async function POST(req: Request) {
     );
   }
 
-  // Enforce listing allowance per subscription plan
+  // Enforce listing allowance per active subscription plan (only count listings created under this plan)
   const currentCountRow = db
-    .prepare(`SELECT COUNT(*) as count FROM listings WHERE vendor_id = ?`)
-    .get(session.vendor.id) as { count: number } | undefined;
+    .prepare(
+      `SELECT COUNT(*) as count FROM listings
+       WHERE vendor_id = ? AND datetime(created_at) >= datetime(?)`
+    )
+    .get(session.vendor.id, activeSub.starts_at) as { count: number } | undefined;
   const currentCount = currentCountRow?.count || 0;
 
   if (

@@ -1794,11 +1794,12 @@ export function UnifiedSellerPageClient() {
   // CASE D: APPROVED SELLER - INLINE DASHBOARD & 3-STEP DROPDOWN LISTINGS!
   // ==========================================================================
   const listingAllowance = quota?.allowance || (hasActiveSub ? 2 : 0);
+  const planUsedCount = quota ? quota.used : myListings.length;
   const isLimitReached = Boolean(
     hasActiveSub &&
     listingAllowance > 0 &&
     listingAllowance < 9999 &&
-    myListings.length >= listingAllowance
+    planUsedCount >= listingAllowance
   );
 
   const actionButtonText =
@@ -1815,7 +1816,7 @@ export function UnifiedSellerPageClient() {
       id: "add",
       label: actionButtonText,
       icon: Plus,
-      badge: isLimitReached ? `${myListings.length}/${listingAllowance} Full` : "Add",
+      badge: isLimitReached ? `${planUsedCount}/${listingAllowance} Full` : "Add",
     },
     { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
     { id: "invoices", label: "Subscriptions & Invoices", icon: CreditCard, badge: myPayments.length || null },
@@ -2028,7 +2029,7 @@ export function UnifiedSellerPageClient() {
                 )}
               </div>
               <div className="text-3xl font-black text-[#0a2458] mt-1 flex items-baseline gap-1.5">
-                <span>{myListings.length}</span>
+                <span>{planUsedCount}</span>
                 <span className="text-sm font-bold text-slate-400">
                   / {listingAllowance > 1000 ? "Unlimited" : `${listingAllowance} Max`}
                 </span>
@@ -2266,7 +2267,7 @@ export function UnifiedSellerPageClient() {
             <Lock className="h-8 w-8 text-[#f97316]" />
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 text-orange-900 px-4 py-1 text-xs font-black uppercase tracking-wider mb-2">
-            Listing Limit Reached ({myListings.length} of {listingAllowance} Used)
+            Listing Limit Reached ({planUsedCount} of {listingAllowance} Used)
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-[#0a2458] mb-2">
             You Have Reached the {listingAllowance} Listings Limit on Your {quota?.planName || "Free Plan"}
@@ -2604,7 +2605,7 @@ export function UnifiedSellerPageClient() {
                 </div>
                 <div>
                   <h4 className="text-xs font-black uppercase text-[#0a2458]">
-                    Listing Limit Reached ({myListings.length} / {listingAllowance} Used)
+                    Listing Limit Reached ({planUsedCount} / {listingAllowance} Used)
                   </h4>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Your &ldquo;{quota?.planName || "Free Plan"}&rdquo; limit is reached. Subscribe to add more products, or delete an existing listing to free up slots.
@@ -2821,7 +2822,7 @@ export function UnifiedSellerPageClient() {
                     <strong className="text-orange-300">
                       {activeSellerSub.listing_allowance >= 9999
                         ? "Unlimited Listings"
-                        : `${myListings.length} / ${activeSellerSub.listing_allowance} Listings Used`}
+                        : `${planUsedCount} / ${activeSellerSub.listing_allowance} Listings Used`}
                     </strong>
                   </p>
                 </div>
