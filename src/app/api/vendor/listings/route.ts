@@ -174,6 +174,22 @@ export async function POST(req: Request) {
         // Legacy seller without selected_categories JSON
       }
     } else {
+      const approvedCustom = db
+        .prepare(
+          `SELECT id FROM custom_category_requests
+           WHERE vendor_id = ? AND status = 'approved'
+           LIMIT 1`
+        )
+        .get(session.vendor.id);
+      if (!approvedCustom) {
+        return NextResponse.json(
+          {
+            error:
+              "Your custom 'Other' category/subcategory is pending Admin approval. You can create listings under it once Admin approves it.",
+          },
+          { status: 403 }
+        );
+      }
       const customTitle = (body.title || "").trim();
       if (!customTitle) {
         return NextResponse.json(

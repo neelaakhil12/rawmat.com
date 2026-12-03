@@ -49,6 +49,7 @@ export async function POST(req: Request) {
       otherBusinessType?: string;
       otherCategories?: string[];
       otherSubcategories?: string[];
+      otherSubcategoryItems?: Array<{ categorySlug: string; name: string }>;
       referralCode?: string;
     };
 
@@ -112,6 +113,14 @@ export async function POST(req: Request) {
       : [];
     const otherSubcategories = Array.isArray(body.otherSubcategories)
       ? body.otherSubcategories.map((s) => String(s).trim()).filter(Boolean)
+      : [];
+    const otherSubcategoryItems = Array.isArray(body.otherSubcategoryItems)
+      ? body.otherSubcategoryItems
+          .map((item) => ({
+            categorySlug: String(item?.categorySlug || "").trim(),
+            name: String(item?.name || "").trim(),
+          }))
+          .filter((item) => item.name)
       : [];
 
     const primaryCategory = (
@@ -392,6 +401,40 @@ export async function POST(req: Request) {
     }
     for (const os of otherSubcategories) {
       insSel.run(vendorId, primaryCategory, null, "other", "Other", null, "other", os, 1, os);
+    }
+
+    // Create Admin-Approval requests for any custom "Other" category/subcategory
+    const inferCatType = (label: string): "product" | "machinery" | "service" => {
+      const l = label.toLowerCase();
+      if (l.includes("machinery") || l.includes("industr")) return "machinery";
+      if (l.includes("service")) return "service";
+      return "product";
+    };
+    const defaultCatType = inferCatType(primaryCategory);
+    const insReq = db.prepare(
+      `INSERT INTO custom_category_requests (
+         vendor_id, user_id, request_kind, category_type, parent_category_slug, requested_name, status
+       ) VALUES (?, ?, ?, ?, ?, ?, 'pending')`
+    );
+    for (const oc of otherCategories) {
+      insReq.run(vendorId, userId, "category", defaultCatType, "", oc);
+    }
+    if (otherSubcategoryItems.length > 0) {
+      for (const item of otherSubcategoryItems) {
+        const parentCat = item.categorySlug ? catBySlug.get(item.categorySlug) : undefined;
+        insReq.run(
+          vendorId,
+          userId,
+          "subcategory",
+          parentCat?.type || defaultCatType,
+          parentCat?.slug || item.categorySlug || "",
+          item.name
+        );
+      }
+    } else {
+      for (const os of otherSubcategories) {
+        insReq.run(vendorId, userId, "subcategory", defaultCatType, validCatSlugs[0] || "", os);
+      }
     }
 
     // Automatically activate seller role on user account (preserve admin role if admin)

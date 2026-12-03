@@ -126,6 +126,16 @@ export function UnifiedSellerPageClient() {
   // Active dashboard tab for approved sellers
   const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "invoices" | "refer" | "profile">("overview");
   const [myPayments, setMyPayments] = useState<Array<InvoicePaymentInput & { id: number }>>([]);
+  const [customCategoryRequests, setCustomCategoryRequests] = useState<
+    Array<{
+      id: number;
+      request_kind: "category" | "subcategory";
+      category_type: string;
+      parent_category_slug: string;
+      requested_name: string;
+      status: "pending" | "approved" | "rejected";
+    }>
+  >([]);
   const [activeSellerSub, setActiveSellerSub] = useState<{
     plan_name: string;
     price_inr: number;
@@ -290,6 +300,7 @@ export function UnifiedSellerPageClient() {
         setMyEnquiries(pd.enquiries || []);
         setMyPayments(pd.payments || []);
         setActiveSellerSub(pd.activeSubscription || null);
+        setCustomCategoryRequests(pd.customCategoryRequests || []);
       }
     } catch {
       // Ignored
@@ -623,6 +634,9 @@ export function UnifiedSellerPageClient() {
           otherSubcategories: Object.values(regOtherSubcatByCat)
             .filter((v) => v.enabled && v.text.trim())
             .map((v) => v.text.trim()),
+          otherSubcategoryItems: Object.entries(regOtherSubcatByCat)
+            .filter(([, v]) => v.enabled && v.text.trim())
+            .map(([categorySlug, v]) => ({ categorySlug, name: v.text.trim() })),
           businessProofType:
             regBusinessProofType === "Other"
               ? regCustomDocType.trim() || "Other"
@@ -2077,39 +2091,66 @@ export function UnifiedSellerPageClient() {
               })}
 
               {/* Other Custom Items Card */}
-              {(vendor.other_business_type || sellerOtherCats.length > 0 || sellerOtherSubs.length > 0) && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4.5 flex flex-col justify-between">
+              {(customCategoryRequests.length > 0 || vendor.other_business_type || sellerOtherCats.length > 0 || sellerOtherSubs.length > 0) && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/30 p-4.5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-3">
                       <div>
-                        <h3 className="text-sm font-bold text-emerald-950">Custom &amp; Specialized Products</h3>
-                        <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                          Custom Catalog
+                        <h3 className="text-sm font-bold text-[#0a2458]">Custom &amp; &quot;Other&quot; Category Requests</h3>
+                        <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                          Admin Approval Required
                         </span>
                       </div>
-                      <span className="shrink-0 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
-                        Verified
-                      </span>
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {[vendor.other_business_type, ...sellerOtherCats, ...sellerOtherSubs]
-                        .filter(Boolean)
-                        .map((item, idx) => (
+                      {customCategoryRequests.length > 0 ? (
+                        customCategoryRequests.map((req) => (
                           <span
-                            key={idx}
-                            className="rounded-lg bg-white border border-emerald-200 text-emerald-800 px-2.5 py-1 text-xs font-semibold shadow-2xs"
+                            key={req.id}
+                            className={`inline-flex items-center gap-1.5 rounded-lg bg-white border px-2.5 py-1 text-xs font-semibold shadow-2xs ${
+                              req.status === "approved"
+                                ? "border-emerald-300 text-emerald-800"
+                                : req.status === "rejected"
+                                ? "border-rose-300 text-rose-700"
+                                : "border-amber-300 text-amber-900"
+                            }`}
                           >
-                            {item}
+                            <span>{req.requested_name}</span>
+                            <span
+                              className={`rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                                req.status === "approved"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : req.status === "rejected"
+                                  ? "bg-rose-100 text-rose-700"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {req.status === "approved" ? "Approved" : req.status === "rejected" ? "Rejected" : "Pending"}
+                            </span>
                           </span>
-                        ))}
+                        ))
+                      ) : (
+                        [vendor.other_business_type, ...sellerOtherCats, ...sellerOtherSubs]
+                          .filter(Boolean)
+                          .map((item, idx) => (
+                            <span
+                              key={idx}
+                              className="rounded-lg bg-white border border-amber-200 text-amber-900 px-2.5 py-1 text-xs font-semibold shadow-2xs"
+                            >
+                              {item}
+                            </span>
+                          ))
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-3.5 pt-2 border-t border-emerald-100/70 flex items-center justify-between text-[11px] text-emerald-700">
-                    <span>Listing Type</span>
+                  <div className="mt-3.5 pt-2 border-t border-amber-100/70 flex items-center justify-between text-[11px] text-amber-800">
+                    <span>Status</span>
                     <span className="font-bold flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> Custom
+                      {customCategoryRequests.some((r) => r.status === "pending")
+                        ? "Awaiting Admin Approval"
+                        : "Admin Reviewed"}
                     </span>
                   </div>
                 </div>
@@ -2206,6 +2247,16 @@ export function UnifiedSellerPageClient() {
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               Select existing admin-approved products, machinery, or services. Master product images are managed by the platform. You simply set your selling price and commercial terms for instant publishing!
             </p>
+            {customCategoryRequests.some((r) => r.status === "pending") && (
+              <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+                <strong className="font-extrabold">Custom &quot;Other&quot; Category Pending Admin Approval:</strong>{" "}
+                {customCategoryRequests
+                  .filter((r) => r.status === "pending")
+                  .map((r) => r.requested_name)
+                  .join(", ")}{" "}
+                — Once approved by Admin, you can select and create listings under it.
+              </div>
+            )}
           </div>
 
           <form onSubmit={handlePublishListing} className="space-y-6">

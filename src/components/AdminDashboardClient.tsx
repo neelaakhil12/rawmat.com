@@ -37,6 +37,7 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Store,
   Tag,
   Trash2,
@@ -209,12 +210,29 @@ interface AdminOverviewData {
     launchingOffer: LaunchingOfferContent;
     contactSettings: ContactSettings;
   };
+  customCategoryRequests?: Array<{
+    id: number;
+    vendor_id: number;
+    user_id: number;
+    business_name: string;
+    owner_name: string;
+    vendor_mobile: string;
+    request_kind: "category" | "subcategory";
+    category_type: "product" | "machinery" | "service";
+    parent_category_slug: string;
+    requested_name: string;
+    status: "pending" | "approved" | "rejected";
+    created_category_slug?: string;
+    created_subcategory_slug?: string;
+    created_at: string;
+  }>;
 }
 
 const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Core" },
   { id: "vendors", label: "Sellers", icon: Store, group: "Core" },
   { id: "users", label: "Buyers", icon: Users, group: "Core" },
+  { id: "custom_requests", label: "Custom Requests", icon: Sparkles, group: "Core" },
   { id: "products", label: "Products", icon: Package, group: "Catalog" },
   { id: "machineries", label: "Industry", icon: Cog, group: "Catalog" },
   { id: "services", label: "Services", icon: Wrench, group: "Catalog" },
@@ -418,6 +436,39 @@ export function AdminDashboardClient() {
   const [listingCatFilter, setListingCatFilter] = useState("all");
   const [viewingInvoice, setViewingInvoice] = useState<AdminOverviewData["payments"][number] | null>(null);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
+  const [customReqTypes, setCustomReqTypes] = useState<Record<number, "product" | "machinery" | "service">>({});
+  const [reviewingCustomReqId, setReviewingCustomReqId] = useState<number | null>(null);
+
+  async function reviewCustomRequest(
+    requestId: number,
+    action: "approve" | "reject",
+    categoryType?: "product" | "machinery" | "service"
+  ) {
+    setReviewingCustomReqId(requestId);
+    try {
+      const res = await fetch("/api/admin/custom-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId, action, categoryType }),
+      });
+      const out = await res.json();
+      if (res.ok) {
+        showToast(
+          action === "approve"
+            ? "Custom category/subcategory approved & added to catalog!"
+            : "Custom request rejected.",
+          action === "approve" ? "success" : "info"
+        );
+        loadOverview(true);
+      } else {
+        showToast(out.error || "Failed to review request.", "error");
+      }
+    } catch {
+      showToast("Error reviewing custom request.", "error");
+    } finally {
+      setReviewingCustomReqId(null);
+    }
+  }
 
   async function loadOverview(silent = false) {
     if (!silent) setLoading(true);
@@ -988,6 +1039,8 @@ export function AdminDashboardClient() {
             const Icon = item.icon;
             const pendingWithdrawalsCount = (data.withdrawalRequests || []).filter((w) => w.status === "pending").length;
             const withdrawalsBadge = item.id === "withdrawals" && pendingWithdrawalsCount > 0;
+            const pendingCustomCount = (data.customCategoryRequests || []).filter((r) => r.status === "pending").length;
+            const customBadge = item.id === "custom_requests" && pendingCustomCount > 0;
             return (
               <button
                 key={item.id}
@@ -1004,6 +1057,11 @@ export function AdminDashboardClient() {
                 {withdrawalsBadge && (
                   <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
                     {pendingWithdrawalsCount}
+                  </span>
+                )}
+                {customBadge && (
+                  <span className="rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2">
+                    {pendingCustomCount}
                   </span>
                 )}
               </button>
@@ -1643,6 +1701,134 @@ export function AdminDashboardClient() {
                     )}
                   </tbody>
                 </table>
+              </div>
+            );
+          })()}
+
+          {/* TAB 4B: CUSTOM CATEGORY / SUBCATEGORY REQUESTS */}
+          {activeTab === "custom_requests" && (() => {
+            const reqs = data.customCategoryRequests || [];
+            return (
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold text-[#0a2458] text-base">
+                      Seller Custom &quot;Other&quot; Category &amp; Subcategory Requests
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Approve a seller&apos;s requested custom category or subcategory to add it to the live catalog and unlock listing creation for them.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 text-xs font-extrabold">
+                    Pending: {reqs.filter((r) => r.status === "pending").length}
+                  </span>
+                </div>
+
+                {reqs.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-8 text-center">
+                    No custom category or subcategory requests yet.
+                  </p>
+                ) : (
+                  <table className="w-full text-xs text-left min-w-[780px]">
+                    <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b">
+                      <tr>
+                        <th className="p-3">Seller</th>
+                        <th className="p-3">Kind</th>
+                        <th className="p-3">Requested Name</th>
+                        <th className="p-3">Section Type</th>
+                        <th className="p-3">Status</th>
+                        <th className="p-3">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {reqs.map((r) => {
+                        const selectedType = customReqTypes[r.id] || r.category_type || "product";
+                        return (
+                          <tr key={r.id} className="hover:bg-slate-50">
+                            <td className="p-3">
+                              <p className="font-bold text-[#0a2458]">{r.business_name}</p>
+                              <p className="text-[11px] text-slate-500 font-mono">
+                                {r.owner_name} • {r.vendor_mobile}
+                              </p>
+                            </td>
+                            <td className="p-3">
+                              <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                                {r.request_kind}
+                              </span>
+                              {r.request_kind === "subcategory" && r.parent_category_slug && (
+                                <p className="text-[10px] text-slate-500 mt-1">
+                                  Under: <strong>{r.parent_category_slug}</strong>
+                                </p>
+                              )}
+                            </td>
+                            <td className="p-3 font-extrabold text-[#0a2458]">{r.requested_name}</td>
+                            <td className="p-3">
+                              {r.status === "pending" && r.request_kind === "category" ? (
+                                <select
+                                  value={selectedType}
+                                  onChange={(e) =>
+                                    setCustomReqTypes((prev) => ({
+                                      ...prev,
+                                      [r.id]: e.target.value as "product" | "machinery" | "service",
+                                    }))
+                                  }
+                                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                                >
+                                  <option value="product">Products</option>
+                                  <option value="machinery">Industry / Machinery</option>
+                                  <option value="service">Services</option>
+                                </select>
+                              ) : (
+                                <span className="uppercase text-[11px] font-bold text-slate-600">
+                                  {r.category_type}
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-3">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                                  r.status === "approved"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : r.status === "rejected"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-amber-100 text-amber-800"
+                                }`}
+                              >
+                                {r.status}
+                              </span>
+                            </td>
+                            <td className="p-3 space-x-1.5 whitespace-nowrap">
+                              {r.status === "pending" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={reviewingCustomReqId === r.id}
+                                    onClick={() => reviewCustomRequest(r.id, "approve", selectedType)}
+                                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-[11px] font-bold disabled:opacity-60 cursor-pointer"
+                                  >
+                                    {reviewingCustomReqId === r.id ? "..." : "Approve"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={reviewingCustomReqId === r.id}
+                                    onClick={() => reviewCustomRequest(r.id, "reject", selectedType)}
+                                    className="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 text-[11px] font-bold disabled:opacity-60 cursor-pointer"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="text-[11px] text-slate-400 italic">
+                                  {r.status === "approved" ? "Added to catalog" : "Rejected"}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
               </div>
             );
           })()}

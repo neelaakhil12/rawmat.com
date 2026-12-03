@@ -237,6 +237,14 @@ export async function GET() {
        ORDER BY CASE WHEN wr.status = 'pending' THEN 0 ELSE 1 END, wr.id DESC`
     )
     .all();
+  const customCategoryRequests = db
+    .prepare(
+      `SELECT ccr.*, v.business_name, v.owner_name, v.mobile as vendor_mobile
+       FROM custom_category_requests ccr
+       JOIN vendors v ON v.id = ccr.vendor_id
+       ORDER BY CASE WHEN ccr.status = 'pending' THEN 0 ELSE 1 END, ccr.id DESC`
+    )
+    .all();
   const subscriptionForms = db.prepare(`SELECT * FROM subscription_forms ORDER BY id DESC`).all();
   const auditLogs = db.prepare(`SELECT * FROM audit_logs ORDER BY id DESC LIMIT 150`).all();
   const vendorSelections = db.prepare(`SELECT * FROM vendor_catalog_selections ORDER BY id DESC`).all();
@@ -262,6 +270,7 @@ export async function GET() {
         referrals,
         referralChain,
         withdrawalRequests,
+        customCategoryRequests,
         subscriptionForms,
         auditLogs,
         plans,

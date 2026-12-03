@@ -523,6 +523,22 @@ function initializeSchema(db: DbClient): void {
       processed_at TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS custom_category_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vendor_id INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      request_kind TEXT NOT NULL CHECK(request_kind IN ('category','subcategory')) DEFAULT 'category',
+      category_type TEXT NOT NULL DEFAULT 'product',
+      parent_category_slug TEXT NOT NULL DEFAULT '',
+      requested_name TEXT NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected')) DEFAULT 'pending',
+      created_category_slug TEXT DEFAULT '',
+      created_subcategory_slug TEXT DEFAULT '',
+      admin_note TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      reviewed_at TEXT DEFAULT ''
+    );
   `);
 
   runSafeMigrations(db);

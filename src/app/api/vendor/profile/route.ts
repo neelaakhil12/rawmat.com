@@ -61,6 +61,14 @@ export async function GET() {
     )
     .get(session.user.id);
 
+  const customCategoryRequests = db
+    .prepare(
+      `SELECT * FROM custom_category_requests
+       WHERE vendor_id = ?
+       ORDER BY id DESC`
+    )
+    .all(session.vendor.id);
+
   return NextResponse.json({
     vendor: session.vendor,
     enquiries,
@@ -68,6 +76,7 @@ export async function GET() {
     requirements,
     payments,
     activeSubscription: activeSubscription || null,
+    customCategoryRequests,
   });
 }
 
