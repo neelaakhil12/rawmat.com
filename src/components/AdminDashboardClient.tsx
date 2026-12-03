@@ -187,7 +187,7 @@ const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Core" },
   { id: "subscription_forms", label: "Subscription Forms", icon: ClipboardList, group: "Core" },
   { id: "vendors", label: "Sellers", icon: Store, group: "Core" },
-  { id: "users", label: "Users", icon: Users, group: "Core" },
+  { id: "users", label: "Buyers", icon: Users, group: "Core" },
   { id: "products", label: "Products", icon: Package, group: "Catalog" },
   { id: "machineries", label: "Industry", icon: Cog, group: "Catalog" },
   { id: "services", label: "Services", icon: Wrench, group: "Catalog" },
@@ -1673,39 +1673,46 @@ export function AdminDashboardClient() {
             );
           })()}
 
-          {/* TAB 4: USERS MANAGEMENT */}
-          {activeTab === "users" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
-              <table className="w-full text-xs text-left min-w-[550px]">
-                <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b">
-                  <tr>
-                    <th className="p-3">Name</th>
-                    <th className="p-3">Email</th>
-                    <th className="p-3">Mobile</th>
-                    <th className="p-3">Role</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-[#0a2458]">{u.name}</td>
-                      <td className="p-3 font-mono">{u.email}</td>
-                      <td className="p-3 font-mono">{u.mobile}</td>
-                      <td className="p-3 font-bold uppercase text-[10px] text-blue-700">{u.role}</td>
-                      <td className="p-3">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
-                            u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-800"
-                          }`}
-                        >
-                          {u.status}
-                        </span>
-                      </td>
-                      <td className="p-3 space-x-1.5 whitespace-nowrap">
-                        {u.role !== "admin" ? (
-                          <>
+          {/* TAB 4: BUYERS MANAGEMENT */}
+          {activeTab === "users" && (() => {
+            const buyersList = data.users.filter((u) => u.role === "customer");
+            return (
+              <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm">
+                <table className="w-full text-xs text-left min-w-[550px]">
+                  <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b">
+                    <tr>
+                      <th className="p-3">Name</th>
+                      <th className="p-3">Email</th>
+                      <th className="p-3">Mobile</th>
+                      <th className="p-3">Role</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {buyersList.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-slate-500">
+                          No registered buyers found.
+                        </td>
+                      </tr>
+                    ) : (
+                      buyersList.map((u) => (
+                        <tr key={u.id} className="hover:bg-slate-50">
+                          <td className="p-3 font-bold text-[#0a2458]">{u.name}</td>
+                          <td className="p-3 font-mono">{u.email}</td>
+                          <td className="p-3 font-mono">{u.mobile}</td>
+                          <td className="p-3 font-bold uppercase text-[10px] text-blue-700">BUYER</td>
+                          <td className="p-3">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                                u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-800"
+                              }`}
+                            >
+                              {u.status}
+                            </span>
+                          </td>
+                          <td className="p-3 space-x-1.5 whitespace-nowrap">
                             <button
                               onClick={() =>
                                 runAction({
@@ -1730,17 +1737,15 @@ export function AdminDashboardClient() {
                             >
                               Delete
                             </button>
-                          </>
-                        ) : (
-                          <span className="text-[11px] text-slate-400 font-medium italic">Protected Admin</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
 
           {/* TAB 5: PRODUCTS / MACHINERIES / SERVICES (Full View: Step 1 Main Category -> Step 2 Sub Category -> Step 3 Listing Create -> Past Listings) */}
           {(activeTab === "products" || activeTab === "machineries" || activeTab === "services") && (() => {
@@ -2710,7 +2715,7 @@ export function AdminDashboardClient() {
                           {e.listing_title || "General Platform Enquiry"}
                         </div>
                         <div>
-                          <span className="font-bold text-slate-700">Vendor:</span>{" "}
+                          <span className="font-bold text-slate-700">Seller:</span>{" "}
                           {e.vendor_name || "Platform / RAMART Desk"}
                         </div>
                       </div>
