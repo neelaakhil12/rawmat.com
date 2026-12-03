@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Clock, CreditCard, Lock, Printer, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, CreditCard, Download, Lock, Printer, ShieldCheck } from "lucide-react";
 import type { SubscriptionPlanRecord, UserRecord } from "@/lib/types";
 import { useToast } from "./ToastProvider";
+import { downloadSubscriptionInvoicePdf } from "@/lib/invoicePdf";
 
 interface OrderState {
   orderId: string;
@@ -68,6 +69,39 @@ export function CheckoutClient({
 
   const gstAmount = Math.round(plan.price_inr - plan.price_inr / 1.18);
   const baseAmount = plan.price_inr - gstAmount;
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+
+  async function handleDownloadCheckoutInvoice() {
+    if (!paymentResult || !user) return;
+    setDownloadingInvoice(true);
+    try {
+      await downloadSubscriptionInvoicePdf(
+        {
+          order_id: order?.orderId || paymentResult.paymentId || "",
+          razorpay_payment_id: paymentResult.paymentId || "",
+          plan_name: plan.name,
+          duration_months: plan.duration_months,
+          bonus_months: plan.bonus_months,
+          amount_inr: plan.price_inr,
+          gst_amount_inr: gstAmount,
+          wallet_used_inr: walletDeduction,
+          status: paymentResult.status,
+          invoice_number: paymentResult.invoiceNumber || "INV-RAMART",
+          created_at: paymentResult.startsAt || new Date().toISOString(),
+        },
+        {
+          name: user.name,
+          email: user.email,
+          mobile: user.mobile,
+        }
+      );
+      showToast("Invoice PDF downloaded!", "success");
+    } catch {
+      showToast("Could not generate invoice PDF.", "error");
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  }
 
   async function launchRazorpayModal(orderData: OrderState) {
     if (!orderData.razorpayOrderId || !orderData.razorpayKeyId) {
@@ -309,6 +343,36 @@ export function CheckoutClient({
 
         {paymentResult?.status === "paid" ? (
           <div className="mt-6 space-y-5">
+            <style jsx global>{`
+              @media print {
+                @page {
+                  size: A4 portrait;
+                  margin: 12mm;
+                }
+                body {
+                  -webkit-print-color-adjust: exact !important;
+                  print-color-adjust: exact !important;
+                  background: #ffffff !important;
+                }
+                body * {
+                  visibility: hidden !important;
+                }
+                #checkout-printable-invoice,
+                #checkout-printable-invoice * {
+                  visibility: visible !important;
+                }
+                #checkout-printable-invoice {
+                  position: fixed !important;
+                  left: 0 !important;
+                  top: 0 !important;
+                  width: 100% !important;
+                  max-width: 100% !important;
+                  margin: 0 !important;
+                  box-shadow: none !important;
+                }
+              }
+            `}</style>
+
             <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 flex items-start gap-3">
               <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
               <div>
@@ -317,30 +381,119 @@ export function CheckoutClient({
               </div>
             </div>
 
-            {/* Printable GST Tax Invoice */}
-            <div className="rounded-2xl border border-slate-200 p-6 bg-slate-50/70 space-y-3 text-sm">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <div>
-                  <p className="font-extrabold text-[#0a2458]">RAMART — Sirrinidhi Enterprises</p>
-                  <p className="text-xs text-slate-500">GST Tax Invoice / Subscription Receipt</p>
+            {/* Branded Printable GST Tax Invoice */}
+            <div
+              id="checkout-printable-invoice"
+              className="bg-white rounded-3xl p-2 border-2 border-[#0a2458] shadow-sm"
+            >
+              <div className="rounded-2xl border border-[#f97316] overflow-hidden bg-white">
+                {/* Top Navy Header Band with RAMART Logo */}
+                <div className="bg-[#0a2458] px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#f97316]">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-xs">
+                      <img src="/images/ramart-logo.png" alt="RAMART" className="h-8 w-auto object-contain" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-white">RAMART — Sirrinidhi Enterprises</p>
+                      <p className="text-[11px] text-blue-200">Online Real-time B2B Industrial Portal</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="inline-block rounded-full bg-[#f97316] text-white text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider">
+                      GST Tax Invoice
+                    </span>
+                    <p className="text-xs font-mono font-bold text-orange-200 mt-1">
+                      {paymentResult.invoiceNumber}
+                    </p>
+                  </div>
                 </div>
-                <span className="font-extrabold text-[#f97316]">{paymentResult.invoiceNumber}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div><span className="text-slate-500">Order ID:</span> <strong>{order?.orderId}</strong></div>
-                <div><span className="text-slate-500">Payment ID:</span> <strong>{paymentResult.paymentId}</strong></div>
-                <div><span className="text-slate-500">Subscriber:</span> <strong>{user.name}</strong></div>
-                <div><span className="text-slate-500">Plan:</span> <strong>{plan.name}</strong></div>
-                <div><span className="text-slate-500">Amount Paid (incl. 18% GST):</span> <strong>₹{plan.price_inr.toLocaleString("en-IN")}</strong></div>
-                <div><span className="text-slate-500">Status:</span> <strong className="text-emerald-700">PAID &amp; VERIFIED</strong></div>
+
+                {/* Invoice Details */}
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#f97316]">Billed To</p>
+                      <p className="font-extrabold text-sm text-[#0a2458]">{user.name}</p>
+                      <p className="text-slate-600">Mobile: {user.mobile}</p>
+                      <p className="text-slate-600 truncate">Email: {user.email}</p>
+                    </div>
+                    <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#f97316]">Transaction Details</p>
+                      <p className="text-slate-600 font-mono text-[11px] truncate">
+                        <span className="font-sans font-semibold text-slate-800">Order ID:</span> {order?.orderId || "—"}
+                      </p>
+                      <p className="text-slate-600 font-mono text-[11px] truncate">
+                        <span className="font-sans font-semibold text-slate-800">Payment ID:</span> {paymentResult.paymentId || "—"}
+                      </p>
+                      <p className="text-slate-600">
+                        <span className="font-semibold text-slate-800">Status:</span>{" "}
+                        <span className="inline-block rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black uppercase">
+                          PAID &amp; VERIFIED
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Subscription Plan & Breakdown */}
+                  <div className="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div className="bg-[#0a2458] text-white px-4 py-2 text-[11px] font-bold flex justify-between">
+                      <span>Subscription Plan Details</span>
+                      <span>Amount</span>
+                    </div>
+                    <div className="p-4 space-y-2 text-xs">
+                      <div className="flex justify-between items-start gap-2 pb-2 border-b border-slate-100">
+                        <div>
+                          <p className="font-extrabold text-[#0a2458] text-sm">{plan.name}</p>
+                          <p className="text-slate-500 text-[11px]">
+                            Validity: {plan.duration_months + plan.bonus_months} Month(s)
+                            {plan.bonus_months > 0 ? ` (incl. ${plan.bonus_months}M FREE)` : ""} •{" "}
+                            {plan.listing_allowance && plan.listing_allowance > 1000
+                              ? "Unlimited Listings"
+                              : plan.listing_allowance
+                              ? `${plan.listing_allowance} Listings Max`
+                              : "Full Portal Access"}
+                          </p>
+                        </div>
+                        <span className="font-bold text-slate-900">₹{baseAmount.toLocaleString("en-IN")}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600">
+                        <span>GST (18% Included)</span>
+                        <span className="font-semibold text-slate-800">₹{gstAmount.toLocaleString("en-IN")}</span>
+                      </div>
+                      {walletDeduction > 0 && (
+                        <div className="flex justify-between text-emerald-700 font-semibold">
+                          <span>Wallet Credit Applied</span>
+                          <span>- ₹{walletDeduction.toLocaleString("en-IN")}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-black text-[#0a2458]">
+                        <span>Total Paid (Incl. 18% GST)</span>
+                        <span className="text-[#f97316]">₹{plan.price_inr.toLocaleString("en-IN")}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-center text-slate-400">
+                    Sirrinidhi Enterprises • https://ramart.co.in • Computer-generated GST Tax Invoice
+                  </p>
+                </div>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 no-print">
               <button
                 type="button"
+                onClick={handleDownloadCheckoutInvoice}
+                disabled={downloadingInvoice}
+                className="inline-flex items-center gap-2 rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white px-5 py-2.5 text-sm font-extrabold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <Download className="h-4 w-4" />
+                <span>{downloadingInvoice ? "Generating PDF..." : "Download PDF Invoice"}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-[#0a2458] hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-[#0a2458] hover:bg-slate-50 cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print GST Invoice</span>
