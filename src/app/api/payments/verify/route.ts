@@ -166,13 +166,17 @@ export async function POST(req: Request) {
         );
       }
 
-      // Credit referral reward to referrer's wallet if this subscriber was referred
-      if (payment.amount_inr > 0) {
+      // Credit referral reward to referrer's Buyer Wallet ONLY if subscriber completed Seller Registration & purchased a Paid Seller Subscription
+      const isSellerPlan = plan.user_type !== "buyer" && !String(plan.slug || "").startsWith("buyer-");
+      if (payment.amount_inr > 0 && isSellerPlan) {
         const subUser = db
           .prepare(`SELECT referred_by_user_id FROM users WHERE id = ?`)
           .get(session.user.id) as { referred_by_user_id: number | null } | undefined;
+        const completedSeller = db
+          .prepare(`SELECT id FROM vendors WHERE user_id = ? LIMIT 1`)
+          .get(session.user.id);
 
-        if (subUser?.referred_by_user_id && subUser.referred_by_user_id !== session.user.id) {
+        if (completedSeller && subUser?.referred_by_user_id && subUser.referred_by_user_id !== session.user.id) {
           const alreadyRewarded = db
             .prepare(
               `SELECT id FROM wallet_transactions WHERE reference_id = ? AND source = 'referral_reward' LIMIT 1`

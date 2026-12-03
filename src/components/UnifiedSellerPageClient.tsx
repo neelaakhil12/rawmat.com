@@ -18,7 +18,6 @@ import {
   EyeOff,
   FileText,
   FileUp,
-  Gift,
   Globe,
   Inbox,
   Layers,
@@ -44,7 +43,6 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
-import { ReferAndWalletPanel } from "@/components/ReferAndWalletPanel";
 import { InvoicePreviewModal } from "@/components/InvoicePreviewModal";
 import { downloadSubscriptionInvoicePdf, type InvoicePaymentInput } from "@/lib/invoicePdf";
 
@@ -124,7 +122,7 @@ export function UnifiedSellerPageClient() {
   }>>([]);
 
   // Active dashboard tab for approved sellers
-  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "invoices" | "refer" | "profile">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "listings" | "add" | "enquiries" | "invoices" | "profile">("overview");
   const [myPayments, setMyPayments] = useState<Array<InvoicePaymentInput & { id: number }>>([]);
   const [customCategoryRequests, setCustomCategoryRequests] = useState<
     Array<{
@@ -364,17 +362,8 @@ export function UnifiedSellerPageClient() {
         setRegReferralCode(refCode.trim().toUpperCase());
       }
       if (sp.get("tab") === "refer") {
-        setActiveTab("refer");
-      }
-    }
-    if (typeof window !== "undefined") {
-      const sp = new URLSearchParams(window.location.search);
-      const refCode = sp.get("ref");
-      if (refCode) {
-        setRegReferralCode(refCode.trim().toUpperCase());
-      }
-      if (sp.get("tab") === "refer") {
-        setActiveTab("refer");
+        router.replace("/dashboard?tab=refer");
+        return;
       }
     }
     loadData();
@@ -1820,7 +1809,6 @@ export function UnifiedSellerPageClient() {
     },
     { id: "enquiries", label: `Buyer Enquiries`, icon: Inbox, badge: myEnquiries.length },
     { id: "invoices", label: "Subscriptions & Invoices", icon: CreditCard, badge: myPayments.length || null },
-    { id: "refer", label: "Refer a Seller & Wallet", icon: Gift, badge: null },
     { id: "profile", label: "Profile & Documents", icon: FileText, badge: null },
   ];
 
@@ -2946,7 +2934,6 @@ export function UnifiedSellerPageClient() {
         </div>
       )}
 
-      {activeTab === "refer" && <ReferAndWalletPanel mode="seller" />}
         </div>
       </div>
 
