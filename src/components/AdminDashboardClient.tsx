@@ -227,7 +227,6 @@ const NAV_ITEMS = [
   { id: "gallery", label: "Gallery", icon: ImageIcon, group: "CMS" },
   { id: "about", label: "About Us", icon: Info, group: "CMS" },
   { id: "content", label: "HOME PAGE SLIDES", icon: Globe, group: "CMS" },
-  { id: "whatsapp", label: "WhatsApp Alerts", icon: MessageCircle, group: "Operations" },
   { id: "withdrawals", label: "Notifications & Withdrawals", icon: Bell, group: "Operations" },
   { id: "referrals", label: "Promote / Referrals", icon: BarChart3, group: "Operations" },
   { id: "settings", label: "Settings", icon: Settings, group: "CMS" },
@@ -3011,30 +3010,6 @@ export function AdminDashboardClient() {
               initialValue={data.cms.heroSlides}
               onSaved={loadOverview}
             />
-          )}
-
-          {activeTab === "whatsapp" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 shadow-sm">
-              <h3 className="font-extrabold text-[#0a2458]">
-                Automated WhatsApp Opportunity Dispatches
-              </h3>
-              <p className="text-xs text-slate-500">
-                Log of real-time requirement alerts queued or sent directly to verified category sellers.
-              </p>
-              <div className="space-y-2">
-                {data.whatsappNotifications.map((n) => (
-                  <div key={n.id} className="rounded-xl border border-slate-100 p-3 bg-slate-50 text-xs">
-                    <div className="flex justify-between font-bold text-[#0a2458]">
-                      <span>{n.vendor_name} ({n.vendor_whatsapp})</span>
-                      <span className="text-[10px] uppercase text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        {n.category_slug}
-                      </span>
-                    </div>
-                    <p className="text-slate-600 mt-1 whitespace-pre-wrap">{n.message_preview}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
           )}
 
           {activeTab === "withdrawals" && (
