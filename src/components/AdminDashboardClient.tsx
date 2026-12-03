@@ -222,8 +222,6 @@ const NAV_ITEMS = [
   { id: "enquiries", label: "Enquiries", icon: MessageSquare, group: "Operations" },
   { id: "subscriptions", label: "Subscriptions", icon: Tag, group: "Operations" },
   { id: "payments", label: "Subscription Payment", icon: CreditCard, group: "Operations" },
-  { id: "reports", label: "Reports & Exports", icon: Download, group: "Analytics" },
-  { id: "audit_logs", label: "Audit Logs", icon: FileSpreadsheet, group: "Analytics" },
   { id: "gallery", label: "Gallery", icon: ImageIcon, group: "CMS" },
   { id: "content", label: "HOME PAGE SLIDES", icon: Globe, group: "CMS" },
   { id: "withdrawals", label: "Notifications & Withdrawals", icon: Bell, group: "Operations" },
@@ -456,8 +454,7 @@ export function AdminDashboardClient() {
     if (
       activeTab === "vendors" ||
       activeTab === "requirements" ||
-      activeTab === "enquiries" ||
-      activeTab === "audit_logs"
+      activeTab === "enquiries"
     ) {
       loadOverview(true);
       const timer = setInterval(() => loadOverview(true), 15000);
@@ -879,7 +876,6 @@ export function AdminDashboardClient() {
     Catalog: NAV_ITEMS.filter((n) => n.group === "Catalog"),
     CMS: NAV_ITEMS.filter((n) => n.group === "CMS"),
     Operations: NAV_ITEMS.filter((n) => n.group === "Operations"),
-    Analytics: NAV_ITEMS.filter((n) => n.group === "Analytics"),
   };
 
   return (
@@ -2737,256 +2733,6 @@ export function AdminDashboardClient() {
               </div>
             );
           })()}
-
-          {/* TAB 11: REPORTS & EXPORTS */}
-          {activeTab === "reports" && (
-            <div className="space-y-4">
-              <p className="text-xs text-slate-600">
-                Generate and download comprehensive spreadsheet reports for sellers, buyers, active listings, payments, and subscription form submissions.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-                  <div className="h-10 w-10 rounded-xl bg-blue-100 text-[#0a2458] flex items-center justify-center">
-                    <Store className="h-5 w-5" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-[#0a2458]">Sellers Directory Report</h4>
-                  <p className="text-xs text-slate-500">
-                    All registered manufacturers, sellers, GST numbers, verification statuses, and locations.
-                  </p>
-                  <button
-                    onClick={() =>
-                      exportToCsv(
-                        "ramart_sellers_report",
-                        data.vendors.map((v) => ({
-                          ID: v.id,
-                          Business_Name: v.business_name,
-                          Owner_Name: v.owner_name,
-                          Mobile: v.mobile,
-                          Email: v.email,
-                          Primary_Category: v.primary_category || v.business_category,
-                          Proof_Type: v.business_proof_type || "GST Certificate",
-                          Proof_Number: v.business_proof_number || v.gst_number || "",
-                          Proof_Doc_URL: v.id_proof_url || "",
-                          Door_No: v.door_no || "",
-                          Address_Line1: v.address_line1 || "",
-                          Address_Line2: v.address_line2 || "",
-                          City: v.city,
-                          State: v.state,
-                          Pincode: v.pincode || "",
-                          Country: v.country || "India",
-                          Status: v.verification_status,
-                          Rejection_Reason: v.rejection_reason || "",
-                        }))
-                      )
-                    }
-                    className="w-full rounded-full bg-[#0a2458] hover:bg-[#06183d] text-white text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export Sellers CSV ({data.vendors.length})</span>
-                  </button>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-                  <div className="h-10 w-10 rounded-xl bg-orange-100 text-[#f97316] flex items-center justify-center">
-                    <Users className="h-5 w-5" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-[#0a2458]">Buyers & Users Report</h4>
-                  <p className="text-xs text-slate-500">
-                    Complete registered buyers directory, roles, contact numbers, and account states.
-                  </p>
-                  <button
-                    onClick={() =>
-                      exportToCsv(
-                        "ramart_buyers_report",
-                        data.users.map((u) => ({
-                          ID: u.id,
-                          Name: u.name,
-                          Email: u.email,
-                          Mobile: u.mobile,
-                          Role: u.role,
-                          Status: u.status,
-                          Registered_At: u.created_at,
-                        }))
-                      )
-                    }
-                    className="w-full rounded-full bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export Users CSV ({data.users.length})</span>
-                  </button>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <Package className="h-5 w-5" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-[#0a2458]">Catalog Listings Report</h4>
-                  <p className="text-xs text-slate-500">
-                    Complete database of products, machineries, and services across all industrial categories.
-                  </p>
-                  <button
-                    onClick={() =>
-                      exportToCsv(
-                        "ramart_listings_report",
-                        data.listings.map((l) => ({
-                          ID: l.id,
-                          Title: l.title,
-                          Type: l.type,
-                          Category: l.category_slug,
-                          Subcategory: l.subcategory_slug || "",
-                          Price: l.price_display,
-                          Location: l.location,
-                          Vendor: l.vendor_name || "",
-                          Status: l.status,
-                          Is_Published: l.is_published ? "Yes" : "No",
-                          Featured: l.featured ? "Yes" : "No",
-                        }))
-                      )
-                    }
-                    className="w-full rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export Listings CSV ({data.listings.length})</span>
-                  </button>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-                  <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                    <CreditCard className="h-5 w-5" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-[#0a2458]">Revenue & Payments Report</h4>
-                  <p className="text-xs text-slate-500">
-                    Official verified GST invoices, payment order IDs, amounts, and tax breakdowns.
-                  </p>
-                  <button
-                    onClick={() =>
-                      exportToCsv(
-                        "ramart_payments_report",
-                        data.payments.map((p) => ({
-                          ID: p.id,
-                          Invoice_Number: p.invoice_number,
-                          Customer_Name: p.user_name,
-                          Plan_Name: p.plan_name,
-                          Amount_INR: p.amount_inr,
-                          Order_ID: p.order_id,
-                          Status: p.status,
-                        }))
-                      )
-                    }
-                    className="w-full rounded-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export Payments CSV ({data.payments.length})</span>
-                  </button>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-                  <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                    <ClipboardList className="h-5 w-5" />
-                  </div>
-                  <h4 className="font-extrabold text-sm text-[#0a2458]">Subscription Forms Report</h4>
-                  <p className="text-xs text-slate-500">
-                    All incoming custom subscription form inquiries, remarks, and conversion logs.
-                  </p>
-                  <button
-                    onClick={() =>
-                      exportToCsv(
-                        "ramart_subscription_forms",
-                        (data.subscriptionForms || []).map((f) => ({
-                          ID: f.id,
-                          Applicant_Name: f.name,
-                          Business_Name: f.business_name,
-                          Mobile: f.mobile,
-                          Email: f.email,
-                          Role: f.user_type,
-                          Plan_Name: f.plan_name,
-                          Amount_INR: f.amount_inr,
-                          Status: f.status,
-                          Admin_Remarks: f.admin_remarks || "",
-                          Submitted_At: f.created_at,
-                        }))
-                      )
-                    }
-                    className="w-full rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export Forms CSV ({(data.subscriptionForms || []).length})</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 12: AUDIT LOGS */}
-          {activeTab === "audit_logs" && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto shadow-sm space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-extrabold text-[#0a2458]">System Activity & Immutable Audit Trail</h3>
-                  <p className="text-xs text-slate-500">
-                    Real-time backend security & verification events. Records are append-only and cannot be edited or deleted.
-                  </p>
-                </div>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
-                  {(data.auditLogs || []).length} Events Recorded
-                </span>
-              </div>
-              <table className="w-full text-xs text-left min-w-[720px]">
-                <thead className="bg-slate-50 uppercase font-bold border-b text-slate-700">
-                  <tr>
-                    <th className="p-3">Audit ID / Timestamp</th>
-                    <th className="p-3">Action Type</th>
-                    <th className="p-3">Entity / Target</th>
-                    <th className="p-3">Status Transition</th>
-                    <th className="p-3">Actor / Admin</th>
-                    <th className="p-3">Event Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
-                  {(data.auditLogs || []).map((a) => (
-                    <tr key={a.id} className="hover:bg-slate-50">
-                      <td className="p-3 text-slate-500 whitespace-nowrap">
-                        <div className="font-bold text-slate-700">#{a.id}</div>
-                        <div className="text-[10px]">{a.created_at}</div>
-                      </td>
-                      <td className="p-3">
-                        <span className="rounded-full bg-blue-50 text-blue-700 px-2.5 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap">
-                          {a.action}
-                        </span>
-                      </td>
-                      <td className="p-3 text-slate-700 whitespace-nowrap">
-                        {a.entity_type ? `${a.entity_type.toUpperCase()} #${a.entity_id ?? "-"}` : "-"}
-                        {a.target_user_id ? <div className="text-[10px] text-slate-400">User #{a.target_user_id}</div> : null}
-                      </td>
-                      <td className="p-3 whitespace-nowrap">
-                        {a.previous_status || a.new_status ? (
-                          <span className="text-[10px] font-bold">
-                            <span className="text-slate-500 uppercase">{a.previous_status || "none"}</span>
-                            {" → "}
-                            <span className="text-[#0a2458] uppercase">{a.new_status || "-"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">-</span>
-                        )}
-                      </td>
-                      <td className="p-3 font-semibold text-slate-700">
-                        <div>{a.user_email || "System"}</div>
-                        {a.admin_id ? <div className="text-[10px] text-slate-400">Admin #{a.admin_id}</div> : null}
-                      </td>
-                      <td className="p-3 text-slate-800 font-sans text-xs max-w-md">{a.details}</td>
-                    </tr>
-                  ))}
-                  {(data.auditLogs || []).length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="p-6 text-center text-slate-400 font-sans">
-                        No audit events recorded yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
 
           {/* TAB 13: CMS PANELS */}
           {activeTab === "gallery" && (
