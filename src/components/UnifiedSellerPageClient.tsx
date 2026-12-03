@@ -134,6 +134,8 @@ export function UnifiedSellerPageClient() {
       parent_category_slug: string;
       requested_name: string;
       status: "pending" | "approved" | "rejected";
+      created_category_slug?: string;
+      created_subcategory_slug?: string;
     }>
   >([]);
   const [activeSellerSub, setActiveSellerSub] = useState<{
@@ -717,10 +719,24 @@ export function UnifiedSellerPageClient() {
   }
 
   // Publish Listing (Automatic Approval - Case D)
+  const isApprovedCustomSelection = Boolean(
+    stepCategory &&
+      customCategoryRequests.some(
+        (r) =>
+          r.status === "approved" &&
+          (r.created_category_slug === stepCategory ||
+            (stepSubcategory && r.created_subcategory_slug === stepSubcategory))
+      )
+  );
+
   async function handlePublishListing(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedMaster) {
+    if (!selectedMaster && !isApprovedCustomSelection) {
       showToast("Please select an existing product from the catalogue.", "error");
+      return;
+    }
+    if (!selectedMaster && isApprovedCustomSelection && !otherTitle.trim()) {
+      showToast("Please enter your product / service name under the approved custom category.", "error");
       return;
     }
     if (!sellerPrice || Number(sellerPrice) <= 0) {
@@ -730,19 +746,38 @@ export function UnifiedSellerPageClient() {
 
     setPublishing(true);
     try {
+      const selectedCatObj = categories.find((c) => c.slug === stepCategory);
+      const payload = selectedMaster
+        ? {
+            master_product_id: selectedMaster.id,
+            price_numeric: Number(sellerPrice),
+            price_unit: priceUnit,
+            min_order_qty: minOrderQty,
+            availability: availableStock,
+            location: supplyLocation || vendor?.city || "Pan India",
+            specifications: sellerSpecs,
+            description: sellerNotes,
+          }
+        : {
+            is_other_custom: true,
+            type: selectedCatObj?.type || "product",
+            category_slug: stepCategory,
+            subcategory_slug: stepSubcategory || "",
+            title: otherTitle.trim(),
+            image_url: otherImage.trim() || undefined,
+            price_numeric: Number(sellerPrice),
+            price_unit: priceUnit,
+            min_order_qty: minOrderQty,
+            availability: availableStock,
+            location: supplyLocation || vendor?.city || "Pan India",
+            specifications: sellerSpecs,
+            description: sellerNotes || otherDesc || otherTitle.trim(),
+          };
+
       const res = await fetch("/api/vendor/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          master_product_id: selectedMaster.id,
-          price_numeric: Number(sellerPrice),
-          price_unit: priceUnit,
-          min_order_qty: minOrderQty,
-          availability: availableStock,
-          location: supplyLocation || vendor?.city || "Pan India",
-          specifications: sellerSpecs,
-          description: sellerNotes,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -756,6 +791,9 @@ export function UnifiedSellerPageClient() {
       setStepCategory("");
       setStepSubcategory("");
       setSelectedMaster(null);
+      setOtherTitle("");
+      setOtherDesc("");
+      setOtherImage("");
       setSellerPrice("");
       setSellerNotes("");
       setActiveTab("listings");
@@ -2307,17 +2345,21 @@ export function UnifiedSellerPageClient() {
             {/* Step 3: Select Existing Product */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Step 3: Select Existing Product / Machinery / Service *
+                Step 3: Select Existing Product / Machinery / Service {isApprovedCustomSelection ? "(Optional for Approved Custom Category)" : "*"}
               </label>
               <select
-                required
+                required={!isApprovedCustomSelection}
                 disabled={!stepCategory || loadingMaster}
                 value={selectedMaster?.id || ""}
                 onChange={(e) => handleSelectMasterProduct(e.target.value)}
                 className="w-full rounded-xl border-2 border-[#0a2458]/40 bg-white px-4 py-3 text-sm font-bold text-[#0a2458] focus:border-[#0a2458] focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
               >
                 <option value="">
-                  {loadingMaster ? "Loading catalogue..." : "-- Select Master Product --"}
+                  {loadingMaster
+                    ? "Loading catalogue..."
+                    : isApprovedCustomSelection && masterProducts.length === 0
+                    ? "-- No Master Product Needed (Create Below) --"
+                    : "-- Select Master Product --"}
                 </option>
                 {masterProducts.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -2326,6 +2368,46 @@ export function UnifiedSellerPageClient() {
                 ))}
               </select>
             </div>
+
+            {isApprovedCustomSelection && !selectedMaster && (
+              <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] font-black uppercase">
+                    Approved Custom Category
+                  </span>
+                  <span className="text-xs font-bold text-emerald-900">
+                    Create your own Product / Service under this approved category
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Product / Service Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Custom Silicone Rubber Sheet"
+                      value={otherTitle}
+                      onChange={(e) => setOtherTitle(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0a2458] focus:border-[#0a2458] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Image URL (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="/images/cat-products.png or https://..."
+                      value={otherImage}
+                      onChange={(e) => setOtherImage(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-slate-700 focus:border-[#0a2458] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Selected Master Product Preview (Admin Image & Details) */}
             {selectedMaster && (

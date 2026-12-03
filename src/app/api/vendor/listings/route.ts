@@ -174,18 +174,21 @@ export async function POST(req: Request) {
         // Legacy seller without selected_categories JSON
       }
     } else {
+      const reqCatSlug = (body.category_slug || "").trim();
+      const reqSubSlug = (body.subcategory_slug || "").trim();
       const approvedCustom = db
         .prepare(
           `SELECT id FROM custom_category_requests
            WHERE vendor_id = ? AND status = 'approved'
+             AND (created_category_slug = ? OR (? != '' AND created_subcategory_slug = ?))
            LIMIT 1`
         )
-        .get(session.vendor.id);
+        .get(session.vendor.id, reqCatSlug, reqSubSlug, reqSubSlug);
       if (!approvedCustom) {
         return NextResponse.json(
           {
             error:
-              "Your custom 'Other' category/subcategory is pending Admin approval. You can create listings under it once Admin approves it.",
+              "Your custom 'Other' category/subcategory must be approved by Admin before you can list products under it.",
           },
           { status: 403 }
         );
