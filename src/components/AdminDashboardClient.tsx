@@ -1064,18 +1064,13 @@ export function AdminDashboardClient() {
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                 {[
                   { label: "Total Sellers", value: data.kpi.totalRegisteredSellers, color: "text-[#0a2458]" },
-                  { label: "Active Approved Sellers", value: data.kpi.activeSellers, color: "text-emerald-600" },
-                  { label: "Pending Sellers", value: data.kpi.pendingVendors, color: "text-amber-600" },
                   { label: "Total Registered Buyers", value: data.kpi.totalRegisteredBuyers, color: "text-[#0a2458]" },
                   { label: "Total Products", value: data.kpi.totalProducts, color: "text-[#1652b8]" },
-                  { label: "Approved Products", value: data.kpi.approvedProducts, color: "text-emerald-600" },
-                  { label: "Pending Products", value: data.kpi.pendingProducts, color: "text-amber-600" },
                   { label: "Industry Listings", value: data.kpi.totalMachineryListings, color: "text-[#0a2458]" },
                   { label: "Service Listings", value: data.kpi.totalServiceListings, color: "text-[#0a2458]" },
                   { label: "Live Requirements", value: data.kpi.totalRequirements, color: "text-[#0a2458]" },
                   { label: "Active Subscriptions", value: data.kpi.activeSubscriptions, color: "text-emerald-600" },
                   { label: "Expired Subscriptions", value: data.kpi.expiredSubscriptions, color: "text-slate-400" },
-                  { label: "Subscription Forms", value: data.kpi.pendingFormsCount, color: "text-orange-600" },
                   { label: "Verified Payments", value: data.kpi.totalVerifiedPayments, color: "text-emerald-600" },
                   { label: "Pending Payments", value: data.kpi.pendingPayments, color: "text-amber-600" },
                   {
