@@ -95,18 +95,18 @@ export default async function HomePage() {
 
   const mainPillars = [
     {
-      title: "Products",
-      subtitle: "Rubber, Plastic, Metals, Bio Petro Chemical",
-      href: "/products",
-      image: "/images/cat-products.png",
-      icon: Package,
-    },
-    {
       title: "Industry",
       subtitle: "Rubber, Plastic, Metals - Plants & More",
       href: "/machineries",
       image: "/images/cat-machineries.png",
       icon: Cog,
+    },
+    {
+      title: "Products",
+      subtitle: "Rubber, Plastic, Metals, Bio Petro Chemical",
+      href: "/products",
+      image: "/images/cat-products.png",
+      icon: Package,
     },
     {
       title: "Services",
@@ -403,15 +403,15 @@ export default async function HomePage() {
               Verified GST Marketplace
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a2458] mt-1">
-              Featured Products, Industry &amp; Plants
+              Featured Industry, Products &amp; Plants
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/products" className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0a2458] hover:border-[#0a2458]">
-              All Products
-            </Link>
             <Link href="/machineries" className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0a2458] hover:border-[#0a2458]">
               All Industry
+            </Link>
+            <Link href="/products" className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0a2458] hover:border-[#0a2458]">
+              All Products
             </Link>
             <Link href="/services" className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-[#0a2458] hover:border-[#0a2458]">
               All Services

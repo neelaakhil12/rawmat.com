@@ -30,8 +30,8 @@ interface CatalogBrowserProps {
 }
 
 const SHOP_SECTIONS = [
-  { key: "product" as const, label: "Products", href: "/products", icon: Package },
   { key: "machinery" as const, label: "Industry", href: "/machineries", icon: Cog },
+  { key: "product" as const, label: "Products", href: "/products", icon: Package },
   { key: "service" as const, label: "Services", href: "/services", icon: Handshake },
 ];
 
@@ -187,7 +187,7 @@ export function CatalogBrowser({
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search for products, industry or services..."
+          placeholder="Search for industry, products or services..."
           aria-label="Search catalog"
           className="w-full min-w-0 bg-transparent px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
         />

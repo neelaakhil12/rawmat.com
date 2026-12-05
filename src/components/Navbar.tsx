@@ -67,8 +67,8 @@ const SERVICE_LINKS = [
 ];
 
 const SHOP_LINKS = [
-  { label: "Products Catalog (Rubber, Plastic, Metals...)", href: "/products" },
   { label: "Industry & Turnkey Plants", href: "/machineries" },
+  { label: "Products Catalog (Rubber, Plastic, Metals...)", href: "/products" },
   { label: "Industrial Services (AMC, Logistics, Loans...)", href: "/services" },
 ];
 
@@ -271,21 +271,21 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
               </Link>
 
               <NavDropdown
-                label="Products"
-                href="/products"
-                active={pathname.startsWith("/products")}
-                items={productLinks}
-                isOpen={openDropdown === "products"}
-                onToggle={(open) => setOpenDropdown(open ? "products" : null)}
-              />
-
-              <NavDropdown
                 label="Industry"
                 href="/machineries"
                 active={pathname.startsWith("/machineries")}
                 items={machineryLinks}
                 isOpen={openDropdown === "machineries"}
                 onToggle={(open) => setOpenDropdown(open ? "machineries" : null)}
+              />
+
+              <NavDropdown
+                label="Products"
+                href="/products"
+                active={pathname.startsWith("/products")}
+                items={productLinks}
+                isOpen={openDropdown === "products"}
+                onToggle={(open) => setOpenDropdown(open ? "products" : null)}
               />
 
               <NavDropdown
@@ -423,7 +423,7 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 onItemClick={() => setMobileOpen(false)}
                 items={[
                   { label: "Home", href: "/" },
-                  { label: "Shop (All Products, Industry, Services)", href: "/products" },
+                  { label: "Shop (All Industry, Products, Services)", href: "/machineries" },
                   { label: "Sell on RAMART", href: session.user?.role === "vendor" ? "/seller/dashboard" : "/seller" },
                   { label: "Real-Time Requirements", href: "/requirements" },
                   { label: "Subscription Plans & Offers", href: "/subscriptions" },
@@ -432,8 +432,8 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                   { label: "Refer, Promote & Earn", href: "/promote" },
                 ]}
               />
-              <MobileNavGroup title="Products" onItemClick={() => setMobileOpen(false)} items={productLinks} />
               <MobileNavGroup title="Industry" onItemClick={() => setMobileOpen(false)} items={machineryLinks} />
+              <MobileNavGroup title="Products" onItemClick={() => setMobileOpen(false)} items={productLinks} />
               <MobileNavGroup title="Services" onItemClick={() => setMobileOpen(false)} items={serviceLinks} />
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">

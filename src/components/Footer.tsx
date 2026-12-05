@@ -147,20 +147,6 @@ export function Footer({
           </ul>
         </div>
 
-        {/* Products */}
-        <div>
-          <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Products</h4>
-          <ul className="space-y-2 text-sm text-slate-300">
-            <li><Link href="/products/rubber" className="hover:text-orange-400 transition-colors">Rubber</Link></li>
-            <li><Link href="/products/plastic" className="hover:text-orange-400 transition-colors">Plastic</Link></li>
-            <li><Link href="/products/metals" className="hover:text-orange-400 transition-colors">Metals</Link></li>
-            <li><Link href="/products/bio" className="hover:text-orange-400 transition-colors">Bio</Link></li>
-            <li><Link href="/products/petrolium" className="hover:text-orange-400 transition-colors">Petrolium</Link></li>
-            <li><Link href="/products/chemical" className="hover:text-orange-400 transition-colors">Chemical</Link></li>
-            <li><Link href="/products/coco-pet" className="hover:text-orange-400 transition-colors">Coco pet</Link></li>
-          </ul>
-        </div>
-
         {/* Industry */}
         <div>
           <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Industry</h4>
@@ -172,6 +158,20 @@ export function Footer({
             <li><Link href="/machineries/petrolium-plant" className="hover:text-orange-400 transition-colors">Petrolium Plant</Link></li>
             <li><Link href="/machineries/chemical-plants" className="hover:text-orange-400 transition-colors">Chemical - Plants</Link></li>
             <li><Link href="/machineries/coconut-process-machinery" className="hover:text-orange-400 transition-colors">Coconut Process -mechineary</Link></li>
+          </ul>
+        </div>
+
+        {/* Products */}
+        <div>
+          <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-3">Products</h4>
+          <ul className="space-y-2 text-sm text-slate-300">
+            <li><Link href="/products/rubber" className="hover:text-orange-400 transition-colors">Rubber</Link></li>
+            <li><Link href="/products/plastic" className="hover:text-orange-400 transition-colors">Plastic</Link></li>
+            <li><Link href="/products/metals" className="hover:text-orange-400 transition-colors">Metals</Link></li>
+            <li><Link href="/products/bio" className="hover:text-orange-400 transition-colors">Bio</Link></li>
+            <li><Link href="/products/petrolium" className="hover:text-orange-400 transition-colors">Petrolium</Link></li>
+            <li><Link href="/products/chemical" className="hover:text-orange-400 transition-colors">Chemical</Link></li>
+            <li><Link href="/products/coco-pet" className="hover:text-orange-400 transition-colors">Coco pet</Link></li>
           </ul>
         </div>
 

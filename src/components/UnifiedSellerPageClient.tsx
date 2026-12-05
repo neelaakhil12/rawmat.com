@@ -970,8 +970,8 @@ export function UnifiedSellerPageClient() {
             {/* Step 2A: Business Type Multi-Select Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { id: "Products", label: "Products", desc: "Raw materials, Rubber, Plastic, Metals" },
                 { id: "Industry", label: "Industry", desc: "Turnkey plants & industrial units" },
+                { id: "Products", label: "Products", desc: "Raw materials, Rubber, Plastic, Metals" },
                 { id: "Services", label: "Services", desc: "AMC, Logistics, Fabrication, Loans" },
               ].map((bt) => {
                 const checked = regBusinessTypes.includes(bt.id);

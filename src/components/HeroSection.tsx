@@ -48,11 +48,11 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
             eyebrow: "Online Real-time B2B, B2C, C2C, D2C Portal",
             headlinePrefix: "Your Trusted Platform for\nIndustrial Business",
             headlineHighlight: "Solutions",
-            subcategoriesLine: "Products  |  Industry  |  Services",
+            subcategoriesLine: "Industry  |  Products  |  Services",
             desktopImage: "/images/hero-desktop-1.png",
             mobileImage: "/images/hero-mobile-1.png",
             ctaLabel: "Explore",
-            ctaHref: "/products",
+            ctaHref: "/machineries",
           },
         ];
 
@@ -206,8 +206,8 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products, industry, services..."
-                aria-label="Search for products, industry or services"
+                placeholder="Search industry, products, services..."
+                aria-label="Search for industry, products or services"
                 className="w-full min-w-0 bg-transparent px-2.5 sm:px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
               />
               <button
