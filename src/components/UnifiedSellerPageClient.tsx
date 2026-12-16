@@ -1501,7 +1501,7 @@ export function UnifiedSellerPageClient() {
             </div>
           </div>
 
-          {/* 6. Description & Referral Code */}
+          {/* 6. Description */}
           <div className="border-t border-slate-100 pt-5 space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Business & Product Capabilities Description</label>
@@ -1511,26 +1511,6 @@ export function UnifiedSellerPageClient() {
                 onChange={(e) => setRegDescription(e.target.value)}
                 placeholder="Certifications, years in business, monthly production capacity, client references..."
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
-              />
-            </div>
-
-            <div className="rounded-2xl border border-orange-200 bg-orange-50/40 p-4">
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label className="block text-xs font-extrabold text-[#0a2458]">
-                  Referral Code (Optional)
-                </label>
-                {regReferralCode && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-bold">
-                    ✓ Referral Applied
-                  </span>
-                )}
-              </div>
-              <input
-                type="text"
-                value={regReferralCode}
-                onChange={(e) => setRegReferralCode(e.target.value.toUpperCase())}
-                placeholder="Enter referral code (auto-filled if scanned from QR)"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-mono font-bold uppercase text-[#0a2458] focus:border-[#f97316] focus:outline-none"
               />
             </div>
           </div>
