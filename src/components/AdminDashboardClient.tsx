@@ -2886,10 +2886,10 @@ export function AdminDashboardClient() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-extrabold text-[#0a2458] text-base">
-                      Referral Network — Who Referred Whom
+                      Buyer Referral Network — Who Referred Whom
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Track every referrer, their referral code, who joined using it, and wallet rewards credited.
+                      Track every buyer referrer, their referral code, the buyer who joined using it, and wallet rewards credited.
                     </p>
                   </div>
                   <span className="rounded-full bg-blue-50 text-[#0a2458] border border-blue-200 px-3 py-1 text-xs font-extrabold">
@@ -2899,7 +2899,7 @@ export function AdminDashboardClient() {
 
                 {chain.length === 0 ? (
                   <p className="text-xs text-slate-500 py-8 text-center">
-                    No referrals recorded yet. When a user or seller registers using a referral code, it will appear here.
+                    No buyer referrals recorded yet. When a user/buyer signs up using a referral code, it will appear here.
                   </p>
                 ) : (
                   <table className="w-full text-xs text-left min-w-[750px]">
@@ -2920,11 +2920,10 @@ export function AdminDashboardClient() {
                             {item.referrer_name ? (
                               <div>
                                 <p className="font-bold text-[#0a2458]">
-                                  {item.referrer_business_name || item.referrer_name}
+                                  {item.referrer_name}
                                 </p>
                                 <p className="text-[11px] text-slate-500 font-mono">
-                                  {item.referrer_mobile || item.referrer_email}
-                                  {item.referrer_role === "vendor" ? " • Seller" : " • Buyer"}
+                                  {item.referrer_mobile || item.referrer_email} • Buyer
                                 </p>
                               </div>
                             ) : (
@@ -2936,22 +2935,15 @@ export function AdminDashboardClient() {
                           </td>
                           <td className="p-3">
                             <p className="font-bold text-slate-800">
-                              {item.referred_business_name || item.referred_name}
+                              {item.referred_name}
                             </p>
                             <p className="text-[11px] text-slate-500 font-mono">
                               {item.referred_mobile || item.referred_email}
                             </p>
                           </td>
                           <td className="p-3">
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${item.referred_role === "vendor"
-                                  ? "bg-orange-100 text-orange-800"
-                                  : "bg-blue-100 text-blue-800"
-                                }`}
-                            >
-                              {item.referred_role === "vendor"
-                                ? `Seller (${item.seller_status || "active"})`
-                                : "Buyer"}
+                            <span className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase bg-blue-100 text-blue-800">
+                              Buyer
                             </span>
                           </td>
                           <td className="p-3 font-extrabold text-emerald-700">

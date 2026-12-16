@@ -492,22 +492,22 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
         </div>
       )}
 
-      {/* Referred Sellers List */}
+      {/* Referred Buyers / Users List */}
       <div className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm">
         <h3 className="text-lg font-extrabold text-[#0a2458] flex items-center gap-2 mb-4">
           <Users className="h-5 w-5 text-[#f97316]" />
-          <span>Sellers Referred by You ({data.referredSellers.length})</span>
+          <span>Users / Buyers Referred by You ({data.referredSellers.length})</span>
         </h3>
         {data.referredSellers.length === 0 ? (
           <p className="text-sm text-slate-500">
-            No sellers have registered with your code yet. Share your Referral Code or QR Code above to start earning!
+            No users have signed up with your code yet. Share your Referral Code or QR Code above to start earning!
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {data.referredSellers.map((s) => (
               <div key={s.id} className="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 space-y-1">
                 <div className="font-bold text-sm text-[#0a2458]">
-                  {s.business_name || s.name}
+                  {s.name || s.business_name}
                 </div>
                 <p className="text-xs text-slate-500">{s.city || "India"}</p>
                 <div className="pt-1">
