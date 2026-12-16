@@ -289,7 +289,7 @@ export function CatalogBrowser({
 
       {/* 4. Dropdown Filter Bar */}
       <div className="rounded-2xl bg-white border border-slate-200 p-3 sm:p-4 shadow-xs grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-center">
-        <div className="col-span-2 sm:col-span-4">
+        <div className="col-span-2 sm:col-span-7">
           <select
             value={category}
             onChange={(e) => handleCategorySelect(e.target.value)}
@@ -306,26 +306,6 @@ export function CatalogBrowser({
         </div>
 
         <div className="col-span-1 sm:col-span-4">
-          <select
-            value={subcategory}
-            onChange={(e) => {
-              const nextSub = e.target.value;
-              setSubcategory(nextSub);
-              fetchFiltered(category, nextSub, q, sort, 0, false);
-            }}
-            aria-label="Filter by subcategory"
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm bg-white focus:border-[#1652b8] focus:outline-none"
-          >
-            <option value="">All Subcategories</option>
-            {visibleSubs.map((s) => (
-              <option key={s.id} value={s.slug}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="col-span-1 sm:col-span-3">
           <select
             value={sort}
             onChange={(e) => {

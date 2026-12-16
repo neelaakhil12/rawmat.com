@@ -1851,7 +1851,9 @@ export function AdminDashboardClient() {
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                       {categoriesForType.map((c) => {
-                        const subCount = subcategoriesForType.filter((s) => s.category_id === c.id).length;
+                        const listingCount = data.listings.filter(
+                          (l) => l.type === listingTypeFilter && l.category_slug === c.slug
+                        ).length;
                         return (
                           <div
                             key={c.id}
@@ -1866,7 +1868,7 @@ export function AdminDashboardClient() {
                               <div className="min-w-0">
                                 <h4 className="font-bold text-xs text-[#0a2458] truncate">{c.name}</h4>
                                 <span className="text-[10px] text-slate-500">
-                                  {subCount} sub-categories
+                                  {listingCount} listings
                                 </span>
                               </div>
                             </div>
@@ -1903,121 +1905,7 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
 
-                {/* STEP 2: SUB CATEGORY OPTION (BELOW MAIN CATEGORY) */}
-                <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-7 w-7 rounded-xl bg-[#f97316] text-white flex items-center justify-center font-black text-xs shadow">
-                        2
-                      </div>
-                      <div>
-                        <h3 className="font-extrabold text-sm sm:text-base text-[#0a2458]">
-                          Sub Category Option — {typeLabel}s ({subcategoriesForType.length})
-                        </h3>
-                        <p className="text-[11px] text-slate-500">
-                          Step 2: Add specific sub-categories nested under any {typeLabel.toLowerCase()} main category created above.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full w-fit">
-                      Nested Categorization
-                    </span>
-                  </div>
-
-                  {/* Add Subcategory Form */}
-                  <form
-                    onSubmit={createSubCategory}
-                    className="bg-slate-50/80 rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Parent Main Category *
-                        </label>
-                        <select
-                          value={categoriesForType.some((c) => c.id === newSubcatParentId) ? newSubcatParentId : (categoriesForType[0]?.id || 0)}
-                          onChange={(e) => setNewSubcatParentId(Number(e.target.value))}
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:border-[#0a2458] focus:outline-none"
-                        >
-                          {categoriesForType.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Sub-Category Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={newSubcatName}
-                          onChange={(e) => setNewSubcatName(e.target.value)}
-                          placeholder="e.g. Natural Rubber, EPDM, Nitrile, HDPE"
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:border-[#0a2458] focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Description (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          value={newSubcatDesc}
-                          onChange={(e) => setNewSubcatDesc(e.target.value)}
-                          placeholder="Grades, specs, or subcategory notes"
-                          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:border-[#0a2458] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={categoriesForType.length === 0}
-                      className="rounded-full bg-[#f97316] hover:bg-[#ea580c] disabled:opacity-50 text-white px-5 py-2 text-xs font-black shadow transition-all flex items-center gap-1.5"
-                    >
-                      <Plus className="h-4 w-4" />
-                      <span>Create Sub-Category</span>
-                    </button>
-                  </form>
-
-                  {/* Existing Sub-Categories List */}
-                  <div className="space-y-2 pt-1">
-                    <span className="text-[11px] uppercase font-bold text-slate-500 tracking-wider">
-                      Existing {typeLabel} Sub-Categories ({subcategoriesForType.length})
-                    </span>
-                    <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
-                      {subcategoriesForType.map((s) => (
-                        <div
-                          key={s.id}
-                          className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs shadow-sm"
-                        >
-                          <span className="font-bold text-[#0a2458]">{s.name}</span>
-                          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                            {s.category_name}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => deleteSubcategory(s.id, s.name)}
-                            className="text-slate-400 hover:text-rose-600 transition-colors ml-1"
-                            title="Delete Sub-category"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                      {subcategoriesForType.length === 0 && (
-                        <div className="w-full py-3 text-center text-xs text-slate-500">
-                          No sub-categories created yet. Add one above under your main category.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* STEP 3: CREATE LISTING (PRODUCTS / MACHINERIES / SERVICES - CREATE) */}
+                {/* STEP 2: CREATE LISTING (PRODUCTS / MACHINERIES / SERVICES - CREATE) */}
                 <form
                   onSubmit={(e) => addAdminListing(listingTypeFilter, e)}
                   className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm"
@@ -2025,14 +1913,14 @@ export function AdminDashboardClient() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2.5">
                       <div className="h-7 w-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-xs shadow">
-                        3
+                        2
                       </div>
                       <div>
                         <h3 className="font-extrabold text-sm sm:text-base text-[#0a2458]">
                           {typeLabel}s — Create Listing
                         </h3>
                         <p className="text-[11px] text-slate-500">
-                          Step 3: Select Main Category & Sub-Category created above, specify details, and publish live to website.
+                          Step 2: Select Main Category created above, specify details, and publish live to website.
                         </p>
                       </div>
                     </div>
@@ -2041,7 +1929,7 @@ export function AdminDashboardClient() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">Item Title *</label>
                       <input
@@ -2066,21 +1954,6 @@ export function AdminDashboardClient() {
                         {categoriesForType.map((c) => (
                           <option key={c.id} value={c.slug}>
                             {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Sub-Category</label>
-                      <select
-                        value={newSubcat}
-                        onChange={(e) => setNewSubcat(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
-                      >
-                        <option value="">(No Sub-Category / General)</option>
-                        {availableSubcatsForListing.map((s) => (
-                          <option key={s.id} value={s.slug}>
-                            {s.name}
                           </option>
                         ))}
                       </select>
@@ -2316,7 +2189,6 @@ export function AdminDashboardClient() {
                           <th className="p-3">Image</th>
                           <th className="p-3">Title</th>
                           <th className="p-3">Category</th>
-                          <th className="p-3">Sub-Category</th>
                           <th className="p-3">Seller</th>
                           <th className="p-3">Price</th>
                           <th className="p-3">Status</th>
@@ -2343,7 +2215,6 @@ export function AdminDashboardClient() {
                               )}
                             </td>
                             <td className="p-3 font-mono uppercase text-slate-600">{l.category_slug}</td>
-                            <td className="p-3 font-mono text-slate-500">{l.subcategory_slug || "—"}</td>
                             <td className="p-3 text-slate-600">{l.vendor_name || "Admin Direct"}</td>
                             <td className="p-3 font-semibold text-emerald-700">{l.price_display}</td>
                             <td className="p-3">
@@ -3239,26 +3110,6 @@ export function AdminDashboardClient() {
                       .map((c) => (
                         <option key={c.id} value={c.slug}>
                           {c.name}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Sub-Category</label>
-                  <select
-                    value={editSubcat}
-                    onChange={(e) => setEditSubcat(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white text-slate-800"
-                  >
-                    <option value="">(No Sub-Category / General)</option>
-                    {data.subcategories
-                      .filter((s) => {
-                        const parentCat = data.categories.find((c) => c.slug === editCat);
-                        return parentCat ? s.category_id === parentCat.id : false;
-                      })
-                      .map((s) => (
-                        <option key={s.id} value={s.slug}>
-                          {s.name}
                         </option>
                       ))}
                   </select>

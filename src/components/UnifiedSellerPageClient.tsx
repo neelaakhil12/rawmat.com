@@ -543,23 +543,6 @@ export function UnifiedSellerPageClient() {
       showToast("Please select at least one category (or Other) for your business.", "error");
       return;
     }
-    // Validate that every selected category with subcategories has >= 1 subcategory or Other selected
-    for (const cSlug of regSelectedCategories) {
-      const cat = categories.find((c) => c.slug === cSlug);
-      if (!cat) continue;
-      const catSubs = subcategories.filter(
-        (s) => s.category_id === cat.id || (s as { category_slug?: string }).category_slug === cSlug
-      );
-      if (catSubs.length > 0) {
-        const hasCheckedSub = catSubs.some((s) => regSelectedSubcategories.includes(s.slug));
-        const otherSub = regOtherSubcatByCat[cSlug];
-        const hasOtherSub = Boolean(otherSub?.enabled && otherSub.text.trim());
-        if (!hasCheckedSub && !hasOtherSub) {
-          showToast(`Please select at least one ${cat.name} subcategory or choose Other.`, "error");
-          return;
-        }
-      }
-    }
 
     if (!regBusinessName.trim()) {
       showToast("Please enter your registered business name.", "error");
@@ -963,7 +946,7 @@ export function UnifiedSellerPageClient() {
                 <span>What are you selling? *</span>
               </h3>
               <p className="text-xs text-slate-500">
-                Select what you sell, then pick your exact categories &amp; subcategories. Only your selected categories will appear in your Seller Dashboard.
+                Select what you sell, then pick your exact main categories. Only your selected categories will appear in your Seller Dashboard.
               </p>
             </div>
 
@@ -1139,87 +1122,6 @@ export function UnifiedSellerPageClient() {
                       </div>
                     </div>
                   )}
-
-                  {/* Step 2C: Dynamic Subcategories for each checked Main Category */}
-                  {regSelectedCategories.map((cSlug) => {
-                    const cat = dynamicCats.find((c) => c.slug === cSlug);
-                    if (!cat) return null;
-                    const catSubs = subcategories.filter(
-                      (s) => s.category_id === cat.id || (s as { category_slug?: string }).category_slug === cSlug
-                    );
-                    const otherState = regOtherSubcatByCat[cSlug] || { enabled: false, text: "" };
-
-                    return (
-                      <div key={cat.id} className="rounded-xl border border-blue-100 bg-white p-3.5 space-y-2.5">
-                        <div className="text-xs font-extrabold text-[#0a2458]">
-                          {cat.name} Subcategories
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {catSubs.map((sub) => {
-                            const isSubChecked = regSelectedSubcategories.includes(sub.slug);
-                            return (
-                              <label
-                                key={sub.id}
-                                className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer text-xs font-semibold ${
-                                  isSubChecked
-                                    ? "bg-[#0a2458] text-white border-[#0a2458]"
-                                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={isSubChecked}
-                                  onChange={() => {
-                                    setRegSelectedSubcategories((prev) =>
-                                      prev.includes(sub.slug)
-                                        ? prev.filter((x) => x !== sub.slug)
-                                        : [...prev, sub.slug]
-                                    );
-                                  }}
-                                  className="h-3.5 w-3.5 accent-[#f97316]"
-                                />
-                                <span>{sub.name}</span>
-                              </label>
-                            );
-                          })}
-                          <label
-                            className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer text-xs font-semibold ${
-                              otherState.enabled
-                                ? "bg-orange-500 text-white border-orange-500"
-                                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={otherState.enabled}
-                              onChange={(e) =>
-                                setRegOtherSubcatByCat((prev) => ({
-                                  ...prev,
-                                  [cSlug]: { enabled: e.target.checked, text: prev[cSlug]?.text || "" },
-                                }))
-                              }
-                              className="h-3.5 w-3.5 accent-white"
-                            />
-                            <span>Other</span>
-                          </label>
-                        </div>
-                        {otherState.enabled && (
-                          <input
-                            type="text"
-                            value={otherState.text}
-                            onChange={(e) =>
-                              setRegOtherSubcatByCat((prev) => ({
-                                ...prev,
-                                [cSlug]: { enabled: true, text: e.target.value },
-                              }))
-                            }
-                            placeholder={`Enter your custom ${cat.name} product / subcategory name...`}
-                            className="w-full rounded-lg border border-orange-200 bg-orange-50/40 px-3 py-2 text-xs focus:border-[#0a2458] focus:outline-none"
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
                 </div>
               );
             })()}
@@ -2060,7 +1962,7 @@ export function UnifiedSellerPageClient() {
                   <span>My Business Catalog &amp; Categories</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Your business offerings organized by approved category and verified subcategories.
+                  Your business offerings organized by approved main categories.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -2105,24 +2007,8 @@ export function UnifiedSellerPageClient() {
                           </span>
                         </div>
                         <span className="shrink-0 rounded-full bg-blue-100/80 text-[#0a2458] px-2 py-0.5 text-[10px] font-extrabold">
-                          {pickedSubs.length > 0 ? `${pickedSubs.length} Items` : "All Items"}
+                          Active
                         </span>
-                      </div>
-
-                      {/* Subcategory Tags */}
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {displaySubs.length > 0 ? (
-                          displaySubs.map((sub) => (
-                            <span
-                              key={sub.id}
-                              className="rounded-lg bg-white border border-slate-200/90 text-slate-700 px-2.5 py-1 text-xs font-semibold shadow-2xs hover:border-orange-300 hover:text-[#ea580c] transition-all"
-                            >
-                              {sub.name}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-xs text-slate-400 italic">All subcategories active</span>
-                        )}
                       </div>
                     </div>
 
@@ -2307,54 +2193,30 @@ export function UnifiedSellerPageClient() {
           </div>
 
           <form onSubmit={handlePublishListing} className="space-y-6">
-            {/* Step 1 & Step 2 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Step 1: Select Main Category *
-                </label>
-                <select
-                  required
-                  value={stepCategory}
-                  onChange={(e) => handleSelectCategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0a2458] focus:border-[#0a2458] focus:outline-none"
-                >
-                  <option value="">-- Choose From Your Selected Categories --</option>
-                  {allowedCategories.map((c) => (
-                    <option key={c.id} value={c.slug}>
-                      {c.name} ({c.type === "machinery" ? "Industry / Machinery" : c.type})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Step 2: Select Subcategory *
-                </label>
-                <select
-                  disabled={!stepCategory}
-                  value={stepSubcategory}
-                  onChange={(e) => handleSelectSubcategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#0a2458] focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
-                >
-                  <option value="">-- Choose Subcategory (Optional) --</option>
-                  {filteredSubcategories.map((sub) => {
-                    const isPreferred = sellerSelectedSubSlugs.includes(sub.slug);
-                    return (
-                      <option key={sub.id} value={sub.slug}>
-                        {sub.name}{isPreferred ? " ★ (Selected in Onboarding)" : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-
-            {/* Step 3: Select Existing Product */}
+            {/* Step 1: Main Category */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Step 3: Select Existing Product / Machinery / Service {isApprovedCustomSelection ? "(Optional for Approved Custom Category)" : "*"}
+                Step 1: Select Main Category *
+              </label>
+              <select
+                required
+                value={stepCategory}
+                onChange={(e) => handleSelectCategory(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0a2458] focus:border-[#0a2458] focus:outline-none"
+              >
+                <option value="">-- Choose From Your Selected Categories --</option>
+                {allowedCategories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name} ({c.type === "machinery" ? "Industry / Machinery" : c.type})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Step 2: Select Existing Product */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Step 2: Select Existing Product / Machinery / Service {isApprovedCustomSelection ? "(Optional for Approved Custom Category)" : "*"}
               </label>
               <select
                 required={!isApprovedCustomSelection}
