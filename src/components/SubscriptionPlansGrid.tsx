@@ -17,13 +17,7 @@ export function SubscriptionPlansGrid({
   activePlansMap = {},
 }: SubscriptionPlansGridProps) {
   const [activatingPlanId, setActivatingPlanId] = useState<number | null>(null);
-  const [filterType, setFilterType] = useState<"all" | "buyer" | "seller">("all");
-
-  const visiblePlans = plans.filter((p) => {
-    if (filterType === "buyer") return p.user_type === "buyer" || p.slug.startsWith("buyer-");
-    if (filterType === "seller") return p.user_type !== "buyer" && !p.slug.startsWith("buyer-");
-    return true;
-  });
+  const visiblePlans = plans;
 
   async function handleActivateFree(planId: number) {
     setActivatingPlanId(planId);
@@ -33,12 +27,12 @@ export function SubscriptionPlansGrid({
       if (res.ok) {
         window.location.href = "/seller/dashboard";
       } else if (res.status === 401) {
-        window.location.href = "/seller/register";
+        window.location.href = "/login?next=/subscriptions";
       } else {
         alert(data.error || "Failed to activate free plan.");
       }
     } catch {
-      window.location.href = "/seller/register";
+      window.location.href = "/login?next=/subscriptions";
     } finally {
       setActivatingPlanId(null);
     }
@@ -46,32 +40,10 @@ export function SubscriptionPlansGrid({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {[
-          { id: "all", label: "All Plans" },
-          { id: "buyer", label: "Buyer Plans (1M / 3M / 6M / 12M)" },
-          { id: "seller", label: "Seller Plans (Listings + Buyer Access)" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setFilterType(tab.id as "all" | "buyer" | "seller")}
-            className={`rounded-full px-5 py-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-              filterType === tab.id
-                ? "bg-[#0a2458] text-white shadow-md"
-                : "bg-white border border-slate-200 text-slate-700 hover:border-[#0a2458]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {visiblePlans.map((plan) => {
         const isLaunch = plan.bonus_months > 0;
         const isFree = plan.price_inr === 0;
-        const isBuyerOnly = plan.user_type === "buyer" || plan.slug.startsWith("buyer-");
         const activeInfo = activePlansMap[plan.id];
 
         let features: string[] = [];
@@ -88,8 +60,6 @@ export function SubscriptionPlansGrid({
             className={`rounded-3xl p-6 flex flex-col justify-between transition-all ${
               isLaunch
                 ? "bg-gradient-to-b from-[#0a2458] to-[#06183d] text-white border-2 border-[#f97316] shadow-2xl"
-                : isBuyerOnly
-                ? "bg-blue-50/50 border-2 border-blue-300 shadow-md hover:shadow-xl"
                 : isFree
                 ? "bg-emerald-50/40 border-2 border-emerald-300 shadow-md hover:shadow-xl"
                 : "bg-white border border-slate-200 shadow-sm hover:shadow-xl"
@@ -101,8 +71,6 @@ export function SubscriptionPlansGrid({
                   className={`inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${
                     isLaunch
                       ? "bg-[#f97316] text-white"
-                      : isBuyerOnly
-                      ? "bg-[#1652b8] text-white"
                       : isFree
                       ? "bg-emerald-600 text-white"
                       : "bg-blue-50 text-[#1652b8]"
@@ -110,13 +78,13 @@ export function SubscriptionPlansGrid({
                 >
                   {plan.badge_text || (isFree ? "Free Tier" : "Plan")}
                 </span>
-                {isBuyerOnly ? (
-                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-[#0a2458]">
-                    Buyer Access
-                  </span>
-                ) : plan.listing_allowance ? (
+                {(plan.listing_allowance ?? 0) > 0 ? (
                   <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                    {plan.listing_allowance > 1000 ? "Unlimited Listings" : `${plan.listing_allowance} Listings Max`}
+                    {(plan.listing_allowance ?? 0) > 1000 ? "Unlimited Listings" : `${plan.listing_allowance} Listings Max`}
+                  </span>
+                ) : plan.listing_allowance === -1 ? (
+                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                    Unlimited Listings
                   </span>
                 ) : null}
               </div>

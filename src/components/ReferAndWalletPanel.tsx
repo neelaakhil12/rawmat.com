@@ -98,7 +98,7 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
         const json = (await res.json()) as WalletData;
         setData(json);
         const origin = typeof window !== "undefined" ? window.location.origin : "https://ramart.co.in";
-        const refUrl = `${origin}/seller/register?ref=${encodeURIComponent(json.referralCode)}`;
+        const refUrl = `${origin}/login?tab=register&ref=${encodeURIComponent(json.referralCode)}`;
         const qr = await QRCode.toDataURL(refUrl, {
           width: 260,
           margin: 2,
@@ -134,7 +134,7 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
   }
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://ramart.co.in";
-  const referralUrl = `${origin}/seller/register?ref=${encodeURIComponent(data.referralCode)}`;
+  const referralUrl = `${origin}/login?tab=register&ref=${encodeURIComponent(data.referralCode)}`;
   const availableToWithdraw = Math.max(0, data.walletBalance - data.pendingWithdrawalAmount);
 
   function copyText(text: string, label: string) {
@@ -208,7 +208,7 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
   );
 
   const shareWhatsAppHref = `https://wa.me/?text=${encodeURIComponent(
-    `Join RAMART as a verified Seller and grow your B2B industrial business! Register using my Referral Code: ${data.referralCode} or click here: ${referralUrl}`
+    `Join RAMART B2B Industrial Marketplace! Sign up using my Referral Code: ${data.referralCode} or click here: ${referralUrl}`
   )}`;
 
   return (
@@ -223,10 +223,10 @@ export function ReferAndWalletPanel({ mode }: { mode: "user" | "seller" }) {
               Refer, Promote &amp; Earn (₹{data.referralRewardAmount ?? 50} Reward)
             </span>
             <h2 className="mt-3 text-xl sm:text-2xl font-black">
-              Refer a Seller &amp; Earn Wallet Rewards
+              Refer &amp; Earn Wallet Rewards
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">
-              Share your unique Referral Code or QR Code with manufacturers and suppliers. When they register via your link/QR and activate a paid subscription,{" "}
+              Share your unique Referral Code or QR Code. When someone signs up via your link/QR and activates a paid subscription,{" "}
               <strong className="text-orange-300">₹{data.referralRewardAmount ?? 50}</strong> is credited directly to your Wallet!
             </p>
           </div>

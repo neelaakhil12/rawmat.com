@@ -163,7 +163,7 @@ export function CustomerDashboardClient() {
     { id: "requirements", label: "Requirements", count: data.requirements.length, icon: FileText },
     { id: "enquiries", label: "Enquiries", count: data.enquiries.length, icon: MessageSquare },
     { id: "payments", label: "Payments & Invoices", count: data.payments.length, icon: CreditCard },
-    { id: "refer", label: "Refer a Seller & Wallet", icon: Gift },
+    { id: "refer", label: "Refer & Earn Wallet", icon: Gift },
   ] as const;
 
   return (

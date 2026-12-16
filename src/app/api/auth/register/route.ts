@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb, syncDbFromS3, syncDbToS3 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
@@ -14,6 +15,7 @@ export async function POST(req: Request) {
       mobile?: string;
       whatsapp?: string;
       password?: string;
+      referralCode?: string;
     };
 
     const name = (body.name || "").trim();
@@ -21,6 +23,7 @@ export async function POST(req: Request) {
     const mobile = (body.mobile || "").replace(/\D/g, "").slice(-10);
     const whatsapp = (body.whatsapp || mobile).replace(/\D/g, "");
     const password = body.password || "";
+    const incomingReferralCode = (body.referralCode || "").trim().toUpperCase();
 
     if (!name || !email || mobile.length !== 10 || password.length < 6) {
       return NextResponse.json(
@@ -40,12 +43,32 @@ export async function POST(req: Request) {
       );
     }
 
+    let referredByUserId: number | null = null;
+    if (incomingReferralCode) {
+      const referrerRow = db
+        .prepare(`SELECT id FROM users WHERE UPPER(referral_code) = ? LIMIT 1`)
+        .get(incomingReferralCode) as { id: number } | undefined;
+      if (referrerRow) {
+        referredByUserId = referrerRow.id;
+      }
+    }
+
+    const ownReferralCode = `RAW-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+
     const result = db
       .prepare(
-        `INSERT INTO users (name, email, mobile, whatsapp, password_hash, role, status)
-         VALUES (?, ?, ?, ?, ?, 'customer', 'active')`
+        `INSERT INTO users (name, email, mobile, whatsapp, password_hash, role, status, referral_code, referred_by_user_id)
+         VALUES (?, ?, ?, ?, ?, 'customer', 'active', ?, ?)`
       )
-      .run(name, email, mobile, whatsapp || `91${mobile}`, hashPassword(password));
+      .run(
+        name,
+        email,
+        mobile,
+        whatsapp || `91${mobile}`,
+        hashPassword(password),
+        ownReferralCode,
+        referredByUserId
+      );
 
     const userRow = db
       .prepare(`SELECT id, name, email, mobile, whatsapp, role, status, created_at FROM users WHERE id = ?`)

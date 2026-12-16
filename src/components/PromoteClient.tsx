@@ -35,15 +35,15 @@ export function PromoteClient({
 }) {
   const { showToast } = useToast();
   const [qrDataUrl, setQrDataUrl] = useState("");
-  const [sellerRegisterUrl, setSellerRegisterUrl] = useState("https://ramart.co.in/seller/register");
+  const [sellerRegisterUrl, setSellerRegisterUrl] = useState("https://ramart.co.in/login?tab=register");
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
 
   useEffect(() => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://ramart.co.in";
     const targetUrl = userReferralCode
-      ? `${origin}/seller/register?ref=${encodeURIComponent(userReferralCode)}`
-      : `${origin}/seller/register`;
+      ? `${origin}/login?tab=register&ref=${encodeURIComponent(userReferralCode)}`
+      : `${origin}/login?tab=register`;
     setSellerRegisterUrl(targetUrl);
 
     QRCode.toDataURL(targetUrl, {
@@ -319,7 +319,7 @@ export function PromoteClient({
           </div>
 
           <p className="mt-4 text-xs font-semibold text-blue-100">
-            Scan this QR code to open the Seller Registration Page directly
+            Scan this QR code to open the User Sign Up Page directly
           </p>
           {userReferralCode && (
             <span className="mt-2 inline-block rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-mono font-bold text-orange-300">
@@ -332,12 +332,12 @@ export function PromoteClient({
         <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <h2 className="text-2xl font-black text-[#0a2458]">
-              Download &amp; Share Seller Registration QR
+              Download &amp; Share Referral Sign Up QR
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Anyone visiting RAMART can download this branded Seller Registration QR Code (with the{" "}
+              Anyone visiting RAMART can download this branded Referral QR Code (with the{" "}
               <strong>RAMART Logo</strong> and official website border) as a{" "}
-              <strong>PDF</strong> or <strong>PNG Image</strong>. Share it with manufacturers, suppliers, or service providers — when they scan it, they go straight to Seller Registration!
+              <strong>PDF</strong> or <strong>PNG Image</strong>. Share it with buyers, manufacturers, or suppliers — when they scan it, they go straight to User Sign Up with your referral code auto-filled!
             </p>
 
             <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-2">
@@ -395,7 +395,7 @@ export function PromoteClient({
                 <p className="mt-0.5">
                   {isAuthenticated
                     ? "Track your referral earnings, wallet balance & withdrawals in your User Dashboard."
-                    : "Login to your User Account to get your personal Referral Code & earn rewards when sellers subscribe!"}
+                    : "Login to your User Account to get your personal Referral Code & earn rewards when referred users subscribe!"}
                 </p>
               </div>
             </div>

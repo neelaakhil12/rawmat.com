@@ -418,19 +418,18 @@ export function AdminPlansPanel({
   onRefresh: () => void;
 }) {
   const { showToast } = useToast();
-  const [filterType, setFilterType] = useState<"all" | "buyer" | "seller">("all");
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newPlan, setNewPlan] = useState({
     name: "",
-    user_type: "buyer" as "buyer" | "seller" | "all",
+    user_type: "all" as "buyer" | "seller" | "all",
     price_inr: 299,
     duration_months: 1,
     bonus_months: 0,
-    listing_allowance: 0,
-    badge_text: "Buyer Plan",
-    highlight_text: "Full Buyer Access • View Details & Contacts",
-    featuresText: "View Full Product Details\nUnlock Seller Contact Numbers & WhatsApp\nPost Unlimited Buyer Requirements",
+    listing_allowance: 10,
+    badge_text: "Unified Plan",
+    highlight_text: "Full Buyer Browsing + Seller Listings",
+    featuresText: "View Full Product Details & Seller Contacts\nPost & Respond to Requirements\nList Products & Services on Seller Dashboard",
   });
 
   const [edits, setEdits] = useState<
@@ -502,13 +501,13 @@ export function AdminPlansPanel({
         setShowAddForm(false);
         setNewPlan({
           name: "",
-          user_type: "buyer",
+          user_type: "all",
           price_inr: 299,
           duration_months: 1,
           bonus_months: 0,
-          listing_allowance: 0,
-          badge_text: "Buyer Plan",
-          highlight_text: "Full Buyer Access",
+          listing_allowance: 10,
+          badge_text: "Unified Plan",
+          highlight_text: "Full Buyer Browsing + Seller Listings",
           featuresText: "",
         });
         onRefresh();
@@ -528,13 +527,13 @@ export function AdminPlansPanel({
       body: JSON.stringify({
         id,
         name: e.name,
-        user_type: e.user_type,
+        user_type: "all",
         price_inr: e.price_inr,
         duration_months: e.duration_months,
         bonus_months: e.bonus_months,
         badge_text: e.badge_text,
         highlight_text: e.highlight_text,
-        listing_allowance: e.user_type === "buyer" ? 0 : e.listing_allowance,
+        listing_allowance: e.listing_allowance,
         features: e.featuresText
           .split("\n")
           .map((s) => s.trim())
@@ -561,34 +560,18 @@ export function AdminPlansPanel({
     }
   }
 
-  const filteredPlans = plans.filter((p) => {
-    if (filterType === "buyer") return p.user_type === "buyer" || p.slug.startsWith("buyer-");
-    if (filterType === "seller") return p.user_type !== "buyer" && !p.slug.startsWith("buyer-");
-    return true;
-  });
+  const filteredPlans = plans;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: "all", label: `All Plans (${plans.length})` },
-            { id: "buyer", label: "Buyer Plans" },
-            { id: "seller", label: "Seller Plans" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setFilterType(t.id as "all" | "buyer" | "seller")}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer ${
-                filterType === t.id
-                  ? "bg-[#0a2458] text-white"
-                  : "bg-white border border-slate-200 text-slate-600"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div>
+          <h3 className="font-extrabold text-sm sm:text-base text-[#0a2458]">
+            Unified Subscription Plans ({plans.length})
+          </h3>
+          <p className="text-[11px] text-slate-500">
+            Single subscription works for both User browsing &amp; Seller listing limits.
+          </p>
         </div>
 
         <button
@@ -603,26 +586,8 @@ export function AdminPlansPanel({
 
       {showAddForm && (
         <form onSubmit={createPlan} className="rounded-2xl bg-white border-2 border-orange-200 p-5 space-y-4 shadow-sm">
-          <h4 className="font-extrabold text-sm text-[#0a2458]">Create New Buyer or Seller Subscription Plan</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div>
-              <label className="block font-bold text-slate-600 mb-1">Plan Type *</label>
-              <select
-                value={newPlan.user_type}
-                onChange={(e) =>
-                  setNewPlan({
-                    ...newPlan,
-                    user_type: e.target.value as "buyer" | "seller" | "all",
-                    listing_allowance: e.target.value === "buyer" ? 0 : 10,
-                  })
-                }
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white font-bold"
-              >
-                <option value="buyer">Buyer Plan (View &amp; Contact)</option>
-                <option value="all">Seller Paid Plan (Listings + Buyer Access)</option>
-                <option value="seller">Seller Only Plan (Listings Only)</option>
-              </select>
-            </div>
+          <h4 className="font-extrabold text-sm text-[#0a2458]">Create New Unified Subscription Plan</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div>
               <label className="block font-bold text-slate-600 mb-1">Plan Name *</label>
               <input
@@ -729,14 +694,8 @@ export function AdminPlansPanel({
           return (
             <div key={p.id} className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`text-[10px] uppercase font-extrabold px-2 py-0.5 rounded ${
-                    current.user_type === "buyer"
-                      ? "bg-blue-50 text-[#1652b8]"
-                      : "bg-orange-50 text-[#f97316]"
-                  }`}
-                >
-                  {current.user_type === "buyer" ? "Buyer Plan" : "Seller Plan"} • #{p.id}
+                <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded bg-blue-50 text-[#0a2458]">
+                  Unified Plan • #{p.id}
                 </span>
                 <label className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 cursor-pointer">
                   <input
@@ -785,39 +744,19 @@ export function AdminPlansPanel({
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Plan Type</label>
-                    <select
-                      value={current.user_type}
-                      onChange={(e) =>
-                        setEdits({
-                          ...edits,
-                          [p.id]: { ...current, user_type: e.target.value as "buyer" | "seller" | "all" },
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-300 px-2 py-1.5 text-xs bg-white"
-                    >
-                      <option value="buyer">Buyer</option>
-                      <option value="all">Seller + Buyer</option>
-                      <option value="seller">Seller Only</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Listing Limit</label>
-                    <input
-                      type="number"
-                      disabled={current.user_type === "buyer"}
-                      value={current.user_type === "buyer" ? 0 : current.listing_allowance}
-                      onChange={(e) =>
-                        setEdits({
-                          ...edits,
-                          [p.id]: { ...current, listing_allowance: Number(e.target.value) },
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800 disabled:bg-slate-100"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Seller Listing Limit (-1 = Unlimited)</label>
+                  <input
+                    type="number"
+                    value={current.listing_allowance}
+                    onChange={(e) =>
+                      setEdits({
+                        ...edits,
+                        [p.id]: { ...current, listing_allowance: Number(e.target.value) },
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800"
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-0.5">Badge Text</label>

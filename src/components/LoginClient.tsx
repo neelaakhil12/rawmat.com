@@ -68,11 +68,21 @@ export function LoginClient() {
   const [regMobile, setRegMobile] = useState("");
   const [regWhatsapp, setRegWhatsapp] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [regReferralCode, setRegReferralCode] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [googleNotice, setGoogleNotice] = useState<{ type: "signup" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     if (searchParams) {
+      const tabParam = searchParams.get("tab");
+      const refParam = searchParams.get("ref");
+      if (tabParam === "register" || refParam) {
+        setTab("register");
+        setShowForgot(false);
+      }
+      if (refParam) {
+        setRegReferralCode(refParam.trim().toUpperCase());
+      }
       const n = searchParams.get("next");
       if (n) {
         setNextUrl(n);
@@ -288,6 +298,7 @@ export function LoginClient() {
           mobile: regMobile.trim(),
           whatsapp: regWhatsapp.trim() || regMobile.trim(),
           password: regPassword,
+          referralCode: regReferralCode.trim(),
         }),
       });
       const data = await res.json();
@@ -599,6 +610,19 @@ export function LoginClient() {
                   {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Referral Code (Optional)
+              </label>
+              <input
+                type="text"
+                value={regReferralCode}
+                onChange={(e) => setRegReferralCode(e.target.value.toUpperCase())}
+                placeholder="e.g. RAW-1A2B3C (Auto-filled from referral link)"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono uppercase focus:border-[#1652b8] focus:outline-none"
+              />
             </div>
 
             <button
