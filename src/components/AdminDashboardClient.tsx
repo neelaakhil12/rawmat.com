@@ -2892,9 +2892,34 @@ export function AdminDashboardClient() {
                       Track every buyer referrer, their referral code, the buyer who joined using it, and wallet rewards credited.
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-50 text-[#0a2458] border border-blue-200 px-3 py-1 text-xs font-extrabold">
-                    Total Referrals: {chain.length}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-blue-50 text-[#0a2458] border border-blue-200 px-3 py-1 text-xs font-extrabold">
+                      Total Referrals: {chain.length}
+                    </span>
+                    {chain.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!confirm("Permanently delete ALL promote & referral records? This cannot be undone.")) return;
+                          const res = await fetch("/api/admin/actions", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "referral_chain_clear_all" }),
+                          });
+                          if (res.ok) {
+                            showToast("All promote & referral data permanently deleted.", "success");
+                            loadOverview(true);
+                          } else {
+                            showToast("Failed to delete referral data.", "error");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1 text-xs font-extrabold shadow-xs cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Delete All</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {chain.length === 0 ? (
@@ -2911,6 +2936,7 @@ export function AdminDashboardClient() {
                         <th className="p-3">Account Type</th>
                         <th className="p-3">Reward Earned</th>
                         <th className="p-3">Joined Date</th>
+                        <th className="p-3 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -2963,6 +2989,30 @@ export function AdminDashboardClient() {
                                 year: "numeric",
                               })
                               : "—"}
+                          </td>
+                          <td className="p-3 text-right">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!confirm(`Permanently delete referral record for "${item.referred_name}"?`)) return;
+                                const res = await fetch("/api/admin/actions", {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ action: "referral_chain_delete", id: item.referred_user_id }),
+                                });
+                                if (res.ok) {
+                                  showToast("Referral record permanently deleted.", "success");
+                                  loadOverview(true);
+                                } else {
+                                  showToast("Failed to delete referral record.", "error");
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer"
+                              title="Permanently Delete Referral"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Delete</span>
+                            </button>
                           </td>
                         </tr>
                       ))}

@@ -182,6 +182,23 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: true });
     }
 
+    if (body.action === "referral_chain_delete" && body.id) {
+      db.prepare(`UPDATE users SET referred_by_user_id = NULL, referred_by_code = '' WHERE id = ?`).run(body.id);
+      await syncDbToS3();
+      revalidatePath("/", "layout");
+      return NextResponse.json({ success: true, message: "Referral record permanently deleted." });
+    }
+
+    if (body.action === "referral_chain_clear_all") {
+      db.prepare(
+        `UPDATE users SET referred_by_user_id = NULL, referred_by_code = '' WHERE referred_by_user_id IS NOT NULL OR (referred_by_code IS NOT NULL AND referred_by_code != '')`
+      ).run();
+      db.prepare(`DELETE FROM referrals`).run();
+      await syncDbToS3();
+      revalidatePath("/", "layout");
+      return NextResponse.json({ success: true, message: "All promote & referral data permanently deleted." });
+    }
+
     if (body.action === "withdrawal_approve" && body.id) {
       const wd = db
         .prepare(`SELECT * FROM withdrawal_requests WHERE id = ?`)
