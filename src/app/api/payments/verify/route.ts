@@ -177,7 +177,7 @@ export async function POST(req: Request) {
             .prepare(
               `SELECT wt.id
                FROM wallet_transactions wt
-               LEFT JOIN payment_transactions pt ON pt.id = wt.reference_id
+               LEFT JOIN payments pt ON pt.id = wt.reference_id
                WHERE wt.user_id = ?
                  AND wt.source = 'referral_reward'
                  AND (wt.reference_id = ? OR pt.user_id = ?)
