@@ -348,7 +348,7 @@ export function AdminDashboardClient() {
   const [newCat, setNewCat] = useState("");
   const [newSubcat, setNewSubcat] = useState("");
   const [newPrice, setNewPrice] = useState("Request Quote");
-  const [newLoc, setNewLoc] = useState("Hyderabad, Telangana");
+  const [newLoc, setNewLoc] = useState("");
   const [newShort, setNewShort] = useState("");
   const [newFullDesc, setNewFullDesc] = useState("");
   const [newImageUrl, setNewImageUrl] = useState("");
@@ -533,6 +533,7 @@ export function AdminDashboardClient() {
       showToast("Network error uploading file.", "error");
     } finally {
       setLoadingState(false);
+      e.target.value = "";
     }
   }
 
@@ -710,7 +711,7 @@ export function AdminDashboardClient() {
         description: newFullDesc || newShort || newTitle,
         price_display: newPrice,
         location: newLoc,
-        image_url: newImageUrl || "/images/cat-products.png",
+        image_url: newImageUrl.trim(),
         status: "approved",
       }),
     });
@@ -1960,7 +1961,7 @@ export function AdminDashboardClient() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">Price Display</label>
                       <input
@@ -1968,16 +1969,6 @@ export function AdminDashboardClient() {
                         value={newPrice}
                         onChange={(e) => setNewPrice(e.target.value)}
                         placeholder="e.g. ₹55/Kg, ₹2.5 Lakh, Request Quote"
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Location</label>
-                      <input
-                        type="text"
-                        value={newLoc}
-                        onChange={(e) => setNewLoc(e.target.value)}
-                        placeholder="City, State / Pan India"
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
                       />
                     </div>
@@ -2200,11 +2191,17 @@ export function AdminDashboardClient() {
                         {filteredListings.map((l) => (
                           <tr key={l.id} className="hover:bg-slate-50">
                             <td className="p-3">
-                              <img
-                                src={l.image_url}
-                                alt={l.title}
-                                className="h-10 w-10 object-cover rounded-lg border border-slate-200"
-                              />
+                              {l.image_url ? (
+                                <img
+                                  src={l.image_url}
+                                  alt={l.title}
+                                  className="h-10 w-10 object-cover rounded-lg border border-slate-200 bg-white"
+                                />
+                              ) : (
+                                <div className="h-10 w-10 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-400">
+                                  <ImageIcon className="h-4 w-4" />
+                                </div>
+                              )}
                             </td>
                             <td className="p-3 font-bold text-[#0a2458] max-w-xs truncate">
                               {l.title}
@@ -3158,33 +3155,12 @@ export function AdminDashboardClient() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Price Display</label>
-                  <input
-                    type="text"
-                    value={editPrice}
-                    onChange={(e) => setEditPrice(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-800"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Location</label>
-                  <input
-                    type="text"
-                    value={editLoc}
-                    onChange={(e) => setEditLoc(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-800"
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Location</label>
+                <label className="block font-bold text-slate-700 mb-1">Price Display</label>
                 <input
                   type="text"
-                  value={editLoc}
-                  onChange={(e) => setEditLoc(e.target.value)}
+                  value={editPrice}
+                  onChange={(e) => setEditPrice(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-800"
                 />
               </div>

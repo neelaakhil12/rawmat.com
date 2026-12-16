@@ -215,13 +215,7 @@ export async function POST(req: Request) {
         );
       }
       const fallbackType = body.type || "product";
-      const fallbackImg =
-        body.image_url ||
-        (fallbackType === "machinery"
-          ? "/images/cat-machineries.png"
-          : fallbackType === "service"
-            ? "/images/cat-services.png"
-            : "/images/cat-products.png");
+      const fallbackImg = (body.image_url || "").trim();
       master = {
         id: null,
         type: fallbackType,
@@ -241,7 +235,7 @@ export async function POST(req: Request) {
       body.price_display || (priceNumeric > 0 ? `₹${priceNumeric} / ${priceUnit}` : "Request Quote");
     const minOrderQty = (body.min_order_qty || "1").trim();
     const availability = (body.availability || "In Stock").trim();
-    const location = (body.location || session.vendor.city || "Pan India").trim();
+    const location = (body.location || "").trim();
     const sellerDesc = (body.description || "").trim() || String(master.description || "");
 
     let specsObj: Record<string, string> = {};
@@ -286,8 +280,10 @@ export async function POST(req: Request) {
         priceUnit,
         minOrderQty,
         availability,
-        master.image_url,
-        master.gallery_urls || JSON.stringify([master.image_url])
+        String(body.image_url || master.image_url || "").trim(),
+        String(body.image_url || master.image_url || "").trim()
+          ? JSON.stringify([String(body.image_url || master.image_url || "").trim()])
+          : master.gallery_urls || "[]"
       );
 
     db.prepare(`

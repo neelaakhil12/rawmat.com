@@ -219,6 +219,8 @@ export function UnifiedSellerPageClient() {
   const [supplyLocation, setSupplyLocation] = useState("");
   const [sellerSpecs, setSellerSpecs] = useState("");
   const [sellerNotes, setSellerNotes] = useState("");
+  const [sellerImageUrl, setSellerImageUrl] = useState("");
+  const [uploadingProductImg, setUploadingProductImg] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
   // Custom "Other" listing state (for sellers who selected Other during onboarding)
@@ -724,11 +726,12 @@ export function UnifiedSellerPageClient() {
       const payload = selectedMaster
         ? {
             master_product_id: selectedMaster.id,
+            image_url: sellerImageUrl.trim() || undefined,
             price_numeric: Number(sellerPrice),
             price_unit: priceUnit,
             min_order_qty: minOrderQty,
             availability: availableStock,
-            location: supplyLocation || vendor?.city || "Pan India",
+            location: "",
             specifications: sellerSpecs,
             description: sellerNotes,
           }
@@ -738,12 +741,12 @@ export function UnifiedSellerPageClient() {
             category_slug: stepCategory,
             subcategory_slug: stepSubcategory || "",
             title: otherTitle.trim(),
-            image_url: otherImage.trim() || undefined,
+            image_url: otherImage.trim() || sellerImageUrl.trim() || undefined,
             price_numeric: Number(sellerPrice),
             price_unit: priceUnit,
             min_order_qty: minOrderQty,
             availability: availableStock,
-            location: supplyLocation || vendor?.city || "Pan India",
+            location: "",
             specifications: sellerSpecs,
             description: sellerNotes || otherDesc || otherTitle.trim(),
           };
@@ -768,6 +771,7 @@ export function UnifiedSellerPageClient() {
       setOtherTitle("");
       setOtherDesc("");
       setOtherImage("");
+      setSellerImageUrl("");
       setSellerPrice("");
       setSellerNotes("");
       setActiveTab("listings");
@@ -2250,7 +2254,7 @@ export function UnifiedSellerPageClient() {
                     </label>
                     <input
                       type="text"
-                      placeholder="/images/cat-products.png or https://..."
+                      placeholder="https://... (Paste image URL or upload below)"
                       value={otherImage}
                       onChange={(e) => setOtherImage(e.target.value)}
                       className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-slate-700 focus:border-[#0a2458] focus:outline-none"
@@ -2260,17 +2264,24 @@ export function UnifiedSellerPageClient() {
               </div>
             )}
 
-            {/* Selected Master Product Preview (Admin Image & Details) */}
+            {/* Selected Master Product Preview */}
             {selectedMaster && (
               <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-4 animate-fadeIn">
-                <img
-                  src={selectedMaster.image_url || "/images/cat-products.png"}
-                  alt={selectedMaster.title}
-                  className="h-28 w-28 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
-                />
+                {selectedMaster.image_url ? (
+                  <img
+                    src={selectedMaster.image_url}
+                    alt={selectedMaster.title}
+                    className="h-28 w-28 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
+                  />
+                ) : (
+                  <div className="h-28 w-28 rounded-xl border border-dashed border-slate-300 bg-white flex flex-col items-center justify-center text-slate-400 shrink-0">
+                    <Package className="h-7 w-7 mb-1 text-slate-300" />
+                    <span className="text-[10px] font-semibold">No Image</span>
+                  </div>
+                )}
                 <div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] text-white px-2.5 py-0.5 text-[11px] font-bold uppercase">
-                    Admin Verified Master Image
+                    Selected Catalog Item
                   </span>
                   <h3 className="text-base font-extrabold text-[#0a2458] mt-1">
                     {selectedMaster.title}
@@ -2279,11 +2290,67 @@ export function UnifiedSellerPageClient() {
                     {selectedMaster.description || selectedMaster.short_description}
                   </p>
                   <p className="text-[11px] text-slate-500 mt-2 font-mono">
-                    Category: {selectedMaster.category_slug} • Image managed by Admin Panel
+                    Category: {selectedMaster.category_slug}
                   </p>
                 </div>
               </div>
             )}
+
+            {/* Product Photo Upload (S3) */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <label className="block text-xs font-bold text-slate-700 mb-2">
+                Product Photo (Optional — Upload Your Own Image)
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-slate-300 px-3.5 py-2 text-xs font-bold cursor-pointer hover:bg-white bg-white transition-colors">
+                  <FileUp className="h-4 w-4 text-[#f97316]" />
+                  <span>{uploadingProductImg ? "Uploading..." : "Upload Photo (S3)"}</span>
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadingProductImg(true);
+                      try {
+                        const fd = new FormData();
+                        fd.append("file", file);
+                        const res = await fetch("/api/upload", { method: "POST", body: fd });
+                        const out = await res.json();
+                        if (res.ok && out.url) {
+                          setSellerImageUrl(out.url);
+                          showToast("Product photo uploaded successfully!", "success");
+                        } else {
+                          showToast(out.error || "Image upload failed.", "error");
+                        }
+                      } catch {
+                        showToast("Network error uploading photo.", "error");
+                      } finally {
+                        setUploadingProductImg(false);
+                        e.target.value = "";
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                {sellerImageUrl && (
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={sellerImageUrl}
+                      alt="Uploaded product"
+                      className="h-11 w-11 rounded-lg object-cover border border-slate-300 bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSellerImageUrl("")}
+                      className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* Commercial Parameters Form */}
             {selectedMaster && (
@@ -2343,35 +2410,19 @@ export function UnifiedSellerPageClient() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Stock Availability *
-                    </label>
-                    <select
-                      value={availableStock}
-                      onChange={(e) => setAvailableStock(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
-                    >
-                      <option value="In Stock">In Stock (Immediate Dispatch)</option>
-                      <option value="Ready for Dispatch">Ready for Dispatch (1-2 Days)</option>
-                      <option value="Made to Order">Made to Order / Production on Demand</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Supply / Dispatch Location *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={supplyLocation}
-                      onChange={(e) => setSupplyLocation(e.target.value)}
-                      placeholder="e.g. Guntur, Andhra Pradesh"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Stock Availability *
+                  </label>
+                  <select
+                    value={availableStock}
+                    onChange={(e) => setAvailableStock(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0a2458] focus:outline-none"
+                  >
+                    <option value="In Stock">In Stock (Immediate Dispatch)</option>
+                    <option value="Ready for Dispatch">Ready for Dispatch (1-2 Days)</option>
+                    <option value="Made to Order">Made to Order / Production on Demand</option>
+                  </select>
                 </div>
 
                 <div>
@@ -2481,11 +2532,17 @@ export function UnifiedSellerPageClient() {
                   {myListings.map((l) => (
                     <tr key={l.id} className="hover:bg-slate-50/60">
                       <td className="py-3.5 pr-4 flex items-center gap-3">
-                        <img
-                          src={l.image_url || "/images/cat-products.png"}
-                          alt={l.title}
-                          className="h-11 w-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
-                        />
+                        {l.image_url ? (
+                          <img
+                            src={l.image_url}
+                            alt={l.title}
+                            className="h-11 w-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
+                          />
+                        ) : (
+                          <div className="h-11 w-11 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-400 shrink-0">
+                            <Package className="h-5 w-5" />
+                          </div>
+                        )}
                         <div>
                           <Link
                             href={`/listings/${l.slug}`}

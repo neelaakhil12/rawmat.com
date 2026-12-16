@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Lock, MapPin, MessageCircle, Plus, Sparkles, X } from "lucide-react";
+import { BadgeCheck, Lock, MapPin, MessageCircle, Package, Plus, Sparkles, X } from "lucide-react";
 import type { ListingRecord } from "@/lib/types";
 
 interface ListingCardProps {
@@ -80,12 +80,19 @@ export function ListingCard({ listing }: ListingCardProps) {
           onClick={(e) => handleGatedAction(e, `/listings/${listing.slug}`)}
           className="relative h-36 sm:h-48 bg-slate-100 overflow-hidden block w-full text-left cursor-pointer"
         >
-          <img
-            src={listing.image_url || "/images/cat-products.png"}
-            alt={listing.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          {listing.image_url ? (
+            <img
+              src={listing.image_url}
+              alt={listing.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 bg-slate-100">
+              <Package className="h-8 w-8 mb-1 text-slate-300" />
+              <span className="text-[11px] font-semibold">No Image</span>
+            </div>
+          )}
           <div className="absolute top-2 left-2 flex flex-wrap items-center gap-1">
             {listing.featured === 1 && (
               <span className="rounded-md bg-[#f97316] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
