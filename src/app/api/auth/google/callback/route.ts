@@ -104,9 +104,21 @@ export async function GET(req: NextRequest) {
     ensureSeeded();
     const db = getDb();
 
-    const userRow = db
+    let userRow = db
       .prepare(`SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1`)
       .get(email) as Record<string, unknown> | undefined;
+
+    if (!userRow) {
+      // Also check if a Seller registered with this business email in vendors
+      const vendorByEmail = db
+        .prepare(`SELECT user_id FROM vendors WHERE LOWER(email) = ? AND user_id IS NOT NULL LIMIT 1`)
+        .get(email) as { user_id: number } | undefined;
+      if (vendorByEmail?.user_id) {
+        userRow = db
+          .prepare(`SELECT * FROM users WHERE id = ? LIMIT 1`)
+          .get(vendorByEmail.user_id) as Record<string, unknown> | undefined;
+      }
+    }
 
     if (!userRow) {
       const params = new URLSearchParams({
@@ -151,15 +163,12 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(`${origin}/vendor/dashboard`);
     }
 
-    // Standard User login
+    // Standard User login: always land in User View (/dashboard) even if user is also a Seller;
+    // they can switch to Seller View anytime from their dashboard.
     await setSessionCookie(userId, userRole, 1);
     const dest =
       next ||
-      (userRole === "admin"
-        ? "/admin/dashboard"
-        : userRole === "vendor"
-        ? "/vendor/dashboard"
-        : "/dashboard");
+      (userRole === "admin" ? "/admin/dashboard" : "/dashboard");
     return NextResponse.redirect(`${origin}${dest}`);
   } catch (err) {
     console.error("Google OAuth callback error:", err);

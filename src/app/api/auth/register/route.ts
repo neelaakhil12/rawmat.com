@@ -33,12 +33,22 @@ export async function POST(req: Request) {
     }
 
     const db = getDb();
-    const existing = db
-      .prepare(`SELECT id FROM users WHERE LOWER(email) = ? OR mobile = ?`)
-      .get(email, mobile);
-    if (existing) {
+    const existingEmail = db
+      .prepare(`SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1`)
+      .get(email);
+    if (existingEmail) {
       return NextResponse.json(
-        { error: "An account with this email or mobile number already exists." },
+        { error: "An account with this email address already exists. Please Sign In instead." },
+        { status: 409 }
+      );
+    }
+
+    const existingMobile = db
+      .prepare(`SELECT id FROM users WHERE mobile = ? LIMIT 1`)
+      .get(mobile);
+    if (existingMobile) {
+      return NextResponse.json(
+        { error: "This mobile number is already registered with another account. Please use a different mobile number or Sign In." },
         { status: 409 }
       );
     }
