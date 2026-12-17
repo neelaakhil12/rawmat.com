@@ -224,7 +224,7 @@ export function CatalogBrowser({
         })}
       </nav>
 
-      {/* 3. Visual Category Cards Row (Reference: image copy 21.png) */}
+      {/* 3. Visual Category Cards Row (when viewing All Categories) OR Dedicated Category Header */}
       <section aria-label="Categories">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
@@ -233,58 +233,83 @@ export function CatalogBrowser({
               {activeCategoryObj ? activeCategoryObj.name : title}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              handleReset();
-              router.push(basePath);
-            }}
-            className="inline-flex items-center gap-0.5 text-xs font-bold text-[#f97316] hover:underline shrink-0"
-          >
-            <span>+ View All</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
+          {category && (
+            <button
+              type="button"
+              onClick={() => {
+                handleReset();
+                router.push(basePath);
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 hover:border-[#0a2458] px-3.5 py-1.5 text-xs font-bold text-[#0a2458] shrink-0 cursor-pointer"
+            >
+              <span>All {type === "machinery" ? "Industry" : type === "service" ? "Services" : "Products"} Categories</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#f97316]" />
+            </button>
+          )}
         </div>
 
-        {/* 4-per-row Category Grid: strictly 4 columns per row without horizontal side-scrolling (Reference: image copy 22.png) */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-3.5">
-          {categories.map((cat) => {
-            const isSelected = category === cat.slug;
-            return (
-              <Link
-                key={cat.id}
-                href={`${basePath}/${cat.slug}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setCategory(cat.slug);
-                  setSubcategory("");
-                  fetchFiltered(cat.slug, "", q, sort, 0, false);
-                  router.push(`${basePath}/${cat.slug}`, { scroll: false });
-                }}
-                className={`group w-full rounded-xl sm:rounded-2xl bg-white p-2 sm:p-3 border transition-all flex flex-col items-center text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
-                  isSelected
-                    ? "border-[#f97316] ring-2 ring-[#f97316]/25 bg-orange-50/30"
-                    : "border-slate-100 hover:border-blue-200"
-                }`}
-              >
-                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-lg sm:rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shadow-xs mb-1 sm:mb-2 shrink-0">
-                  <img
-                    src={getCategoryThumb(cat, type)}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = getCategoryThumb(cat, type);
-                    }}
-                  />
-                </div>
-                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-tight text-[#0a2458] group-hover:text-[#1652b8] line-clamp-2 leading-tight text-center">
-                  {cat.name}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {activeCategoryObj ? (
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs flex items-center gap-4">
+            <img
+              src={getCategoryThumb(activeCategoryObj, type)}
+              alt={activeCategoryObj.name}
+              className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl object-cover border border-slate-100 shrink-0"
+            />
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#f97316]">
+                {type === "machinery" ? "Industry & Turnkey Plants" : type === "service" ? "Industrial Service" : "Industrial Product"}
+              </span>
+              <h2 className="text-lg sm:text-xl font-black text-[#0a2458] truncate">
+                {activeCategoryObj.name}
+              </h2>
+              {activeCategoryObj.description && (
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5 line-clamp-2">
+                  {activeCategoryObj.description}
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* 4-per-row Category Grid: strictly 4 columns per row without horizontal side-scrolling */
+          <div className="grid grid-cols-4 gap-2 sm:gap-3.5">
+            {categories.map((cat) => {
+              const isSelected = category === cat.slug;
+              return (
+                <Link
+                  key={cat.id}
+                  href={`${basePath}/${cat.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setCategory(cat.slug);
+                    setSubcategory("");
+                    fetchFiltered(cat.slug, "", q, sort, 0, false);
+                    router.push(`${basePath}/${cat.slug}`, { scroll: false });
+                  }}
+                  className={`group w-full rounded-xl sm:rounded-2xl bg-white p-2 sm:p-3 border transition-all flex flex-col items-center text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
+                    isSelected
+                      ? "border-[#f97316] ring-2 ring-[#f97316]/25 bg-orange-50/30"
+                      : "border-slate-100 hover:border-blue-200"
+                  }`}
+                >
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-lg sm:rounded-xl overflow-hidden bg-slate-50 border border-slate-100 shadow-xs mb-1 sm:mb-2 shrink-0">
+                    <img
+                      src={getCategoryThumb(cat, type)}
+                      alt={cat.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = getCategoryThumb(cat, type);
+                      }}
+                    />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-tight text-[#0a2458] group-hover:text-[#1652b8] line-clamp-2 leading-tight text-center">
+                    {cat.name}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 4. Dropdown Filter Bar */}
