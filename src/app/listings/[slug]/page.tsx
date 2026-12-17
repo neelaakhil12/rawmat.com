@@ -186,32 +186,56 @@ export default async function ListingDetailPage({
             )}
           </div>
 
-          {/* Compact Verified Vendor Card */}
-          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-                <Building2 className="h-4 w-4 text-[#0a2458]" />
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-black text-[#0a2458] text-sm">{vendor.business_name}</span>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
-                    <BadgeCheck className="h-3 w-3" /> Verified
-                  </span>
+          {/* Compact Verified Vendor Card (only when an actual seller owns this listing) */}
+          {listing.vendor_id ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+                  <Building2 className="h-4 w-4 text-[#0a2458]" />
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  {vendor.city}, {vendor.state} • GSTIN: <strong>{vendor.gst_number || "Active"}</strong>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-black text-[#0a2458] text-sm">{vendor.business_name}</span>
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
+                      <BadgeCheck className="h-3 w-3" /> Verified
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    {vendor.city}, {vendor.state} • GSTIN: <strong>{vendor.gst_number || "Active"}</strong>
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/requirements#post"
+                className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <span>Post Requirement</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <p className="font-extrabold text-[#0a2458]">
+                  {availableSellers && availableSellers.length > 0
+                    ? `${availableSellers.length} Verified Seller(s) Available Below`
+                    : "No Sellers Yet for This Catalog Item"}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {availableSellers && availableSellers.length > 0
+                    ? "Compare seller prices and contact details below."
+                    : "Post your requirement to get quotes from verified suppliers."}
                 </p>
               </div>
+              <Link
+                href="/requirements#post"
+                className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <span>Post Requirement</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
             </div>
-            <Link
-              href="/requirements#post"
-              className="inline-flex items-center gap-1 rounded-full bg-[#0a2458] hover:bg-[#1652b8] text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer shrink-0"
-            >
-              <span>Post Requirement</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
+          )}
         </div>
       </div>
 
