@@ -3,6 +3,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ToastProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { FloatingReferButton } from "@/components/FloatingReferButton";
 import { getCmsMap } from "@/lib/data";
 import { syncDbFromS3 } from "@/lib/db";
 
@@ -92,6 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             whatsapp={contactSettings.whatsapp}
             email={contactSettings.email}
           />
+          <FloatingReferButton />
         </ToastProvider>
       </body>
     </html>
