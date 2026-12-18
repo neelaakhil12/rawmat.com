@@ -346,6 +346,8 @@ export function AdminDashboardClient() {
   // Quick Add listing state
   const [newTitle, setNewTitle] = useState("");
   const [newCat, setNewCat] = useState("");
+  const [catSearchQuery, setCatSearchQuery] = useState("");
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const [newSubcat, setNewSubcat] = useState("");
   const [newPrice, setNewPrice] = useState("Request Quote");
   const [newLoc, setNewLoc] = useState("");
@@ -1731,13 +1733,15 @@ export function AdminDashboardClient() {
               .filter((l) => {
                 const matchesCat = listingCatFilter === "all" ? true : l.category_slug === listingCatFilter;
                 const q = listingSearch.toLowerCase().trim();
+                const catName =
+                  categoriesForType.find((c) => c.slug === l.category_slug)?.name.toLowerCase() || "";
                 const matchesQ =
                   !q ||
                   l.title.toLowerCase().includes(q) ||
                   (l.vendor_name || "").toLowerCase().includes(q) ||
                   (l.location || "").toLowerCase().includes(q) ||
                   (l.category_slug || "").toLowerCase().includes(q) ||
-                  (l.subcategory_slug || "").toLowerCase().includes(q);
+                  catName.includes(q);
                 return matchesCat && matchesQ;
               });
 
@@ -1942,22 +1946,94 @@ export function AdminDashboardClient() {
                         className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Main Category *</label>
-                      <select
-                        value={newCat || categoriesForType[0]?.slug}
-                        onChange={(e) => {
-                          setNewCat(e.target.value);
-                          setNewSubcat("");
-                        }}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
-                      >
-                        {categoriesForType.map((c) => (
-                          <option key={c.id} value={c.slug}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                    <div className="relative">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Main Category *{" "}
+                        {activeMainCatObj && (
+                          <span className="ml-1 font-extrabold text-[#f97316]">
+                            ({activeMainCatObj.name})
+                          </span>
+                        )}
+                      </label>
+                      <div className="relative">
+                        <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={catSearchQuery}
+                          onFocus={() => setCatDropdownOpen(true)}
+                          onChange={(e) => {
+                            setCatSearchQuery(e.target.value);
+                            setCatDropdownOpen(true);
+                          }}
+                          placeholder={
+                            activeMainCatObj
+                              ? `Selected: ${activeMainCatObj.name} — type to search...`
+                              : "Search category by starting letter or name..."
+                          }
+                          className="w-full rounded-xl border border-slate-300 pl-8 pr-8 py-2 text-xs text-slate-800 focus:border-[#0a2458] focus:outline-none bg-white"
+                        />
+                        {catSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setCatSearchQuery("")}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                      {catDropdownOpen && (
+                        <div className="absolute z-30 mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl divide-y divide-slate-100">
+                          {(() => {
+                            const cq = catSearchQuery.trim().toLowerCase();
+                            const matching = categoriesForType
+                              .filter((c) => !cq || c.name.toLowerCase().includes(cq))
+                              .sort((a, b) => {
+                                if (!cq) return 0;
+                                const aStarts = a.name.toLowerCase().startsWith(cq) ? 0 : 1;
+                                const bStarts = b.name.toLowerCase().startsWith(cq) ? 0 : 1;
+                                return aStarts - bStarts || a.name.localeCompare(b.name);
+                              });
+                            if (matching.length === 0) {
+                              return (
+                                <div className="px-3 py-2.5 text-xs text-slate-500 text-center">
+                                  No categories match &ldquo;{catSearchQuery}&rdquo;
+                                </div>
+                              );
+                            }
+                            return matching.map((c) => {
+                              const isChosen = (newCat || categoriesForType[0]?.slug) === c.slug;
+                              return (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setNewCat(c.slug);
+                                    setNewSubcat("");
+                                    setCatSearchQuery("");
+                                    setCatDropdownOpen(false);
+                                  }}
+                                  className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-blue-50 cursor-pointer ${
+                                    isChosen ? "bg-blue-50/80 font-extrabold text-[#0a2458]" : "text-slate-700 font-semibold"
+                                  }`}
+                                >
+                                  <span>{c.name}</span>
+                                  {isChosen && <span className="text-[10px] text-[#f97316]">Selected</span>}
+                                </button>
+                              );
+                            });
+                          })()}
+                          <div className="bg-slate-50 px-3 py-1.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setCatDropdownOpen(false)}
+                              className="text-[11px] font-bold text-slate-500 hover:text-[#0a2458] cursor-pointer"
+                            >
+                              Close
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 

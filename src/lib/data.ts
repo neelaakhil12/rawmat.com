@@ -278,11 +278,11 @@ export function queryListings(filters: ListingFilters = {}): {
     conditions.push(`l.featured = 1`);
   }
   if (filters.q) {
-    const qLike = `%${filters.q.toLowerCase()}%`;
+    const qLike = `%${filters.q.toLowerCase().trim()}%`;
     conditions.push(
-      `(LOWER(l.title) LIKE ? OR LOWER(l.short_description) LIKE ? OR LOWER(l.description) LIKE ? OR LOWER(l.category_slug) LIKE ? OR LOWER(v.business_name) LIKE ?)`
+      `(LOWER(l.title) LIKE ? OR LOWER(l.short_description) LIKE ? OR LOWER(l.description) LIKE ? OR LOWER(l.category_slug) LIKE ? OR LOWER(COALESCE(c.name, '')) LIKE ? OR LOWER(v.business_name) LIKE ?)`
     );
-    params.push(qLike, qLike, qLike, qLike, qLike);
+    params.push(qLike, qLike, qLike, qLike, qLike, qLike);
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -297,7 +297,13 @@ export function queryListings(filters: ListingFilters = {}): {
   const offset = Math.max(filters.offset || 0, 0);
 
   const countRow = db
-    .prepare(`SELECT COUNT(*) as total FROM listings l LEFT JOIN vendors v ON v.id = l.vendor_id ${whereClause}`)
+    .prepare(
+      `SELECT COUNT(*) as total
+       FROM listings l
+       LEFT JOIN vendors v ON v.id = l.vendor_id
+       LEFT JOIN categories c ON c.slug = l.category_slug
+       ${whereClause}`
+    )
     .get(...params) as { total: number };
 
   const items = db
@@ -310,6 +316,7 @@ export function queryListings(filters: ListingFilters = {}): {
               COALESCE(v.city, 'Pan India') as vendor_city
        FROM listings l
        LEFT JOIN vendors v ON v.id = l.vendor_id
+       LEFT JOIN categories c ON c.slug = l.category_slug
        ${whereClause}
        ORDER BY ${orderBy}
        LIMIT ? OFFSET ?`

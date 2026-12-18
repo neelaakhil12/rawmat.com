@@ -133,6 +133,29 @@ export function CatalogBrowser({
     setTotal(initialTotal);
   }, [initialCategory, initialItems, initialTotal]);
 
+  const didMountSearch = React.useRef(false);
+  useEffect(() => {
+    if (!didMountSearch.current) {
+      didMountSearch.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetchFiltered(category, subcategory, q.trim(), sort, 0, false);
+    }, 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  const qLower = q.trim().toLowerCase();
+  const displayedCategories = qLower
+    ? categories.filter(
+        (cat) =>
+          cat.name.toLowerCase().includes(qLower) ||
+          cat.slug.toLowerCase().includes(qLower) ||
+          (cat.description || "").toLowerCase().includes(qLower)
+      )
+    : categories;
+
   function handleReset() {
     setCategory("");
     setSubcategory("");
@@ -271,8 +294,9 @@ export function CatalogBrowser({
           </div>
         ) : (
           /* 4-per-row Category Grid: strictly 4 columns per row without horizontal side-scrolling */
-          <div className="grid grid-cols-4 gap-2 sm:gap-3.5">
-            {categories.map((cat) => {
+          displayedCategories.length > 0 ? (
+            <div className="grid grid-cols-4 gap-2 sm:gap-3.5">
+              {displayedCategories.map((cat) => {
               const isSelected = category === cat.slug;
               return (
                 <Link
@@ -308,7 +332,8 @@ export function CatalogBrowser({
                 </Link>
               );
             })}
-          </div>
+            </div>
+          ) : null
         )}
       </section>
 
@@ -359,50 +384,6 @@ export function CatalogBrowser({
           </button>
         </div>
       </div>
-
-      {/* Subcategory Filter Pills (Interactive quick-filter for category hierarchy) */}
-      {visibleSubs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-1">
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
-            Subcategories:
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setSubcategory("");
-              fetchFiltered(category, "", q, sort, 0, false);
-            }}
-            className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-              !subcategory
-                ? "bg-[#0a2458] text-white shadow-xs"
-                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            All {activeCategoryObj?.name || "Subcategories"}
-          </button>
-          {visibleSubs.map((s) => {
-            const isSubActive = subcategory === s.slug;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  const nextSub = isSubActive ? "" : s.slug;
-                  setSubcategory(nextSub);
-                  fetchFiltered(category, nextSub, q, sort, 0, false);
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  isSubActive
-                    ? "bg-[#f97316] text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-700 hover:border-orange-300 hover:bg-orange-50/50"
-                }`}
-              >
-                {s.name}
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       {/* Results Header */}
       <div className="flex items-center justify-between text-xs sm:text-sm text-slate-600">
