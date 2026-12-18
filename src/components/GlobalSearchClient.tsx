@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Building2, FileText, MapPin, Search } from "lucide-react";
-import type { ListingRecord, RequirementRecord } from "@/lib/types";
+import type { CategoryRecord, ListingRecord, RequirementRecord } from "@/lib/types";
 import { ListingCard } from "./ListingCard";
 
 interface SearchVendor {
@@ -22,6 +22,7 @@ export function GlobalSearchClient({ initialQuery }: { initialQuery: string }) {
   const [location, setLocation] = useState("");
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<ListingRecord[]>([]);
+  const [matchedCategories, setMatchedCategories] = useState<CategoryRecord[]>([]);
   const [vendors, setVendors] = useState<SearchVendor[]>([]);
   const [requirements, setRequirements] = useState<RequirementRecord[]>([]);
 
@@ -40,6 +41,23 @@ export function GlobalSearchClient({ initialQuery }: { initialQuery: string }) {
       setItems(data.items || []);
       setVendors(data.vendors || []);
       setRequirements(data.requirements || []);
+      const qLow = queryStr.trim().toLowerCase();
+      if (Array.isArray(data.categories) && qLow) {
+        const cats = (data.categories as CategoryRecord[])
+          .filter(
+            (c) =>
+              (!listingType || c.type === listingType) &&
+              (c.name.toLowerCase().includes(qLow) || c.slug.toLowerCase().includes(qLow))
+          )
+          .sort((a, b) => {
+            const aStarts = a.name.toLowerCase().startsWith(qLow) ? 0 : 1;
+            const bStarts = b.name.toLowerCase().startsWith(qLow) ? 0 : 1;
+            return aStarts - bStarts || a.name.localeCompare(b.name);
+          });
+        setMatchedCategories(cats);
+      } else {
+        setMatchedCategories([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -106,6 +124,37 @@ export function GlobalSearchClient({ initialQuery }: { initialQuery: string }) {
           </div>
         </form>
       </div>
+
+      {/* Matching Categories */}
+      {matchedCategories.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-xl font-extrabold text-[#0a2458] mb-3">
+            Matching Categories ({matchedCategories.length})
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {matchedCategories.map((c) => {
+              const catHref =
+                c.type === "machinery"
+                  ? `/machineries/${c.slug}`
+                  : c.type === "service"
+                  ? `/services/${c.slug}`
+                  : `/products/${c.slug}`;
+              return (
+                <Link
+                  key={c.id}
+                  href={catHref}
+                  className="rounded-2xl bg-white border border-slate-200 hover:border-[#f97316] p-3 text-center shadow-xs hover:shadow-md transition-all"
+                >
+                  <p className="text-xs font-extrabold text-[#0a2458] line-clamp-2">{c.name}</p>
+                  <span className="mt-1 inline-block text-[10px] font-bold uppercase text-[#f97316]">
+                    {c.type === "machinery" ? "Industry" : c.type}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Listings Results */}
       <section className="mb-10">

@@ -74,6 +74,10 @@ export function CatalogBrowser({
   const [sort, setSort] = useState<"newest" | "views" | "title">("newest");
   const [loading, setLoading] = useState(false);
   const [offset, setOffset] = useState(0);
+  const [allPortalCategories, setAllPortalCategories] = useState<CategoryRecord[]>([]);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestItems, setSuggestItems] = useState<ListingRecord[]>([]);
+  const [suggestLoading, setSuggestLoading] = useState(false);
   const limit = 12;
 
   useEffect(() => {
@@ -82,6 +86,7 @@ export function CatalogBrowser({
       .then((r) => r.json())
       .then((data) => {
         if (!active || !Array.isArray(data?.categories)) return;
+        setAllPortalCategories(data.categories);
         const filtered = data.categories.filter((c: CategoryRecord) => !type || c.type === type);
         if (filtered.length > 0) setCategories(filtered);
         if (Array.isArray(data?.subcategories)) setSubcategories(data.subcategories);
@@ -139,14 +144,46 @@ export function CatalogBrowser({
       didMountSearch.current = true;
       return;
     }
+    const trimmed = q.trim();
     const timer = setTimeout(() => {
-      fetchFiltered(category, subcategory, q.trim(), sort, 0, false);
-    }, 250);
+      // When searching, search across all categories of this section (don't lock inside current category)
+      fetchFiltered(trimmed ? "" : category, subcategory, trimmed, sort, 0, false);
+
+      if (trimmed) {
+        setSuggestLoading(true);
+        fetch(`/api/listings?q=${encodeURIComponent(trimmed)}&limit=8`, { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            setSuggestItems(Array.isArray(d?.items) ? d.items : []);
+          })
+          .catch(() => {})
+          .finally(() => setSuggestLoading(false));
+      } else {
+        setSuggestItems([]);
+      }
+    }, 200);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
   const qLower = q.trim().toLowerCase();
+  const matchedPortalCategories = React.useMemo(() => {
+    if (!qLower) return [];
+    const pool = allPortalCategories.length > 0 ? allPortalCategories : categories;
+    return pool
+      .filter(
+        (cat) =>
+          cat.name.toLowerCase().includes(qLower) ||
+          cat.slug.toLowerCase().includes(qLower)
+      )
+      .sort((a, b) => {
+        const aStarts = a.name.toLowerCase().startsWith(qLower) ? 0 : 1;
+        const bStarts = b.name.toLowerCase().startsWith(qLower) ? 0 : 1;
+        return aStarts - bStarts || a.name.localeCompare(b.name);
+      })
+      .slice(0, 6);
+  }, [qLower, allPortalCategories, categories]);
+
   const displayedCategories = qLower
     ? categories.filter(
         (cat) =>
@@ -197,30 +234,122 @@ export function CatalogBrowser({
           </nav>
         </div>
       </div>
-      {/* 1. Top Clean Search Bar */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          fetchFiltered(category, subcategory, q, sort, 0, false);
-        }}
-        className="flex items-center rounded-full bg-white border border-slate-200 p-1.5 shadow-sm focus-within:border-[#1652b8] focus-within:shadow-md transition-all"
-      >
-        <Search className="h-5 w-5 text-slate-400 ml-3 shrink-0" />
-        <input
-          type="text"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search for industry, products or services..."
-          aria-label="Search catalog"
-          className="w-full min-w-0 bg-transparent px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="rounded-full bg-[#0a2458] hover:bg-[#f97316] text-white px-5 sm:px-7 py-2 text-xs sm:text-sm font-bold transition-colors shrink-0"
+      {/* 1. Top Clean Search Bar with Instant Suggestions */}
+      <div className="relative z-30">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSuggestOpen(false);
+            if (q.trim()) {
+              router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+            } else {
+              fetchFiltered(category, subcategory, "", sort, 0, false);
+            }
+          }}
+          className="flex items-center rounded-full bg-white border border-slate-200 p-1.5 shadow-sm focus-within:border-[#1652b8] focus-within:shadow-md transition-all"
         >
-          Search
-        </button>
-      </form>
+          <Search className="h-5 w-5 text-slate-400 ml-3 shrink-0" />
+          <input
+            type="text"
+            value={q}
+            onFocus={() => {
+              if (q.trim()) setSuggestOpen(true);
+            }}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setSuggestOpen(Boolean(e.target.value.trim()));
+            }}
+            placeholder="Search for industry, products or services..."
+            aria-label="Search catalog"
+            className="w-full min-w-0 bg-transparent px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => {
+                setQ("");
+                setSuggestOpen(false);
+                setSuggestItems([]);
+              }}
+              className="px-2 text-xs font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Clear search"
+            >
+              ✕
+            </button>
+          )}
+          <button
+            type="submit"
+            className="rounded-full bg-[#0a2458] hover:bg-[#f97316] text-white px-5 sm:px-7 py-2 text-xs sm:text-sm font-bold transition-colors shrink-0 cursor-pointer"
+          >
+            Search
+          </button>
+        </form>
+
+        {suggestOpen && q.trim() && (
+          <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-96 overflow-y-auto divide-y divide-slate-100">
+            {matchedPortalCategories.length > 0 && (
+              <div className="p-2.5">
+                <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  Matching Categories
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                  {matchedPortalCategories.map((cat) => {
+                    const catHref =
+                      cat.type === "machinery"
+                        ? `/machineries/${cat.slug}`
+                        : cat.type === "service"
+                        ? `/services/${cat.slug}`
+                        : `/products/${cat.slug}`;
+                    return (
+                      <Link
+                        key={cat.id}
+                        href={catHref}
+                        onClick={() => setSuggestOpen(false)}
+                        className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#0a2458] hover:bg-orange-50/70 transition-colors"
+                      >
+                        <span className="truncate">{cat.name}</span>
+                        <span className="text-[10px] uppercase font-extrabold text-[#f97316] shrink-0">
+                          {cat.type === "machinery" ? "Industry" : cat.type}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="p-2.5">
+              <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                Matching Products &amp; Services {suggestLoading ? "(Searching...)" : ""}
+              </p>
+              {suggestItems.length > 0 ? (
+                <div className="space-y-1">
+                  {suggestItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={`/listings/${item.slug}`}
+                      onClick={() => setSuggestOpen(false)}
+                      className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-blue-50/70 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#0a2458] truncate">{item.title}</p>
+                        <p className="text-[10px] text-slate-500 capitalize truncate">
+                          {item.type === "machinery" ? "Industry" : item.type} • {item.category_slug.replace(/-/g, " ")}
+                        </p>
+                      </div>
+                      <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              ) : !suggestLoading ? (
+                <p className="px-3 py-2 text-xs text-slate-500">
+                  No direct product matches. Press Search to view full results.
+                </p>
+              ) : null}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* 2. Below Search Box: Products | Machinery | Services Switcher Pill Bar (Reference: image copy 21.png) */}
       <nav

@@ -286,8 +286,15 @@ export function queryListings(filters: ListingFilters = {}): {
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-  const orderBy =
-    filters.sort === "views"
+  const qTrim = (filters.q || "").trim().toLowerCase();
+  const orderBy = qTrim
+    ? `CASE
+         WHEN LOWER(l.title) LIKE ? THEN 0
+         WHEN LOWER(COALESCE(c.name, '')) LIKE ? THEN 1
+         WHEN LOWER(l.title) LIKE ? THEN 2
+         ELSE 3
+       END ASC, l.featured DESC, l.id DESC`
+    : filters.sort === "views"
       ? "l.views_count DESC, l.id DESC"
       : filters.sort === "title"
         ? "l.title ASC"
@@ -306,6 +313,10 @@ export function queryListings(filters: ListingFilters = {}): {
     )
     .get(...params) as { total: number };
 
+  const orderParams: (string | number)[] = qTrim
+    ? [`${qTrim}%`, `${qTrim}%`, `%${qTrim}%`]
+    : [];
+
   const items = db
     .prepare(
       `SELECT l.*,
@@ -321,7 +332,7 @@ export function queryListings(filters: ListingFilters = {}): {
        ORDER BY ${orderBy}
        LIMIT ? OFFSET ?`
     )
-    .all(...params, limit, offset) as unknown as ListingRecord[];
+    .all(...params, ...orderParams, limit, offset) as unknown as ListingRecord[];
 
   return {
     items: items.map((item) => ({ ...item, vendor_verified: Boolean(item.vendor_verified) })),
