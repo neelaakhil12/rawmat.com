@@ -348,6 +348,7 @@ export function AdminDashboardClient() {
   const [newCat, setNewCat] = useState("");
   const [catSearchQuery, setCatSearchQuery] = useState("");
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
+  const [visibleCatCount, setVisibleCatCount] = useState(6);
   const [newSubcat, setNewSubcat] = useState("");
   const [newPrice, setNewPrice] = useState("Request Quote");
   const [newLoc, setNewLoc] = useState("");
@@ -510,6 +511,10 @@ export function AdminDashboardClient() {
       const timer = setInterval(() => loadOverview(true), 15000);
       return () => clearInterval(timer);
     }
+  }, [activeTab]);
+
+  useEffect(() => {
+    setVisibleCatCount(6);
   }, [activeTab]);
 
   async function handleS3Upload(
@@ -1850,12 +1855,23 @@ export function AdminDashboardClient() {
                   </form>
 
                   {/* Existing Main Categories List (Mobile Cards + Desktop Grid) */}
-                  <div className="space-y-2 pt-1">
-                    <span className="text-[11px] uppercase font-bold text-slate-500 tracking-wider">
-                      Existing {typeLabel} Main Categories ({categoriesForType.length})
-                    </span>
+                  <div className="space-y-3 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] uppercase font-bold text-slate-500 tracking-wider">
+                        Existing {typeLabel} Main Categories ({Math.min(visibleCatCount, categoriesForType.length)} of {categoriesForType.length})
+                      </span>
+                      {visibleCatCount > 6 && (
+                        <button
+                          type="button"
+                          onClick={() => setVisibleCatCount(6)}
+                          className="text-[11px] font-bold text-slate-500 hover:text-[#0a2458] cursor-pointer"
+                        >
+                          Show Less
+                        </button>
+                      )}
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                      {categoriesForType.map((c) => {
+                      {categoriesForType.slice(0, visibleCatCount).map((c) => {
                         const listingCount = data.listings.filter(
                           (l) => l.type === listingTypeFilter && l.category_slug === c.slug
                         ).length;
@@ -1907,6 +1923,17 @@ export function AdminDashboardClient() {
                         </div>
                       )}
                     </div>
+                    {categoriesForType.length > visibleCatCount && (
+                      <div className="flex items-center justify-center pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleCatCount((prev) => prev + 6)}
+                          className="rounded-full border border-[#0a2458] bg-white hover:bg-[#0a2458] hover:text-white text-[#0a2458] px-5 py-1.5 text-xs font-extrabold transition-colors cursor-pointer shadow-xs"
+                        >
+                          View More ({categoriesForType.length - visibleCatCount} remaining)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
