@@ -259,17 +259,6 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 onToggle={(open) => setOpenDropdown(open ? "shop" : null)}
               />
 
-              <Link
-                href={session.user?.role === "vendor" ? "/seller/dashboard" : "/seller"}
-                className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all ${
-                  pathname.startsWith("/vendor") || pathname.startsWith("/seller")
-                    ? "bg-[#0a2458] text-white"
-                    : "text-slate-700 hover:text-[#0a2458] hover:bg-slate-100"
-                }`}
-              >
-                Sell
-              </Link>
-
               <NavDropdown
                 label="Industry"
                 href="/machineries"
@@ -327,6 +316,17 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 isOpen={openDropdown === "about"}
                 onToggle={(open) => setOpenDropdown(open ? "about" : null)}
               />
+
+              <Link
+                href={session.user?.role === "vendor" ? "/seller/dashboard" : "/seller"}
+                className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${
+                  pathname.startsWith("/vendor") || pathname.startsWith("/seller")
+                    ? "bg-[#0a2458] text-white"
+                    : "text-slate-700 hover:text-[#0a2458] hover:bg-slate-100"
+                }`}
+              >
+                Seller Login
+              </Link>
             </nav>
 
             {/* Desktop Action CTAs: User Login / Seller Login / Dashboard button */}
@@ -424,11 +424,11 @@ export function Navbar({ mobileNumber = "+91 7382177653" }: { mobileNumber?: str
                 items={[
                   { label: "Home", href: "/" },
                   { label: "Shop (All Industry, Products, Services)", href: "/machineries" },
-                  { label: "Sell on RAMART", href: session.user?.role === "vendor" ? "/seller/dashboard" : "/seller" },
                   { label: "Real-Time Requirements", href: "/requirements" },
                   { label: "Subscription Plans & Offers", href: "/subscriptions" },
                   { label: "Gallery", href: "/gallery" },
                   { label: "About Sirrinidhi Enterprises", href: "/about" },
+                  { label: "Seller Login", href: session.user?.role === "vendor" ? "/seller/dashboard" : "/seller" },
                   { label: "Refer, Promote & Earn", href: "/promote" },
                 ]}
               />
